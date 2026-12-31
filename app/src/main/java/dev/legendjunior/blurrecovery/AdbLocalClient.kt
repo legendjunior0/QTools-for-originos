@@ -31,27 +31,26 @@ object AdbLocalClient {
         withContext(Dispatchers.IO) {
             runCatching {
                 prepare(context)
-                require(code.trim().length == 6 && code.trim().all(Char::isDigit)) {
+                val pin = code.trim()
+                require(pin.length == 6 && pin.all { it in '0'..'9' }) {
                     "The pairing code must contain exactly six digits."
                 }
                 var lastError: Throwable? = null
                 for (endpoint in endpoints.asReversed()) {
-                    val hosts = listOf(endpoint.host, "127.0.0.1").distinct()
-                    var paired = false
-                    for (host in hosts) {
+                    for (host in listOf(endpoint.host, "127.0.0.1").distinct()) {
                         try {
-                            Kadb.pair(host, endpoint.port, code.trim())
+                            Kadb.pair(host, endpoint.port, pin)
                             Log.i(TAG, "Pairing succeeded at $host:${endpoint.port}")
-                            paired = true
-                            break
+                            return@runCatching
                         } catch (error: Throwable) {
                             lastError = error
                             Log.w(TAG, "Pairing failed at $host:${endpoint.port}", error)
                         }
                     }
-                    if (paired) return@runCatching
                 }
-                throw lastError ?: IllegalStateException("No ADB pairing endpoint was discovered. Keep the system pairing-code screen open.")
+                throw lastError ?: IllegalStateException(
+                    "No ADB pairing endpoint was discovered. Keep the system pairing-code screen open."
+                )
             }
         }
 
@@ -59,13 +58,13 @@ object AdbLocalClient {
         withContext(Dispatchers.IO) {
             prepare(context)
             val discovery = KadbMdnsAndroid(context.applicationContext)
+            var ownershipTransferred = false
             try {
                 discovery.start()
                 val deadline = System.currentTimeMillis() + timeoutMs
                 var lastLogAt = 0L
                 while (System.currentTimeMillis() < deadline) {
-                    val endpoints = discovery.state.value.connectDevices
-                        .distinctBy { it.port }
+                    val endpoints = discovery.state.value.connectDevices.distinctBy { it.port }
                     for (endpoint in endpoints) {
                         for (host in listOf("127.0.0.1", endpoint.host).distinct()) {
                             var client: Kadb? = null
@@ -79,9 +78,11 @@ object AdbLocalClient {
                                 val uid = client.shell("id -u").allOutput.trim()
                                 if (uid == "2000" || uid == "0") {
                                     Log.i(TAG, "Connected to local adbd at $host:${endpoint.port}, uid=$uid")
+                                    ownershipTransferred = true
                                     return@withContext LocalAdbSession(client, discovery, host, endpoint.port, uid)
                                 }
                                 client.close()
+                                client = null
                             } catch (error: Throwable) {
                                 runCatching { client?.close() }
                                 if (System.currentTimeMillis() - lastLogAt > 4_000L) {
@@ -98,11 +99,7 @@ object AdbLocalClient {
                 Log.w(TAG, "Local ADB discovery failed", error)
                 null
             } finally {
-                // A successful session owns this discovery object until it is closed.
-                if (!discovery.state.value.connectDevices.any { it.port > 0 } ||
-                    System.currentTimeMillis() >= 0L && false) {
-                    runCatching { discovery.close() }
-                }
+                if (!ownershipTransferred) runCatching { discovery.close() }
             }
         }
 }
@@ -114,13 +111,11 @@ class LocalAdbSession internal constructor(
     val port: Int,
     val shellUid: String
 ) : AutoCloseable {
-    fun shell(command: String): ShellCommandResult {
-        return try {
-            val result = client.shell(command)
-            ShellCommandResult(result.exitCode, result.allOutput.trim())
-        } catch (error: Throwable) {
-            ShellCommandResult(-1, error.message ?: "ADB shell command failed.")
-        }
+    fun shell(command: String): ShellCommandResult = try {
+        val result = client.shell(command)
+        ShellCommandResult(result.exitCode, result.allOutput.trim())
+    } catch (error: Throwable) {
+        ShellCommandResult(-1, error.message ?: "ADB shell command failed.")
     }
 
     override fun close() {
