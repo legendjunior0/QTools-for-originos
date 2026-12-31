@@ -11,22 +11,16 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
-import com.flyfishxu.kadb.mdns.KadbMdnsAndroid
-import com.flyfishxu.kadb.mdns.MdnsDiscoveryState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 
 class PairingService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private var discovery: KadbMdnsAndroid? = null
-    @Volatile private var discoveryState = MdnsDiscoveryState()
+    private var discovery: AdbMdnsDiscovery? = null
     private val prefs by lazy { getSharedPreferences(PREFS, MODE_PRIVATE) }
     private val notifications by lazy { getSystemService(NotificationManager::class.java) }
 
@@ -35,11 +29,22 @@ class PairingService : Service() {
         createChannel()
         runCatching { AdbLocalClient.prepare(applicationContext) }
             .onFailure { Log.e(TAG, "Could not initialize persistent ADB identity", it) }
-        startDiscovery()
+        val mdns = AdbMdnsDiscovery(applicationContext)
+        discovery = mdns
+        mdns.start()
+        scope.launch {
+            while (discovery === mdns) {
+                val endpoint = mdns.pairingEndpoints.lastOrNull()
+                if (endpoint != null) {
+                    updateNotification("Pairing service found on port ${endpoint.port}. Enter its six-digit code here.")
+                }
+                delay(1_000)
+            }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForegroundCompat()
+        startForegroundCompat("Waiting for the Wireless Debugging pairing code…")
         when (intent?.action) {
             ACTION_SUBMIT_CODE -> {
                 val code = RemoteInput.getResultsFromIntent(intent)
@@ -65,39 +70,23 @@ class PairingService : Service() {
         super.onDestroy()
     }
 
-    private fun startDiscovery() {
-        if (discovery != null) return
-        val mdns = KadbMdnsAndroid(applicationContext)
-        discovery = mdns
-        runCatching { mdns.start() }.onFailure {
-            Log.e(TAG, "mDNS discovery could not start", it)
-            updateNotification("mDNS discovery failed: ${it.message}")
-        }
-        scope.launch {
-            mdns.state.collect { state ->
-                discoveryState = state
-                if (state.pairDevices.isNotEmpty()) {
-                    val endpoint = state.pairDevices.last()
-                    updateNotification("Pairing service found on port ${endpoint.port}. Enter its six-digit code here.")
-                }
-            }
-        }
-    }
-
     private suspend fun pairAndGrant(code: String) {
         if (code.length != 6 || code.any { it !in '0'..'9' }) {
             updateNotification("Invalid code. Enter exactly six digits.")
             return
         }
+        val mdns = discovery
+        if (mdns == null) {
+            updateNotification("Pairing discovery is unavailable. Restart the pairing flow.")
+            return
+        }
+
         updateNotification("Finding the current pairing endpoint…")
-        val current = discoveryState
-        val state = if (current.pairDevices.isNotEmpty()) current
-            else withTimeoutOrNull(25_000L) {
-                discovery?.state?.first { it.pairDevices.isNotEmpty() }
-            }
-        val endpoints = state?.pairDevices.orEmpty()
+        val deadline = System.currentTimeMillis() + 25_000L
+        while (mdns.pairingEndpoints.isEmpty() && System.currentTimeMillis() < deadline) delay(250)
+        val endpoints = mdns.pairingEndpoints.toList()
         if (endpoints.isEmpty()) {
-            updateNotification("No pairing endpoint found. Keep the system pair-with-code screen open and try again.")
+            updateNotification("No pairing endpoint found. Keep Android's pair-with-code screen open and try again.")
             return
         }
 
@@ -116,9 +105,9 @@ class PairingService : Service() {
             return
         }
 
-        session.use {
-            val grant = it.shell("pm grant dev.legendjunior.blurrecovery android.permission.WRITE_SECURE_SETTINGS")
-            delay(350)
+        session.use { adb ->
+            val grant = adb.shell("pm grant dev.legendjunior.blurrecovery android.permission.WRITE_SECURE_SETTINGS")
+            delay(300)
             val permissionGranted = checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) ==
                 android.content.pm.PackageManager.PERMISSION_GRANTED
             prefs.edit()
@@ -127,7 +116,7 @@ class PairingService : Service() {
                 .putString(KEY_PAIR_STATUS, if (permissionGranted) "Paired · secure-settings permission granted" else "Paired · secure-settings grant failed")
                 .apply()
             if (permissionGranted) {
-                updateNotification("Setup complete. ADB pairing is saved and WRITE_SECURE_SETTINGS is granted.")
+                updateNotification("Setup complete. ADB identity is saved and WRITE_SECURE_SETTINGS is granted.")
             } else {
                 updateNotification("Paired, but Android rejected the permission grant: ${grant.output.ifBlank { "no shell output" }}")
             }
@@ -153,8 +142,8 @@ class PairingService : Service() {
         }
     }
 
-    private fun startForegroundCompat() {
-        val notification = buildNotification("Waiting for the Wireless Debugging pairing code…")
+    private fun startForegroundCompat(text: String) {
+        val notification = buildNotification(text)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         } else {
