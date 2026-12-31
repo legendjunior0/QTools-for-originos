@@ -2,30 +2,31 @@ package dev.legendjunior.blurrecovery
 
 import android.Manifest
 import android.app.Activity
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.RadialGradient
+import android.graphics.Shader
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.Gravity
 import android.view.View
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.color.MaterialColors
 
 class MainActivity : Activity() {
-    private lateinit var statusView: TextView
-    private lateinit var setupView: TextView
-    private var pendingPairStart = false
-
     private val prefs by lazy { getSharedPreferences("blur_recovery", MODE_PRIVATE) }
+    private lateinit var setupStatus: TextView
+    private lateinit var recoveryStatus: TextView
+    private var pendingPairStart = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,98 +35,107 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (::statusView.isInitialized) refreshStatus()
+        if (::setupStatus.isInitialized) refreshStatus()
     }
 
     private fun render() {
-        val scroll = ScrollView(this)
+        val surface = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface, 0xfff7f8fa.toInt())
+        val scroll = ScrollView(this).apply {
+            setBackgroundColor(surface)
+            isFillViewport = true
+            clipToPadding = false
+        }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(28), dp(20), dp(28))
+            setPadding(dp(20), dp(12), dp(20), dp(28))
         }
 
-        root.addView(TextView(this).apply {
-            text = "Blur Recovery"
-            textSize = 28f
-            setTextColor(0xff182033.toInt())
-        })
-        root.addView(TextView(this).apply {
-            text = "Automatically restore ColorOS / OriginOS blur settings after reboot and Wi-Fi reconnection."
-            textSize = 15f
-            setTextColor(0xff586174.toInt())
-            setPadding(0, dp(6), 0, dp(16))
+        root.addView(ShaderHeader(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(176)).apply {
+                bottomMargin = dp(18)
+            }
         })
 
-        addSection(root, "1 · One-time setup")
-        setupView = TextView(this).apply {
-            textSize = 14f
-            setTextColor(0xff293247.toInt())
-            setPadding(0, 0, 0, dp(10))
-            text = "Pair this app with this phone's Wireless Debugging service once. After pairing, the app grants WRITE_SECURE_SETTINGS to itself through its local ADB shell."
-        }
-        root.addView(setupView)
-        root.addView(makeButton("Pair this device") { beginPairing() })
-        root.addView(makeButton("Open Developer Options") {
+        addSectionTitle(root, "Device connection", "Pair once. The app keeps its ADB identity on this device.")
+        val setupCard = card()
+        val setupContent = verticalContent()
+        setupStatus = bodyText("")
+        setupContent.addView(setupStatus)
+        setupContent.addView(button("Pair this device", MaterialButton.ICON_GRAVITY_TEXT_START) { beginPairing() })
+        setupContent.addView(button("Open Developer Options", MaterialButton.ICON_GRAVITY_TEXT_START) {
             openSettings(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
-        })
-        root.addView(makeButton("Open Accessibility settings") {
+        }, top = 8)
+        setupContent.addView(button("Accessibility fallback settings", MaterialButton.ICON_GRAVITY_TEXT_START) {
             openSettings(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        })
-        root.addView(makeButton("Battery / background activity settings") {
+        }, top = 8)
+        setupContent.addView(button("Battery and background settings", MaterialButton.ICON_GRAVITY_TEXT_START) {
             openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-        })
+        }, top = 8)
+        setupCard.addView(setupContent)
+        root.addView(setupCard)
 
-        addSection(root, "2 · Automatic recovery")
-        addToggle(
-            root,
-            "Recover after reboot and Wi-Fi reconnect",
-            "Keeps a small foreground monitor active. ColorOS may also require Autostart and unrestricted background activity.",
+        addSectionTitle(root, "Automatic recovery", "Use the last successful method first, then try the remaining methods.")
+        val recoveryCard = card()
+        val recoveryContent = verticalContent()
+        addPreference(
+            recoveryContent,
+            "Recover automatically",
+            "Monitor boot and Wi-Fi reconnection. OriginOS may require Autostart and unrestricted battery use.",
             "auto_recovery_enabled",
             false
         ) { enabled ->
-            if (enabled) {
-                RecoveryMonitorService.start(this, "automatic recovery enabled")
-                Toast.makeText(this, "Automatic recovery enabled", Toast.LENGTH_SHORT).show()
-            } else {
-                RecoveryMonitorService.stop(this)
-                Toast.makeText(this, "Automatic recovery disabled", Toast.LENGTH_SHORT).show()
-            }
+            if (enabled) RecoveryMonitorService.start(this, "automatic recovery enabled")
+            else RecoveryMonitorService.stop(this)
+            refreshStatus()
         }
-        addToggle(
-            root,
-            "Turn Wireless Debugging off after successful restore",
-            "Reduces the time Wireless Debugging remains enabled. Developer Options stays enabled.",
+        addPreference(
+            recoveryContent,
+            "Disable Wireless Debugging after restore",
+            "Disconnects the ADB session and asks Android to turn Wireless Debugging off.",
             BlurSettings.KEY_DISABLE_ADB_AFTER,
             true
         )
+        addPreference(
+            recoveryContent,
+            "Restart System UI after restore",
+            "Attempts a System UI process restart so debug blur properties can be re-read. Some ROMs deny this to the shell.",
+            BlurSettings.KEY_RESTART_SYSTEM_UI,
+            false
+        )
+        recoveryCard.addView(recoveryContent)
+        root.addView(recoveryCard)
 
-        addSection(root, "3 · Blur settings to restore")
-        addToggle(root, "Wallpaper blur", "Uses animationBlurrySwitch.", BlurSettings.KEY_WALLPAPER, true)
-        addToggle(root, "Control Centre blur", "Uses system_material_blur_enable and the shared blur animation switch.", BlurSettings.KEY_CONTROL_CENTER, true)
-        addToggle(root, "Control Centre Gaussian blur", "Uses debug.systemui.gaussblur_level. ColorOS build support varies.", BlurSettings.KEY_GAUSSIAN, true)
-        addToggle(root, "Live alert blur", "Uses debug.systemui.anim_level. SystemUI may need to restart before it reads the value.", BlurSettings.KEY_ALERT, true)
+        addSectionTitle(root, "Blur options", "Only the selected blur-related settings are changed.")
+        val blurCard = card()
+        val blurContent = verticalContent()
+        addPreference(blurContent, "Wallpaper blur", "Shared ColorOS blur switch.", BlurSettings.KEY_WALLPAPER, true)
+        addPreference(blurContent, "Control Centre blur", "Material blur effect in Control Centre.", BlurSettings.KEY_CONTROL_CENTER, true)
+        addPreference(blurContent, "Control Centre Gaussian blur", "Gaussian blur property. Requires compatible OriginOS / ColorOS build.", BlurSettings.KEY_GAUSSIAN, true)
+        addPreference(blurContent, "Live alert blur", "Live alert blur property; may require System UI restart.", BlurSettings.KEY_ALERT, true)
+        blurCard.addView(blurContent)
+        root.addView(blurCard)
 
-        addSection(root, "4 · Status and actions")
-        statusView = TextView(this).apply {
-            textSize = 14f
-            setTextColor(0xff293247.toInt())
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            setBackgroundColor(0xffedf1f7.toInt())
-        }
-        root.addView(statusView)
-        root.addView(makeButton("Try recovery now") {
+        addSectionTitle(root, "Recovery status", "The most recent attempt and the method that worked.")
+        val statusCard = card()
+        val statusContent = verticalContent()
+        recoveryStatus = bodyText("")
+        statusContent.addView(recoveryStatus)
+        statusContent.addView(button("Run recovery now") {
             RecoveryMonitorService.start(this, "manual request")
-        })
-        root.addView(makeButton("Stop automatic recovery") {
+        }, top = 12)
+        statusContent.addView(button("Stop recovery monitor", MaterialButton.ICON_GRAVITY_TEXT_START) {
             RecoveryMonitorService.stop(this)
             prefs.edit().putBoolean("auto_recovery_enabled", false).apply()
             refreshStatus()
-        })
+        }, top = 8)
+        statusCard.addView(statusContent)
+        root.addView(statusCard)
+
         root.addView(TextView(this).apply {
-            text = "No root or Shizuku is used. The app does not hide debugging from other apps. Accessibility fallback is optional and may be visible to apps that inspect enabled Accessibility services. Android / ColorOS can still block every available method."
+            text = "No root or Shizuku. Accessibility is an optional fallback and may be visible to apps that inspect enabled services. Android and OriginOS can still block recovery actions."
             textSize = 12f
-            setTextColor(0xff687386.toInt())
-            setPadding(0, dp(16), 0, 0)
+            setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xff687386.toInt()))
+            setPadding(dp(4), dp(16), dp(4), 0)
         })
 
         scroll.addView(root)
@@ -148,11 +158,7 @@ class MainActivity : Activity() {
         try {
             val service = Intent(this, PairingService::class.java)
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(service) else startService(service)
-            Toast.makeText(
-                this,
-                "Open Wireless Debugging → Pair device with pairing code. Enter the code in the Blur Recovery notification.",
-                Toast.LENGTH_LONG
-            ).show()
+            Toast.makeText(this, "Open Wireless Debugging → Pair device with pairing code. Enter the code in the Blur Recovery notification.", Toast.LENGTH_LONG).show()
             openSettings(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
         } catch (error: Throwable) {
             Toast.makeText(this, "Could not start pairing: ${error.message}", Toast.LENGTH_LONG).show()
@@ -163,7 +169,7 @@ class MainActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQUEST_NOTIFICATIONS && pendingPairStart) {
             if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) launchPairing()
-            else Toast.makeText(this, "Notification permission is needed to enter the pairing code without leaving Android Settings.", Toast.LENGTH_LONG).show()
+            else Toast.makeText(this, "Notification permission is needed for pairing-code entry.", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -174,84 +180,143 @@ class MainActivity : Activity() {
         val last = prefs.getString("last_result", "No recovery has run yet.")
         val auto = prefs.getBoolean("auto_recovery_enabled", false)
         val pairStatus = prefs.getString("pair_status", if (paired) "Paired" else "Not paired")
-        setupView.text = "ADB pairing: ${if (paired) "complete" else "not complete"}\n" +
-            "WRITE_SECURE_SETTINGS: ${if (secure) "granted" else "not granted"}\n" +
-            "Setup: ${pairStatus ?: "unknown"}"
-        statusView.text = "Automatic recovery: ${if (auto) "ON" else "OFF"}\n" +
-            "Preferred successful method: $preferred\n\nLast result:\n$last"
+        setupStatus.text = "ADB pairing     ${if (paired) "Paired" else "Not paired"}\n" +
+            "Secure Settings     ${if (secure) "Granted" else "Not granted · Accessibility fallback available"}\n" +
+            (pairStatus ?: "")
+        recoveryStatus.text = "Automatic recovery     ${if (auto) "On" else "Off"}\n" +
+            "Preferred method     $preferred\n\n$last"
     }
 
-    private fun addSection(root: LinearLayout, title: String) {
+    private fun addSectionTitle(root: LinearLayout, title: String, subtitle: String) {
         root.addView(TextView(this).apply {
             text = title
-            textSize = 18f
-            setTextColor(0xff182033.toInt())
-            setPadding(0, dp(18), 0, dp(8))
+            textSize = 20f
+            setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, 0xff20242a.toInt()))
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setPadding(dp(2), dp(22), dp(2), dp(3))
+        })
+        root.addView(TextView(this).apply {
+            text = subtitle
+            textSize = 13f
+            setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xff687386.toInt()))
+            setPadding(dp(2), 0, dp(2), dp(10))
         })
     }
 
-    private fun addToggle(
-        root: LinearLayout,
+    private fun card(): MaterialCardView = MaterialCardView(this).apply {
+        radius = dp(20).toFloat()
+        cardElevation = 0f
+        strokeWidth = dp(1)
+        strokeColor = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOutlineVariant, 0xffdce1e8.toInt())
+        setCardBackgroundColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainerLow, 0xfff1f3f6.toInt()))
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            bottomMargin = dp(8)
+        }
+    }
+
+    private fun verticalContent() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(16), dp(14), dp(16), dp(16))
+    }
+
+    private fun addPreference(
+        parent: LinearLayout,
         title: String,
         description: String,
         key: String,
         default: Boolean,
         onChanged: ((Boolean) -> Unit)? = null
     ) {
-        val container = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-            setBackgroundColor(0xfff3f5f9.toInt())
-        }
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(0, dp(7), 0, dp(7))
         }
-        val label = TextView(this).apply {
-            text = title
-            textSize = 15f
-            setTextColor(0xff20293b.toInt())
+        val texts = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
-        val toggle = Switch(this).apply {
+        texts.addView(TextView(this).apply {
+            text = title
+            textSize = 15f
+            setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, 0xff20242a.toInt()))
+        })
+        texts.addView(TextView(this).apply {
+            text = description
+            textSize = 12f
+            setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xff687386.toInt()))
+            setPadding(0, dp(3), dp(8), 0)
+        })
+        val toggle = MaterialSwitch(this).apply {
             isChecked = prefs.getBoolean(key, default)
+            contentDescription = title
             setOnCheckedChangeListener { _, checked ->
                 prefs.edit().putBoolean(key, checked).apply()
                 onChanged?.invoke(checked)
             }
         }
-        row.addView(label)
+        row.addView(texts)
         row.addView(toggle)
-        container.addView(row)
-        container.addView(TextView(this).apply {
-            text = description
-            textSize = 12f
-            setTextColor(0xff697487.toInt())
-            setPadding(0, dp(4), 0, 0)
-        })
-        val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-        params.bottomMargin = dp(8)
-        root.addView(container, params)
+        parent.addView(row)
     }
 
-    private fun makeButton(label: String, action: () -> Unit): Button =
-        Button(this).apply {
+    private fun button(label: String, iconGravity: Int = MaterialButton.ICON_GRAVITY_TEXT_START, action: () -> Unit): MaterialButton =
+        MaterialButton(this).apply {
             text = label
             isAllCaps = false
+            this.iconGravity = iconGravity
             setOnClickListener { action() }
         }
 
+    private fun LinearLayout.addView(view: View, top: Int) {
+        addView(view, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(top)
+        })
+    }
+
+    private fun bodyText(value: String) = TextView(this).apply {
+        text = value
+        textSize = 13f
+        setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xff596474.toInt()))
+        setPadding(dp(2), dp(2), dp(2), dp(4))
+    }
+
     private fun openSettings(intent: Intent) {
-        try {
-            startActivity(intent)
-        } catch (_: Throwable) {
-            startActivity(Intent(Settings.ACTION_SETTINGS))
-        }
+        try { startActivity(intent) }
+        catch (_: Throwable) { startActivity(Intent(Settings.ACTION_SETTINGS)) }
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    companion object {
-        private const val REQUEST_NOTIFICATIONS = 901
+    private class ShaderHeader(context: Context) : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.WHITE
+            textSize = 28f * resources.displayMetrics.density
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        }
+        private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xffe3e9ed.toInt()
+            textSize = 13f * resources.displayMetrics.density
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val w = width.toFloat()
+            val h = height.toFloat()
+            paint.shader = LinearGradient(0f, 0f, w, h,
+                intArrayOf(0xff293c4b.toInt(), 0xff526b79.toInt(), 0xff354c5c.toInt()),
+                floatArrayOf(0f, 0.58f, 1f), Shader.TileMode.CLAMP)
+            canvas.drawRoundRect(0f, 0f, w, h, 26f * resources.displayMetrics.density, 26f * resources.displayMetrics.density, paint)
+            paint.shader = RadialGradient(w * 0.88f, h * 0.18f, w * 0.62f,
+                intArrayOf(0x335e91a6, 0x005e91a6), null, Shader.TileMode.CLAMP)
+            canvas.drawRoundRect(0f, 0f, w, h, 26f * resources.displayMetrics.density, 26f * resources.displayMetrics.density, paint)
+            paint.shader = null
+            val x = 22f * resources.displayMetrics.density
+            canvas.drawText("Blur Recovery", x, h * 0.48f, textPaint)
+            canvas.drawText("ORIGINOS  ·  BLUR RESTORE", x, h * 0.48f + 26f * resources.displayMetrics.density, subPaint)
+        }
     }
+
+    companion object { private const val REQUEST_NOTIFICATIONS = 901 }
 }
