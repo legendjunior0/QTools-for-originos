@@ -110,15 +110,26 @@ class PairingService : Service() {
             delay(300)
             val permissionGranted = checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) ==
                 android.content.pm.PackageManager.PERMISSION_GRANTED
+            val grantDetail = grant.output.ifBlank { "No shell output was returned." }
+            val pairStatus = if (permissionGranted) {
+                "Paired · secure-settings permission granted"
+            } else {
+                "Paired · secure-settings grant blocked by this ROM; use Accessibility fallback"
+            }
             prefs.edit()
                 .putBoolean(KEY_PAIRED, true)
                 .putBoolean(KEY_SECURE_PERMISSION, permissionGranted)
-                .putString(KEY_PAIR_STATUS, if (permissionGranted) "Paired · secure-settings permission granted" else "Paired · secure-settings grant failed")
+                .putString(KEY_PAIR_STATUS, pairStatus)
+                .putString(KEY_GRANT_DIAGNOSTIC, grantDetail)
                 .apply()
             if (permissionGranted) {
                 updateNotification("Setup complete. ADB identity is saved and WRITE_SECURE_SETTINGS is granted.")
             } else {
-                updateNotification("Paired, but Android rejected the permission grant: ${grant.output.ifBlank { "no shell output" }}")
+                updateNotification(
+                    "ADB pairing succeeded. OriginOS blocked the optional secure-settings grant. " +
+                        "Enable Blur Recovery under Android Accessibility settings; automatic recovery can then use its UI fallback. " +
+                        "Details: $grantDetail"
+                )
             }
         }
 
@@ -198,6 +209,7 @@ class PairingService : Service() {
         private const val KEY_PAIRED = "adb_paired"
         private const val KEY_SECURE_PERMISSION = "secure_settings_granted"
         private const val KEY_PAIR_STATUS = "pair_status"
+        private const val KEY_GRANT_DIAGNOSTIC = "grant_diagnostic"
         private const val CHANNEL_ID = "blur_pairing"
         private const val NOTIFICATION_ID = 701
         private const val KEY_PAIR_CODE = "pairing_code"
