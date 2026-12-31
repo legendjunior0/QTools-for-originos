@@ -30,5 +30,4 @@ android {
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("com.flyfishxu:kadb:2.2.0")
-    implementation("com.flyfishxu:kadb-mdns-android:2.1.4")
 }
