@@ -96,12 +96,12 @@ object RecoveryCoordinator {
                 }
 
                 var debuggingDisabled = false
-                if (allSucceeded && prefs.getBoolean(BlurSettings.KEY_DISABLE_ADB_AFTER, true)) {
+                if (selected.isNotEmpty() && prefs.getBoolean(BlurSettings.KEY_DISABLE_ADB_AFTER, true)) {
                     debuggingDisabled = disableWirelessDebugging(app, adb)
-                    lines += if (debuggingDisabled) "Wireless Debugging turned off after restoration." else
-                        "Could not turn Wireless Debugging off; ADB client session was still disconnected."
+                    lines += if (debuggingDisabled) "Wireless Debugging turned off after the restore attempt." else
+                        "Could not turn Wireless Debugging off; the ADB client session was still disconnected."
                 } else {
-                    lines += "ADB client session will be disconnected; Wireless Debugging remains ${if (prefs.getBoolean(BlurSettings.KEY_DISABLE_ADB_AFTER, true)) "on because one or more blur writes failed" else "on (automatic turn-off is disabled")}."
+                    lines += "ADB client session will be disconnected; Wireless Debugging remains on (automatic turn-off is disabled or no blur options were selected)."
                 }
 
                 val success = successes > 0 && allSucceeded
