@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.BlurRecovery" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/br_primary</item>
+        <item name="colorOnPrimary">@color/br_on_primary</item>
+        <item name="colorSecondary">@color/br_secondary</item>
+        <item name="colorSurface">@color/br_surface</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+        <item name="android:navigationBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightNavigationBar">?attr/isLightTheme</item>
+        <item name="android:windowBackground">?attr/colorSurface</item>
+    </style>
+</resources>
