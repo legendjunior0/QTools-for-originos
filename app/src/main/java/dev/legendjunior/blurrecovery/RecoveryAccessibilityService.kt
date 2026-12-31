@@ -3,19 +3,19 @@ package dev.legendjunior.blurrecovery
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.provider.Settings
+import android.view.accessibility.AccessibilityEvent
 
 class RecoveryAccessibilityService:AccessibilityService() {
- override fun onAccessibilityEvent(event:android.view.accessibility.AccessibilityEvent?) {}
+ override fun onAccessibilityEvent(event:AccessibilityEvent?) {}
  override fun onInterrupt() {}
- override fun onServiceConnected(){ super.onServiceConnected(); isConnected=true }
- override fun onDestroy(){ isConnected=false; super.onDestroy() }
+ override fun onServiceConnected() { super.onServiceConnected(); instance=this; isConnected=true }
+ override fun onDestroy() { isConnected=false; instance=null; super.onDestroy() }
  companion object {
   @Volatile var isConnected=false
+  @Volatile private var instance:RecoveryAccessibilityService?=null
   fun launchRecoverySettings() {
-   // The user completes the OEM-specific toggle and confirmation prompt.
-   // No blind UI tapping is performed.
-   active?.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+   // User confirms the OEM-specific switch and any security prompt.
+   instance?.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
   }
-  @Volatile private var active:RecoveryAccessibilityService?=null
  }
 }
