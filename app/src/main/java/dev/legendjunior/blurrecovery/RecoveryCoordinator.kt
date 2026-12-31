@@ -89,7 +89,7 @@ object RecoveryCoordinator {
                 val successes = selected.count { it.success }
                 val allSucceeded = selected.isNotEmpty() && selected.all { it.success }
 
-                val lines = buildList {
+                val lines = mutableListOf<String>().apply {
                     add("Recovery method: ${method.title}")
                     add("ADB shell: authenticated as UID ${adb.shellUid} on discovered port ${adb.port}")
                     blur.forEach { add("${if (it.success) "OK" else "FAILED"} · ${it.label}: ${it.detail}") }
