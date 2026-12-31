@@ -5,8 +5,6 @@ import android.util.Log
 import com.flyfishxu.kadb.Kadb
 import com.flyfishxu.kadb.cert.KadbCert
 import com.flyfishxu.kadb.cert.OkioFilePrivateKeyStore
-import com.flyfishxu.kadb.mdns.KadbMdnsAndroid
-import com.flyfishxu.kadb.mdns.MdnsEndpoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -27,7 +25,7 @@ object AdbLocalClient {
         configured = true
     }
 
-    suspend fun pair(context: Context, endpoints: List<MdnsEndpoint>, code: String): Result<Unit> =
+    suspend fun pair(context: Context, endpoints: List<AdbEndpoint>, code: String): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {
                 prepare(context)
@@ -57,14 +55,14 @@ object AdbLocalClient {
     suspend fun connect(context: Context, timeoutMs: Long = 18_000L): LocalAdbSession? =
         withContext(Dispatchers.IO) {
             prepare(context)
-            val discovery = KadbMdnsAndroid(context.applicationContext)
+            val discovery = AdbMdnsDiscovery(context.applicationContext)
             var ownershipTransferred = false
             try {
                 discovery.start()
                 val deadline = System.currentTimeMillis() + timeoutMs
                 var lastLogAt = 0L
                 while (System.currentTimeMillis() < deadline) {
-                    val endpoints = discovery.state.value.connectDevices.distinctBy { it.port }
+                    val endpoints = discovery.connectEndpoints.distinctBy { it.port }
                     for (endpoint in endpoints) {
                         for (host in listOf("127.0.0.1", endpoint.host).distinct()) {
                             var client: Kadb? = null
@@ -106,7 +104,7 @@ object AdbLocalClient {
 
 class LocalAdbSession internal constructor(
     private val client: Kadb,
-    private val discovery: KadbMdnsAndroid,
+    private val discovery: AdbMdnsDiscovery,
     val host: String,
     val port: Int,
     val shellUid: String
