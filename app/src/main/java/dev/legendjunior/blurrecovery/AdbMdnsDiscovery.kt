@@ -187,7 +187,7 @@ class AdbMdnsDiscovery(context: Context) : Closeable {
     }
 
     companion object {
-        const val TYPE_CONNECT = "_adb-tls-connect._tcp."
-        const val TYPE_PAIRING = "_adb-tls-pairing._tcp."
+        const val TYPE_CONNECT = "_adb-tls-connect._tcp"
+        const val TYPE_PAIRING = "_adb-tls-pairing._tcp"
     }
 }
