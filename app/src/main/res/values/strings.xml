@@ -1,3 +1,4 @@
 <resources>
-<string name="accessibility_description">Optional user-visible Settings fallback for Wireless Debugging recovery.</string>
+    <string name="app_name">Blur Recovery</string>
+    <string name="accessibility_description">Optional automatic fallback to activate Wireless Debugging through its Quick Settings tile or Android Developer Options.</string>
 </resources>
