@@ -143,7 +143,7 @@ class RecoveryAccessibilityService : AccessibilityService() {
             service.switchWasTapped = false
             service.mainHandler.post {
                 when (route) {
-                    Route.QUICK_SETTINGS_TILE -> service.performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS)
+                    Route.QUICK_SETTINGS_TILE -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)
                     Route.DEVELOPER_OPTIONS -> {
                         val intent = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
