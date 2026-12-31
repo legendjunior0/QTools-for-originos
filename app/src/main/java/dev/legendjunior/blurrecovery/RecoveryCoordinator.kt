@@ -95,6 +95,11 @@ object RecoveryCoordinator {
                     blur.forEach { add("${if (it.success) "OK" else "FAILED"} · ${it.label}: ${it.detail}") }
                 }
 
+                if (selected.any { it.success } && prefs.getBoolean(BlurSettings.KEY_RESTART_SYSTEM_UI, false)) {
+                    val restart = BlurSettings.restartSystemUi(adb)
+                    lines += "${if (restart.success) "OK" else "FAILED"} · ${restart.label}: ${restart.detail}"
+                }
+
                 var debuggingDisabled = false
                 if (selected.isNotEmpty() && prefs.getBoolean(BlurSettings.KEY_DISABLE_ADB_AFTER, true)) {
                     debuggingDisabled = disableWirelessDebugging(app, adb)
