@@ -90,6 +90,31 @@ object BlurSettings {
         )
     }
 
+
+    /**
+     * Requests a System UI process restart through the authenticated ADB shell.
+     * Android may deny this signal on some production builds; report that clearly.
+     */
+    fun restartSystemUi(session: LocalAdbSession): ItemResult {
+        val stop = session.shell("killall com.android.systemui")
+        if (!stop.isSuccess) {
+            return ItemResult(
+                "Restart System UI",
+                false,
+                "The ROM denied or does not provide killall for System UI: ${stop.output.ifBlank { "exit code ${stop.exitCode}" }}"
+            )
+        }
+        val verify = session.shell("sleep 2; pidof com.android.systemui")
+        val restarted = verify.isSuccess && verify.output.trim().isNotEmpty()
+        return ItemResult(
+            "Restart System UI",
+            restarted,
+            if (restarted) "System UI process returned with PID ${verify.output.trim()}."
+            else "The stop request was accepted, but System UI did not return within the verification window. It may be restarting or the ROM may block the operation."
+        )
+    }
+
+    const val KEY_RESTART_SYSTEM_UI = "restart_systemui_after_restore"
     const val KEY_WALLPAPER = "blur_wallpaper"
     const val KEY_CONTROL_CENTER = "blur_control_center"
     const val KEY_GAUSSIAN = "blur_gaussian"
