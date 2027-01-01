@@ -67,10 +67,11 @@ export const SessionSummary=React.memo(function SessionSummary({item,game,label,
        {summary.circles.map(metric=><SummaryCircle key={metric.label} metric={metric} size={ring}/>)}
      </View>
      <View style={{height:1,backgroundColor:p.line}}/>
-     <View style={{gap:5,alignItems:'center'}}>
+     <View style={{gap:10,alignItems:'stretch'}}>
        <Copy style={{fontSize:17,fontWeight:'700',color:statusColor,textAlign:'center'}}>{summary.title}</Copy>
-       <Copy muted style={{fontSize:12,lineHeight:18,textAlign:'center'}}>{summary.description}</Copy>
-       <Copy muted style={{fontSize:11,textAlign:'center'}}>{heading.cap}</Copy>
+       <View style={{backgroundColor:p.raised,borderRadius:12,paddingHorizontal:12,paddingVertical:10}}>
+         <Copy muted style={{fontSize:12,lineHeight:19,textAlign:'left'}}>{summary.description}</Copy>
+       </View>
      </View>
    </Surface>
 
