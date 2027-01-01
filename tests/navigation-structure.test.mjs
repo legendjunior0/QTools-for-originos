@@ -171,7 +171,7 @@ assert.equal((screens.match(/<PageScroll docked/g)||[]).length,2);
 assert.ok(screens.includes('<SessionList header={header} enabled={enabled} onOpen={openSession} docked/>'));
 assert.ok(rootHeader.includes("accessibilityLabel={'Access '+providerLabel.toLowerCase()}"));
 assert.ok(rootHeader.includes("t==='Home'&&{backgroundColor:p.surface,marginHorizontal:20")&&rootHeader.includes("borderRadius:16,paddingHorizontal:12,paddingTop:10,paddingBottom:10,flexWrap:'wrap'"));
-assert.ok(rootHeader.includes("t==='Home'?<View")&&rootHeader.includes("require('../assets/qtools_icon.webp')")&&rootHeader.includes('width:44,height:44,borderRadius:10,flexShrink:0')&&rootHeader.includes('>QTools</Copy>'));
+assert.ok(rootHeader.includes("t==='Home'?<View")&&rootHeader.includes("require('./assets/qtools_icon.webp')")&&rootHeader.includes('width:44,height:44,borderRadius:10,flexShrink:0')&&rootHeader.includes('>QTools</Copy>'));
 assert.ok(rootHeader.includes("{t==='FPS'?'FPS Monitor':t}")&&rootHeader.includes("t==='Home'&&{marginLeft:'auto'}"));
 assert.equal((rootHeader.match(/accessibilityLabel=\{'Access '\+providerLabel\.toLowerCase\(\)\}/g)||[]).length,1);
 assert.ok(rootHeader.includes("fontWeight:'600',flexShrink:1,minWidth:0")&&rootHeader.includes("flexShrink:0,flexDirection:'row'")&&rootHeader.includes('color:providerColor'));
@@ -189,7 +189,7 @@ assert.equal(communityReadme.split('https://t.me/+nTutbLVD6fo3NTZl').length-1,3)
 assert.equal(communityReadme.split('https://t.me/+kvlRCoPVxHVlOTA1').length-1,2);
 assert.equal(communityReadme.split('https://t.me/c/2112511839/1235').length-1,2);
 assert.ok(screens.includes('open(communityLinks.channel)'));
-assert.ok(communityReadme.includes('https://t.me/iqoo_neo10_channel/700')&&screens.includes("require('../assets/qtools_icon.webp')"));
+assert.ok(communityReadme.includes('https://t.me/iqoo_neo10_channel/700')&&screens.includes("require('./assets/qtools_icon.webp')"));
 assert.ok(module.includes('DashboardCpuPolicy.valid(processorSample')&&controller.includes('cpuLoading'));
 assert.ok(gameMode.includes('GameModePolicy::validHelp')&&gameMode.includes('GameModePolicy.customMatches'));
 console.log('PASS: About tab, tool tags, prank cleanup, dashboard CPU cache and Game Mode help/readback wiring');
@@ -371,7 +371,7 @@ assert.ok(redesignedTools.includes('backgroundColor:p.surface')&&redesignedTools
 assert.ok(redesignedTools.includes('toolRows(items,columns)')&&redesignedTools.includes("alignItems:'stretch',gap:12")&&redesignedTools.includes('padding:16,gap:14'));
 assert.ok(redesignedTools.includes('toolColumnCount(')&&redesignedTools.includes('fontScale')&&redesignedTools.includes('minWidth:0'));
 assert.ok(redesignedTools.includes("tag:'iQOO Neo 10'")&&redesignedTools.includes("tag:'EXCLUSIVE'")&&redesignedTools.includes("subtitle:'Open Ultra Monster Mode'")&&redesignedTools.includes('CPU & memory performance profiles'));
-assert.ok(redesignedTools.includes("require('../assets/qspoof_icon.webp')"));
+assert.ok(redesignedTools.includes("require('./assets/qspoof_icon.webp')"));
 const monsterScreen=read('src/MonsterModeScreen.tsx'),monsterModel=read('src/MonsterModel.ts');
 assert.ok(monsterScreen.includes("useToolVisible('MonsterMode')")&&monsterScreen.includes('ToolAppPicker')&&monsterScreen.includes('Linking.openURL(MONSTER_URL)'));
 assert.ok(monsterModel.includes('MONSTER_DURATION=20000')&&monsterModel.includes("MONSTER_URL='https://youtu.be/QDia3e12czc'"));

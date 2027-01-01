@@ -409,7 +409,7 @@ function insight(avg:number|null,low:number|null,minimum:number|null,peak:number
  else if(low!==null)parts.push('5% low: '+low.toFixed(1)+' FPS');
  else parts.push('Stability data unavailable');
  if(peak!==null)parts.push('CPU peak: '+peak.toFixed(1)+'°C');
- if(coverage!==null&&coverage<.8)parts.push('Limited sample coverage (<80%)');
+ if(coverage!==null&&coverage<.8)parts.push('Limited FPS coverage (<80%)');
  return {title,description:parts.join(' · '),lowWarning:avg!==null&&low!==null&&low<avg*.8};
 }
 /** Measured discharge only, never extrapolated to an hourly rate or the unsampled period. */
@@ -528,8 +528,7 @@ export function sessionSummary(s:ReportSession){
    metric('Long frames',nonnegative(frame?.over50),'>50 ms intervals',0)
   ],
   systemPower:[
-   metric('CPU usage',usage,'%'),metric('CPU freq.',averageCpuFrequency(s),'MHz',0),
-   metric('CPU avg',t?.cpuTemperature?.avg,'°C'),metric('Battery max',t?.batteryC?.max,'°C'),
+   metric('Battery max',t?.batteryC?.max,'°C'),
    metric('Discharge',s.telemetry?.averageDischargeW,'W',2),
    metric('Hourly drain',nonnegative(s.telemetry?.hourlyDrainPct),'%/h')
   ],

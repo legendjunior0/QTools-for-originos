@@ -215,7 +215,7 @@ function Tools({nav}:{nav:Nav}){
  type ToolCard=typeof cards[number];
  const open=(card:ToolCard)=>{tap();card.open();};
  const accessibility=(card:ToolCard)=>card.name+(card.tag==='EXCLUSIVE'?', EXCLUSIVE':'');
- const icon=(card:ToolCard)=><View style={{width:44,height:44,borderRadius:14,backgroundColor:p.raised,alignItems:'center',justifyContent:'center',flexShrink:0}}>{card.name==='QSpoof'?<Image source={require('../assets/qspoof_icon.webp')} accessibilityLabel="QSpoof icon" resizeMode="contain" style={{width:34,height:34,borderRadius:7}}/>:<Glyph name={card.icon} color={p.accent} size={24}/>}</View>;
+ const icon=(card:ToolCard)=><View style={{width:44,height:44,borderRadius:14,backgroundColor:p.raised,alignItems:'center',justifyContent:'center',flexShrink:0}}>{card.name==='QSpoof'?<Image source={require('./assets/qspoof_icon.webp')} accessibilityLabel="QSpoof icon" resizeMode="contain" style={{width:34,height:34,borderRadius:7}}/>:<Glyph name={card.icon} color={p.accent} size={24}/>}</View>;
  const description=(card:ToolCard,grid=false)=><View style={{gap:4,minWidth:0}}><Copy style={{fontWeight:'600',fontSize:16,...(grid?{lineHeight:20,includeFontPadding:false,minHeight:20*fontScale*gridTitleLines}:{})}}>{card.name}</Copy><Copy muted style={{fontSize:13,...(grid?{lineHeight:18,includeFontPadding:false,minHeight:18*fontScale*(columns===2?2:1)}:{})}}>{card.subtitle}</Copy></View>;
  const listBody=(card:ToolCard)=><><View style={{flexShrink:0}}>{icon(card)}</View><View style={{flex:1,minWidth:0}}>{description(card)}</View></>;
  const featured=(card:ToolCard)=>{
@@ -432,7 +432,7 @@ export function AboutPage(){
  useEffect(()=>{let alive=true;bridge.appVersion().then((v:string)=>{if(alive)setVersion(v);}).catch(()=>{});return()=>{alive=false;};},[]);
  function open(url:string){setError('');void Linking.openURL(url).catch(e=>setError(String(e)));}
  return <PageScroll><View style={{alignItems:'center',gap:8,paddingVertical:20}}>
- <Image source={require('../assets/qtools_icon.webp')} accessibilityLabel="QTools logo" resizeMode="contain" style={{width:72,height:72,borderRadius:16}}/>
+ <Image source={require('./assets/qtools_icon.webp')} accessibilityLabel="QTools logo" resizeMode="contain" style={{width:72,height:72,borderRadius:16}}/>
  <Copy style={{fontSize:24,fontWeight:'600'}}>QTools</Copy><Copy muted>Rootless tools for OriginOS</Copy><Copy style={{fontSize:13,color:p.accent}}>Version {version}</Copy></View><Section>Development</Section>
  <Surface style={{padding:14}}><View style={{flexDirection:'row',alignItems:'center',gap:12}}>
   <View style={{width:44,height:44,borderRadius:22,alignItems:'center',justifyContent:'center',backgroundColor:p.raised}}><Glyph name="code" size={24} color={p.accent}/></View>
@@ -493,7 +493,7 @@ export function RootPage({navigation}:NativeStackScreenProps<Routes,'Root'>){
  <View onLayout={e=>pager.onLayout(e)} style={{flex:1,overflow:'hidden'}} {...pager.panHandlers}>{pager.mounted.map(t=><Animated.View key={t} pointerEvents={tab===t&&pager.interactive?'auto':'none'} style={[StyleSheet.absoluteFillObject,{backgroundColor:p.bg,opacity:pager.visible.includes(t)?1:0,zIndex:pager.visible.includes(t)?1:0,transform:[{translateX:pager.transforms[tabs.indexOf(t)]}]}]} accessibilityElementsHidden={tab!==t||!pager.interactive} importantForAccessibility={tab===t&&pager.interactive?'auto':'no-hide-descendants'}>
   <View style={[{backgroundColor:p.bg,paddingHorizontal:22,paddingTop:10,paddingBottom:8,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},t==='Home'&&{backgroundColor:p.surface,marginHorizontal:20,marginTop:10,marginBottom:8,borderRadius:16,paddingHorizontal:12,paddingTop:10,paddingBottom:10,flexWrap:'wrap'}]}>
    {t==='Home'?<View style={{flexDirection:'row',alignItems:'center',gap:10,flexShrink:1,minWidth:0}}>
-    <Image source={require('../assets/qtools_icon.webp')} accessibilityLabel="QTools logo" resizeMode="contain" style={{width:44,height:44,borderRadius:10,flexShrink:0}}/>
+    <Image source={require('./assets/qtools_icon.webp')} accessibilityLabel="QTools logo" resizeMode="contain" style={{width:44,height:44,borderRadius:10,flexShrink:0}}/>
     <Copy style={{fontSize:26,lineHeight:34,fontWeight:'600',flexShrink:1,minWidth:0}}>QTools</Copy>
    </View>:<Copy style={{fontSize:26,lineHeight:34,fontWeight:'600',flexShrink:1,minWidth:0}}>{t==='FPS'?'FPS Monitor':t}</Copy>}
    <View accessible accessibilityLabel={'Access '+providerLabel.toLowerCase()} style={[{flexShrink:0,flexDirection:'row',alignItems:'center',gap:5,paddingHorizontal:8,paddingVertical:6},t==='Home'&&{marginLeft:'auto'}]}>

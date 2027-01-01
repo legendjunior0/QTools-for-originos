@@ -23,14 +23,17 @@ function SummaryCircle({metric,size}:{metric:CircleMetric;size:number}){
  </View>;
 }
 
-function MetricGrid({title,items,colors={}}:{title:string;items:Metric[];colors?:Record<string,string>}){
+function MetricGrid({title,items,colors={},inlineUnits=false}:{title:string;items:Metric[];colors?:Record<string,string>;inlineUnits?:boolean}){
+ const {p}=useUI();
  return <View style={{gap:14}}>
    <Copy muted style={{fontSize:11,fontWeight:'700',letterSpacing:1}}>{title.toUpperCase()}</Copy>
    <View style={{flexDirection:'row',flexWrap:'wrap',gap:16}}>
      {items.map(metric=><View key={metric.label} style={{flexBasis:'28%',flexGrow:1,minWidth:0,gap:4}}>
        <Copy muted style={{fontSize:11,lineHeight:15}}>{metric.label}</Copy>
-       <Copy style={{fontSize:16,fontWeight:'600',fontVariant:['tabular-nums'],color:colors[metric.label]}}>{metric.value}</Copy>
-       {metric.unit?<Copy muted style={{fontSize:10,lineHeight:13}}>{metric.unit}</Copy>:null}
+       <View style={{flexDirection:'row',alignItems:'baseline',gap:4}}>
+         <Copy style={{fontSize:16,fontWeight:'600',fontVariant:['tabular-nums'],color:colors[metric.label]??p.ink}}>{metric.value}</Copy>
+         {inlineUnits&&metric.unit?<Copy muted style={{fontSize:11,fontVariant:['tabular-nums']}}>{metric.unit}</Copy>:null}
+       </View>
      </View>)}
    </View>
  </View>;
@@ -47,7 +50,7 @@ export const SessionSummary=React.memo(function SessionSummary({item,game,label,
  const pacingColors={
   '1% Low':reportColor(reportColors.gpu,p.light,p.ink),
   '0.1% Low':reportColor(reportColors.magenta,p.light,p.ink),
-  Stability:reportColor(reportColors.mint,p.light,p.ink),
+  Stability:statusColor,
   'Long frames':reportColor(reportColors.orange,p.light,p.ink)
  };
 
@@ -78,7 +81,7 @@ export const SessionSummary=React.memo(function SessionSummary({item,game,label,
    <Surface style={{padding:16,borderRadius:20,gap:18}}>
      <MetricGrid title="Frame Pacing" items={summary.framePacing} colors={pacingColors}/>
      <View style={{height:1,backgroundColor:p.line}}/>
-     <MetricGrid title="System & Power" items={summary.systemPower}/>
+     <MetricGrid title="System & Power" items={summary.systemPower} inlineUnits/>
    </Surface>
  </View>;
 });

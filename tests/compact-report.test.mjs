@@ -84,7 +84,7 @@ console.log('PASS: redesigned session insights, sampled metrics, battery maximum
 
 // Cap inference and threshold grading use valid sampled FPS, not interval spikes or display Hz.
 const {inferFpsCap,fpsColorThresholds,averageCpuFrequency}=await import('../src/ReportModel.ts');
-const sampled=(max,average=118.6,low5=112.4,jitter=2.1)=>({...s,average,observedMs:9500,
+const sampled=(max,average=118.6,low5=112.4,jitter=2.1)=>({...s,average,observedMs:9500,points:[{ms:500,fps:max,count:1,observedMs:1000,startMs:0,endMs:1000}],
  sampleStatistics:{count:9,minimum:80,maximum:max,jitter},frameStatistics:{low5,jitter:9}});
 for(const [max,cap] of [[28,30],[31.8,30],[45.9,45],[58,60],[61.7,60],[88,90],[92,90],[117,120],[123,120],[141,144],[147,144]]){
  assert.equal(inferFpsCap(sampled(max)),cap);
@@ -92,6 +92,18 @@ for(const [max,cap] of [[28,30],[31.8,30],[45.9,45],[58,60],[61.7,60],[88,90],[9
 for(const max of [0,NaN,Infinity,27.9,33,50,75,92.1,116.9,123.1,148])assert.equal(inferFpsCap(sampled(max)),null);
 assert.equal(inferFpsCap({...s,maximum:120,telemetry:{...s.telemetry,series:{...s.telemetry.series,dashboardDisplayHz:t(120)}}}),null);
 assert.equal(inferFpsCap({...sampled(120),sampleStatistics:{count:0,maximum:120}}),null);
+const sustained={...sampled(120),sampleStatistics:{count:10,minimum:90,maximum:200,jitter:2},
+ points:[
+  {ms:500,fps:200,count:1,observedMs:100,startMs:0,endMs:1000},
+  {ms:1500,fps:120,count:1,observedMs:400,startMs:1000,endMs:2000},
+  {ms:6000,fps:90,count:1,observedMs:9500,startMs:2000,endMs:10000}
+ ]};
+assert.equal(inferFpsCap(sustained),120,'A brief 200 FPS spike must not outweigh 120 FPS sustained for 4% of measured time');
+const spikeOnly={...sustained,points:[
+ {ms:500,fps:200,count:1,observedMs:100,startMs:0,endMs:1000},
+ {ms:5500,fps:90,count:1,observedMs:9900,startMs:1000,endMs:10000}
+]};
+assert.equal(inferFpsCap(spikeOnly),90,'A 1% spike must not establish a higher cap');
 assert.equal(inferFpsCap({...sampled(120),apps:['game','chat']}),120);
 assert.equal(inferFpsCap({...sampled(120),appStats:[{packageName:'game',frames:100},{packageName:'chat',frames:10}]}),120);
 for(const [cap,a,b,l,m] of [[30,29,27,27,25],[45,43,41,41,37],[60,58,55,55,50],[90,87,82,82,75],[120,117,110,110,100],[144,140,132,132,120]]){

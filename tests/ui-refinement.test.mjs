@@ -115,8 +115,8 @@ const tools=screens.slice(screens.indexOf('function Tools({nav}'),screens.indexO
 assert.ok(tools.includes("names:['Ultra Monster Mode','CoreSync']")&&tools.indexOf('placeholder="Search tools…"')<tools.indexOf('groups.map'));
 assert.ok(tools.includes("tag:'iQOO Neo 10'")&&tools.includes("tag:'EXCLUSIVE'")&&tools.includes("subtitle:'Open Ultra Monster Mode'"));
 assert.ok(tools.includes("if(card.name==='Ultra Monster Mode')")&&tools.includes('backgroundColor:p.accent,borderRadius:22')&&tools.includes('color:p.onAccent'));
-assert.ok(tools.includes("require('../assets/qspoof_icon.webp')")&&tools.includes('accessibilityLabel="QSpoof icon"'));
-assert.ok((screens.match(/require\('\.\.\/assets\/qtools_icon\.webp'\)/g)||[]).length===2,'QTools logo must resolve to the root assets directory');
+assert.ok(tools.includes("require('./assets/qspoof_icon.webp')")&&tools.includes('accessibilityLabel="QSpoof icon"'));
+assert.ok((screens.match(/require\('\.\/assets\/qtools_icon\.webp'\)/g)||[]).length===2,'QTools logo must resolve to the root assets directory');
 const qspoofAsset=readFileSync(new URL('../assets/qspoof_icon.webp',import.meta.url));
 assert.ok(qspoofAsset.length>1000,'Supplied QSpoof icon asset missing or truncated');
 const monsterScreen=read('src/MonsterModeScreen.tsx'),monsterModel=read('src/MonsterModel.ts');
