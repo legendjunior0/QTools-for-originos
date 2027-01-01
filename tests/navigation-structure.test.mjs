@@ -171,7 +171,7 @@ assert.equal((screens.match(/<PageScroll docked/g)||[]).length,2);
 assert.ok(screens.includes('<SessionList header={header} enabled={enabled} onOpen={openSession} docked/>'));
 assert.ok(rootHeader.includes("accessibilityLabel={'Access '+providerLabel.toLowerCase()}"));
 assert.ok(rootHeader.includes("t==='Home'&&{backgroundColor:p.surface,marginHorizontal:20")&&rootHeader.includes("borderRadius:16,paddingHorizontal:12,paddingTop:10,paddingBottom:10,flexWrap:'wrap'"));
-assert.ok(rootHeader.includes("t==='Home'?<View")&&rootHeader.includes("require('./assets/qtools_icon.webp')")&&rootHeader.includes('width:44,height:44,borderRadius:10')&&rootHeader.includes('>QTools</Copy>'));
+assert.ok(rootHeader.includes("t==='Home'?<View")&&rootHeader.includes("require('../assets/qtools_icon.webp')")&&rootHeader.includes('width:44,height:44,borderRadius:10,flexShrink:0')&&rootHeader.includes('>QTools</Copy>'));
 assert.ok(rootHeader.includes("{t==='FPS'?'FPS Monitor':t}")&&rootHeader.includes("t==='Home'&&{marginLeft:'auto'}"));
 assert.equal((rootHeader.match(/accessibilityLabel=\{'Access '\+providerLabel\.toLowerCase\(\)\}/g)||[]).length,1);
 assert.ok(rootHeader.includes("fontWeight:'600',flexShrink:1,minWidth:0")&&rootHeader.includes("flexShrink:0,flexDirection:'row'")&&rootHeader.includes('color:providerColor'));
