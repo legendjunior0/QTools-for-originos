@@ -141,7 +141,7 @@ function ThemedDialog({request,onClose}:{request:DialogRequest;onClose:(action?:
  const menu=request.layout==='menu'||request.layout==='file-menu',cancel=request.actions.find(a=>a.style==='cancel'),options=request.actions.filter(a=>a.style!=='cancel');
  const fileMenu=request.layout==='file-menu',quickOrder=['Copy','Move','Rename','Delete'];
  const quick=fileMenu?options.filter(a=>quickOrder.includes(a.text)).sort((a,b)=>quickOrder.indexOf(a.text)-quickOrder.indexOf(b.text)):[],remaining=fileMenu?options.filter(a=>!quick.includes(a)):options;
- const red=p.light?'#B91C1C':'#EF5350';
+ const red=p.danger;
  const choose=(action?:DialogAction)=>{tap();onClose(action);};
  const dismiss=()=>onClose(cancel);
  return <Modal transparent visible animationType={reduce?'none':'fade'} onRequestClose={dismiss} statusBarTranslucent>
