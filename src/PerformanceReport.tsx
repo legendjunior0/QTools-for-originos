@@ -203,7 +203,7 @@ export function FullReportGraph({item,kind,onDrag,initialCursor,initialWindow,on
     </Pressable>
     <View style={{flex:1,minWidth:0,gap:2}}>
      <Copy style={{fontSize:24,fontWeight:'600',letterSpacing:-.5}}>{compactTitles[kind]??chartTitles[kind]}</Copy>
-     <Copy muted style={{fontSize:12,fontVariant:['tabular-nums']}} numberOfLines={1}>{appLabel} · 0s–{elapsedLabel}{average!==null?' · AVG '+fmt(average)+' '+unit:''}{peak!==null?' · PEAK '+fmt(peak)+' '+unit:''}</Copy>
+     <Copy muted style={{fontSize:12,fontVariant:['tabular-nums']}}>{appLabel} · 0s–{elapsedLabel}{average!==null?' · AVG '+fmt(average)+' '+unit:''}{peak!==null?' · PEAK '+fmt(peak)+' '+unit:''}</Copy>
     </View>
    </View>
    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{alignItems:'center',gap:4,padding:4,backgroundColor:p.surface,borderRadius:999}}>
