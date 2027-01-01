@@ -353,22 +353,21 @@ assert.ok(!/\bFiles\.(?:readString|writeString)\s*\(/.test(read('tests/DaemonFil
 assert.ok(providerUI.includes('title="Recover Domain"')&&providerUI.includes('title="Reset Domain"')&&providerUI.includes('bridge.resetWirelessDomain(true)'));
 assert.ok(!providerUI.includes('subpage')&&!providerUI.includes('title="Authentication"')&&!networkScreen.includes('title="Secure settings"'));
 const redesignedTools=screens.slice(screens.indexOf('function Tools('),screens.indexOf('export function GamesPage'));
-assert.ok(redesignedTools.includes("layout:'featured',names:['Ultra Monster Mode']")&&redesignedTools.includes("name:'Monitoring',layout:'grid'")&&redesignedTools.includes("name:'Gaming & performance',layout:'list'")&&redesignedTools.includes("name:'System utilities',layout:'grid'"));
+assert.ok(redesignedTools.includes("layout:'featured',names:['Ultra Monster Mode','CoreSync']")&&redesignedTools.includes("name:'Monitoring',layout:'grid'")&&redesignedTools.includes("name:'Gaming & performance',layout:'list'")&&redesignedTools.includes("name:'System utilities',layout:'grid'"));
 assert.ok(redesignedTools.includes('matches=cards.filter(c=>toolMatches(c,query))')&&!redesignedTools.includes("name:'File Manager',icon:'folder',tag:'BETA'"));
 assert.ok(!redesignedTools.includes("nav.navigate('Games')")&&screens.includes("Games:{label:'Games',icon:'phosphor:game-controller'}")&&app.includes('<Stack.Screen name="Games"'));
-assert.ok(redesignedTools.includes('<PageScroll padding={16} docked={false} bottomPadding={searchBottom+searchHeight+12}>')&&redesignedTools.indexOf('</PageScroll>')<redesignedTools.indexOf('accessibilityLabel="Search tools"')&&history.includes('docked=false,padding=20')&&history.includes('paddingBottom:inset.bottom+(docked?DOCK_CONTENT_PADDING:28)'));
-assert.ok(screens.includes('const searchBottom=toolsSearchBottom(pagerBottom,dockTop,DOCK_BOTTOM_GAP+dockHeight-insets.bottom)')&&redesignedTools.includes("position:'absolute',left:16,right:16,bottom:searchBottom")&&redesignedTools.includes('borderRadius:999')&&redesignedTools.includes('onLayout={e=>setSearchHeight(e.nativeEvent.layout.height)}'));
-assert.ok(!redesignedTools.includes('paddingBottom:DOCK_CONTENT_PADDING-22')&&screens.includes('onHeightChange={setDockHeight}')&&screens.includes('searchBottom={searchBottom}')&&screens.includes('setPagerBottom(y+height)')&&screens.includes('onTopChange={setDockTop}')&&floating.includes('onTopChange(e.nativeEvent.layout.y)')&&floating.includes('onHeightChange(e.nativeEvent.layout.height)'));
-assert.ok(redesignedTools.includes('backgroundColor:p.accent')&&redesignedTools.includes('color:p.onAccent')&&app.includes("status==='BETA'?p.danger:p.warning"));
+assert.ok(redesignedTools.includes('<PageScroll padding={16} docked>')&&redesignedTools.indexOf('placeholder="Search tools…"')<redesignedTools.indexOf('groups.map')&&history.includes('paddingBottom:inset.bottom+(docked?DOCK_CONTENT_PADDING:28)'));
+assert.ok(!redesignedTools.includes("position:'absolute'")&&!screens.includes('toolsSearchBottom')&&!screens.includes('searchBottom={searchBottom}'));
+assert.ok(screens.includes('<FloatingNav selected={tab} onSelect={choose} position={pager.position} gesture={pager.dock}/>'));
+assert.ok(redesignedTools.includes('backgroundColor:p.surface')&&redesignedTools.includes("card.tag==='EASTER EGG'?p.warning:p.accent")&&app.includes("status==='BETA'?p.danger:p.warning"));
 assert.ok(redesignedTools.includes('toolRows(items,columns)')&&redesignedTools.includes("alignItems:'stretch',gap:12")&&redesignedTools.includes('padding:16,gap:14'));
 assert.ok(redesignedTools.includes('toolColumnCount(')&&redesignedTools.includes('fontScale')&&redesignedTools.includes('minWidth:0'));
-// Real cards and odd-row placeholders must share an unpadded, zero-basis column wrapper.
+assert.ok(redesignedTools.includes("tag:'iQOO Neo 10'")&&redesignedTools.includes("tag:'EASTER EGG'")&&redesignedTools.includes('CPU & memory performance profiles'));
 assert.ok(redesignedTools.includes('const gridColumn={flexGrow:1,flexBasis:0,minWidth:0}')&&redesignedTools.includes('<View key={card.name} style={gridColumn}><Pressable')&&redesignedTools.includes('<View pointerEvents="none" style={gridColumn}/>'));
 const toolDescription=redesignedTools.slice(redesignedTools.indexOf(' const description='),redesignedTools.indexOf(' const listBody='));
 assert.ok(toolDescription.includes('gridTitleLines')&&toolDescription.includes('columns===2?2:1'));
 assert.ok(!redesignedTools.includes('tag(card)')&&!redesignedTools.includes('stackListBadge')&&!redesignedTools.includes('const tag=')&&redesignedTools.includes('{description(card,true)}'));
-assert.equal((redesignedTools.match(/\{card\.tag\}/g)||[]).length,1,'Only featured EXCLUSIVE may appear on the Tools tab');
-assert.ok(redesignedTools.includes("card.tag==='EXCLUSIVE'?', EXCLUSIVE':''"));
+assert.equal((redesignedTools.match(/\{card\.tag\}/g)||[]).length,1,'Only featured tags are rendered on the Tools tab');
 for(const [route,status] of [['GameMode','BETA'],['ApkEditor','BETA'],['FrameEngine','EXPERIMENTAL']]){
  const entry=app.split('\n').find(line=>line.includes('<Stack.Screen name="'+route+'"'));
  assert.ok(entry?.includes('headerRight:()=> <ToolHeaderBadge status="'+status+'"/>'),route+' status must move to header');
