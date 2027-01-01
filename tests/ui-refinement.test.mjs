@@ -105,10 +105,16 @@ for(const [name,icon] of [['Force Refresh Rate','hz'],['App Compiler','layers'],
 assert.ok(screens.includes("RefreshRate:{label:'Refresh Rate',icon:'hz'}")&&screens.includes("FrameEngine:{label:'Frame Interpolation & Super Resolution',icon:'phosphor:chart-line-up'}"));
 for(const group of ['processor','memory','battery','storage'])assert.ok(screens.includes("nav.navigate('Hardware',{group:'"+group+"'})"));
 const tile=screens.slice(screens.indexOf('function HardwareTile('),screens.indexOf('const hardwareValue'));
-assert.ok(tile.includes('borderRadius:16,backgroundColor:p.surface')&&tile.includes('minHeight:172')&&tile.includes('paddingHorizontal:12,paddingVertical:12')&&!tile.includes('borderBottom'));
+assert.ok(tile.includes('borderRadius:16,backgroundColor:p.surface')&&tile.includes('aspectRatio:1')&&tile.includes('minHeight:156')&&tile.includes('paddingHorizontal:12,paddingVertical:10')&&!tile.includes('borderBottom'));
 const hardware=screens.slice(screens.indexOf('function LiveHardware('),screens.indexOf('const shortcutInfo'));
 assert.ok(hardware.includes('color={p.good}')&&hardware.includes('size={12} color={tempColor}')&&hardware.includes("marginLeft:'auto'")&&hardware.includes("alignSelf:'flex-end'"));
 assert.ok(hardware.includes('homeHardware(device)')&&hardware.includes('homeHardwareColumns(width,fontScale)')&&!hardware.includes('setInterval'));
+const home=screens.slice(screens.indexOf('function Home({nav'),screens.indexOf('const LiveGraph='));
+assert.ok(home.includes('<Section>Device overview</Section>')&&home.includes('{friendly}')&&home.indexOf('<QuickAccess')<home.indexOf('<Section>Connectivity</Section>'));
+const tools=screens.slice(screens.indexOf('function Tools({nav}'),screens.indexOf('export function GamesPage()'));
+assert.ok(tools.includes("names:['Ultra Monster Mode','CoreSync']")&&tools.indexOf('placeholder="Search tools…"')<tools.indexOf('groups.map'));
+assert.ok(tools.includes("tag:'iQOO Neo 10'")&&tools.includes("tag:'EASTER EGG'"));
+assert.ok(dock.includes('fill={active?color:"none"}'));
 console.log('PASS: opaque dock, three tool icons, access routes, battery green and bottom-right temperature');
 
 // Quick access and relocated device information: exact shortcut coverage and a shared accent-aware vector renderer.
