@@ -365,7 +365,10 @@ export function toggleSeries(series:Series[],hidden:string[],id:string,exclusive
  return next;
 }
 export function summaryStatusColor(status:SummaryStatus,light:boolean,muted:string):string{
- return status==='green'?accentColor('Mint',light):status==='orange'?accentColor('Amber',light):status==='red'?accentColor('Rose',light):muted;
+ const colors=light
+  ?{green:'#487C29',orange:'#94651C',red:'#AF3855'}
+  :{green:'#B2D780',orange:'#F5D17F',red:'#E56680'};
+ return status==='neutral'?muted:colors[status];
 }
 /** Metric identity uses the same theme accents; missing readings remain neutral.
  * Performance grades stay in sessionSummary and its overall status heading. */
