@@ -189,7 +189,7 @@ assert.equal(communityReadme.split('https://t.me/+nTutbLVD6fo3NTZl').length-1,3)
 assert.equal(communityReadme.split('https://t.me/+kvlRCoPVxHVlOTA1').length-1,2);
 assert.equal(communityReadme.split('https://t.me/c/2112511839/1235').length-1,2);
 assert.ok(screens.includes('open(communityLinks.channel)'));
-assert.ok(communityReadme.includes('https://t.me/iqoo_neo10_channel/700')&&screens.includes("require('./assets/qtools_icon.webp')"));
+assert.ok(communityReadme.includes('https://t.me/iqoo_neo10_channel/700')&&screens.includes("require('../assets/qtools_icon.webp')"));
 assert.ok(module.includes('DashboardCpuPolicy.valid(processorSample')&&controller.includes('cpuLoading'));
 assert.ok(gameMode.includes('GameModePolicy::validHelp')&&gameMode.includes('GameModePolicy.customMatches'));
 console.log('PASS: About tab, tool tags, prank cleanup, dashboard CPU cache and Game Mode help/readback wiring');
