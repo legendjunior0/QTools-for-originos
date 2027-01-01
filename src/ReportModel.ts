@@ -18,9 +18,9 @@ export const reportColors = {
  zram:'#14B8A6', networkReceive:'#2196F3', networkSend:'#06B6D4',
  storageRead:'#A855F7', storageWrite:'#D946EF', display:'#2563EB',
  compareA:'#2563EB', compareB:'#F97316',
- cpuPolicy:['#06B6D4','#A855F7','#22C55E','#F97316','#2563EB','#14B8A6','#D946EF']
+ cpuPolicy:[accentColor('Ice',false),accentColor('Violet',false),accentColor('Mint',false),accentColor('Rose',false)]
 } as const;
-export const colors=[reportColors.fps,reportColors.orange,reportColors.gpu,reportColors.mint,reportColors.cyan,reportColors.red,reportColors.deepBlue,reportColors.yellow,reportColors.teal,reportColors.magenta];
+export const colors=[reportColors.fps,reportColors.orange,reportColors.gpu,reportColors.mint,reportColors.cyan,reportColors.red,reportColors.deepBlue,reportColors.yellow,'#737373',reportColors.magenta];
 export const finite=(x:unknown):x is number=>typeof x==='number'&&Number.isFinite(x);
 export const elapsed=(s:ReportSession)=>Math.max(1,finite(s.recordingElapsedMs)?s.recordingElapsedMs:finite(s.observedMs)?s.observedMs:0);
 export const fmt=(x:unknown,d=1)=>finite(x)?x.toFixed(d):'-';
@@ -84,10 +84,10 @@ export function cpuPolicyColors(s:ReportSession):Map<string,string>{
  const ids=[...new Set([...Object.keys(topology).filter(k=>/^\d+$/.test(k)),...Object.keys(tracks).flatMap(k=>{const m=/^core(\d+)(?:MHz|Usage|Limit)$/.exec(k);return m?[m[1]]:[];})])].sort((a,b)=>Number(a)-Number(b));
  const groups=new Map<string,string[]>();
  for(const id of ids){const key=topology[id]??'core'+id,members=groups.get(key)??[];members.push(id);groups.set(key,members);}
- const blue=reportColors.cyan,purple=reportColors.gpu,green=reportColors.mint,red=reportColors.orangeRed;
+ const blue=accentColor('Ice',false),purple=accentColor('Violet',false),green=accentColor('Mint',false),red=accentColor('Rose',false);
  const requested=new Map([['0,1',blue],['2,3,4',purple],['5,6',green],['7',red]]);
  if(groups.size===requested.size&&[...groups.values()].every(m=>requested.has(m.join(','))))return new Map([...groups].map(([key,m])=>[key,requested.get(m.join(','))!]));
- const nonPrime=[blue,purple,green,reportColors.orange,reportColors.deepBlue,reportColors.teal,reportColors.magenta];
+ const nonPrime=[blue,purple,green,accentColor('Amber',false),'#4265EB','#14B8A6','#F97316','#737373'];
  // A recorded limit/clock alone is not sufficient unless the reported hardware
  // maximum agrees and every policy has evidence; unknown topology stays ungraded.
  const hardwareMax=t?.metadata?.cpuMaxMHz;
@@ -405,11 +405,11 @@ function insight(avg:number|null,low:number|null,minimum:number|null,peak:number
  const title=avg===null?'FPS unavailable':near===undefined?'Measured FPS':'Near '+near+' FPS';
  const parts=[];
  if(avg===null)parts.push('No valid average FPS.');
- else if(minimum!==null&&minimum<avg*.75)parts.push('Lowest plotted FPS: '+minimum.toFixed(1)+'.');
- else if(low!==null)parts.push('5% low: '+low.toFixed(1)+' FPS.');
- else parts.push('Recorded average FPS; stability data unavailable.');
- if(peak!==null)parts.push('CPU peaked at '+peak.toFixed(1)+'°C.');
- if(coverage!==null&&coverage<.8)parts.push('Limited FPS coverage (<80%).');
+ else if(minimum!==null&&minimum<avg*.75)parts.push('Lowest plotted FPS: '+minimum.toFixed(1)+' FPS');
+ else if(low!==null)parts.push('5% low: '+low.toFixed(1)+' FPS');
+ else parts.push('Stability data unavailable');
+ if(peak!==null)parts.push('CPU peak: '+peak.toFixed(1)+'°C');
+ if(coverage!==null&&coverage<.8)parts.push('Limited sample coverage (<80%)');
  return {title,description:parts.join(' '),lowWarning:avg!==null&&low!==null&&low<avg*.8};
 }
 /** Measured discharge only, never extrapolated to an hourly rate or the unsampled period. */
@@ -421,14 +421,24 @@ export type SummaryStatus='green'|'orange'|'red'|'neutral';
 export type SummaryCircle={label:string;value:string;unit:string;status:SummaryStatus;progress?:number|null};
 const fpsCaps=[30,45,60,90,120,144] as const;
 
-/** Infer a standard cap from the maximum valid one-second FPS sample only.
- * A recorded maximum is evidence, not proof of the configured game limit. */
+/** Infer a standard FPS cap from the highest rate sustained for at least 5%
+ * of observed presentation time. A brief peak cannot establish a cap. */
 export function inferFpsCap(s:ReportSession):number|null{
- const stats=s.sampleStatistics,maximum=stats?.maximum;
- if(!stats||!Number.isInteger(stats.count)||stats.count<1||!finite(maximum)||maximum<=0)return null;
- // Infer from session-wide measured FPS, regardless of application history.
- // In multi-app sessions this describes the observed session peak, not a per-app cap.
- const match=fpsCaps.find(cap=>Math.abs(maximum-cap)<=(cap>=120?3:2));
+ const samples=fpsSeries(s).points.flatMap(point=>{
+  if(!finite(point.avg)||point.avg<=0)return [];
+  const width=Math.max(0,point.end-point.start);
+  const observed=finite(point.observedMs)&&point.observedMs>0?Math.min(width,point.observedMs):width;
+  return observed>0?[{fps:point.avg,weight:observed}]:[];
+ });
+ const total=samples.reduce((sum,sample)=>sum+sample.weight,0);
+ if(total<=0)return null;
+ let sustained=0,accumulated=0;
+ for(const sample of samples.sort((a,b)=>b.fps-a.fps)){
+  sustained=sample.fps;
+  accumulated+=sample.weight;
+  if(accumulated>=total*.05)break;
+ }
+ const match=fpsCaps.find(cap=>Math.abs(sustained-cap)<=(cap>=120?3:2));
  return match??null;
 }
 
