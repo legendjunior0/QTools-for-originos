@@ -20,7 +20,7 @@ export function preferences(raw:unknown):Preferences {
   return {mode:modes.includes(v.mode as Mode)?v.mode!:defaults.mode,accent:accents.includes(v.accent as Accent)?v.accent!:defaults.accent,haptics:typeof v.haptics==='boolean'?v.haptics:defaults.haptics,quickAccess:quickShortcuts(v.quickAccess)};
 }
 export function accentColor(accent:Accent,light:boolean):string{
-  const colors={Monochrome:light?'#171717':'#E6EAF2',Ice:light?'#00677C':'#ABEBFF',Mint:light?'#00694F':'#4ADE80',Violet:light?'#6743A7':'#C4B5FD',Amber:light?'#885000':'#FFB74B',Rose:light?'#A32B54':'#FFB4AB'};
+  const colors={Monochrome:light?'#171717':'#F5F5F5',Ice:light?'#28627A':'#ABE0F6',Mint:light?'#00694F':'#91E5C3',Violet:light?'#6743A7':'#C6AEFF',Amber:light?'#885000':'#FFD28A',Rose:light?'#A32B54':'#FF9CB7'};
   return colors[accent];
 }
 export function palette(p:Preferences,systemLight:boolean){
