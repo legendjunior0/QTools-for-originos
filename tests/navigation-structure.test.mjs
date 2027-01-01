@@ -362,9 +362,9 @@ assert.ok(providerUI.includes('title="Recover Domain"')&&providerUI.includes('ti
 assert.ok(!providerUI.includes('subpage')&&!providerUI.includes('title="Authentication"')&&!networkScreen.includes('title="Secure settings"'));
 const redesignedTools=screens.slice(screens.indexOf('function Tools('),screens.indexOf('export function GamesPage'));
 assert.ok(redesignedTools.includes("layout:'featured',names:['Ultra Monster Mode','CoreSync']")&&redesignedTools.includes("name:'Monitoring',layout:'grid'")&&redesignedTools.includes("name:'Gaming & performance',layout:'list'")&&redesignedTools.includes("name:'System utilities',layout:'grid'"));
-assert.ok(redesignedTools.includes('matches=cards.filter(c=>toolMatches(c,query))')&&!redesignedTools.includes("name:'File Manager',icon:'folder',tag:'BETA'"));
+assert.ok(!redesignedTools.includes('matches=cards.filter(c=>toolMatches(c,query))')&&!redesignedTools.includes("name:'File Manager',icon:'folder',tag:'BETA'"));
 assert.ok(!redesignedTools.includes("nav.navigate('Games')")&&screens.includes("Games:{label:'Games',icon:'phosphor:game-controller'}")&&app.includes('<Stack.Screen name="Games"'));
-assert.ok(redesignedTools.includes('<PageScroll padding={16} docked>')&&redesignedTools.indexOf('placeholder="Search tools…"')<redesignedTools.indexOf('groups.map')&&history.includes('paddingBottom:inset.bottom+(docked?DOCK_CONTENT_PADDING:28)'));
+assert.ok(redesignedTools.includes('<PageScroll padding={16} docked>')&&!redesignedTools.includes('placeholder="Search tools…"')&&redesignedTools.includes('groups.map')&&history.includes('paddingBottom:inset.bottom+(docked?DOCK_CONTENT_PADDING:28)'));
 assert.ok(!redesignedTools.includes("position:'absolute'")&&!screens.includes('toolsSearchBottom')&&!screens.includes('searchBottom={searchBottom}'));
 assert.ok(screens.includes('<FloatingNav selected={tab} onSelect={choose} position={pager.position} gesture={pager.dock}/>'));
 assert.ok(redesignedTools.includes('backgroundColor:p.surface')&&redesignedTools.includes("if(card.name==='Ultra Monster Mode')")&&redesignedTools.includes('backgroundColor:p.accent,borderRadius:22')&&app.includes("status==='BETA'?p.danger:p.warning"));
