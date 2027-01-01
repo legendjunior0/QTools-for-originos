@@ -43,6 +43,8 @@ assert.ok(report.includes("fullscreenMetrics:{kind:ReportKind;label:string}[]")&
 assert.ok(report.includes("AVG '+fmt(average)")&&report.includes("PEAK '+fmt(peak)")&&report.includes('<ReportChart title={compactTitles[kind]??chartTitles[kind]} tall fullscreen'));
 assert.ok(charts.includes('fullscreen?18:tall?6:16')&&charts.includes('fullscreen?{backgroundColor:p.bg,borderRadius:20'));
 assert.ok(charts.includes('stroke={s.color}')&&charts.includes('fill={s.color}'),'Fullscreen presentation must retain the existing graph renderer and series colours');
+assert.ok(report.includes("accessibilityLabel=\"Exit fullscreen graph\"")&&report.includes("accessibilityRole=\"button\""));
+assert.ok(report.includes("accessibilityState={{selected:active}}")&&report.includes("onKindChange(metric.kind)"));
 console.log('PASS: Stitch fullscreen graph header, metric switcher, session stats and unchanged plot renderer');
 console.log('PASS: compact session layout, separate diagnostics route and visual export integration (static checks)');
 
