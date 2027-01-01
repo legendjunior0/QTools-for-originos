@@ -13,5 +13,10 @@ for(const [label,accent] of [['Avg FPS','Rose'],['5% Low','Amber'],['Jitter','Mi
   assert.deepEqual(summaryCircleColors({label,value:'-',unit:'FPS',status},light,'#999999'),{ring:'#999999',value:'#999999'});
  }
 }
-assert.equal(summaryStatusColor('green',false,'#999999'),'#B2D780');
+assert.equal(summaryStatusColor('green',false,'#999999'),'#91E5C3');
+assert.equal(summaryStatusColor('orange',false,'#999999'),'#FFD28A');
+assert.equal(summaryStatusColor('red',false,'#999999'),'#FF9CB7');
+assert.equal(summaryStatusColor('green',true,'#999999'),'#00694F');
+assert.equal(summaryStatusColor('orange',true,'#999999'),'#885000');
+assert.equal(summaryStatusColor('red',true,'#999999'),'#A32B54');
 console.log('PASS: metric-specific shared accents, light/dark colours, missing values and unchanged status headings');
