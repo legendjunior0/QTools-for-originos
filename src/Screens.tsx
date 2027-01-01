@@ -24,7 +24,7 @@ import {MAIN_BATTERY_GROUP,MAIN_SEPARATOR,MAIN_DIVIDER_HEIGHT,MAIN_PADDING_X,MAI
 import {SessionList,PageScroll} from './HistoryScreen';
 import {UpdateRow} from './UpdateRow';
 import {repositoryPage} from './UpdateModel';
-import {toolColumnCount,toolRows,toolMatches,toolGridTitleLines} from './ToolsLayout';
+import {toolColumnCount,toolRows,toolGridTitleLines} from './ToolsLayout';
 const bridge=NativeModules.QTools;
 type Nav=NativeStackScreenProps<Routes,'Root'>['navigation'];
 const thermal=(v:unknown)=>typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<=6?['None','Light','Moderate','Severe','Critical','Emergency','Shutdown'][v]:'Unavailable';
