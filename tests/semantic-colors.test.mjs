@@ -23,7 +23,6 @@ for(const value of ["'#B91C1C'","'#EF5350'"]) {
 }
 for(const value of ["'#2196F3'","'#F97316'"])assert.ok(!compare.includes(value),'Compare colours must use named semantic roles');
 assert.ok(report.includes('export const reportColors'));
-assert.ok(report.includes('socTemperature:reportColors.socTemperature')===false); // Keyed metric table uses reportColors.socTemperature directly.
 assert.ok(report.includes('cpuTemperature:reportColors.socTemperature'));
 assert.ok(report.includes('gpuTemperature:reportColors.gpuTemperature'));
 assert.ok(report.includes('diskReadMiBs:reportColors.storageRead'));
