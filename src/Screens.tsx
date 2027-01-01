@@ -103,14 +103,36 @@ function Home({nav,openFps}:{nav:Nav;openFps:()=>void}){
  const {device,deviceError,refreshDevice,deviceRefreshing}=useQ(),{p}=useUI();
  const privilege=useHomePrivilege();
  const friendly=device?.device?.toLowerCase()==='vivo i2405'?'iQOO Neo 10':device?.device??'Your device';
- return <PageScroll docked refreshControl={<RefreshControl refreshing={deviceRefreshing} onRefresh={()=>void refreshDevice(true)} tintColor={p.accent} colors={[p.accent]} progressBackgroundColor={p.surface}/>}><View style={{gap:4,paddingBottom:8}}><Copy muted style={{fontSize:13}}>Device overview</Copy><Copy style={{fontSize:28,lineHeight:36,fontWeight:'600'}}>{friendly}</Copy>
- <Copy muted>{device?.soc??'Hardware information'} · {device?.os??'Android'}</Copy>
-</View>
- {!device&&!deviceError?<Loading text="Reading device metrics…"/>:null}
- <Section>Live hardware</Section><LiveHardware device={device} nav={nav}/>
- <QuickAccess nav={nav} openFps={openFps}/>
- <Section>Connectivity</Section><Surface><Row title="Access Domain" icon="phosphor:shield-check" iconColor={p.accent} accessibilityLabel={'Access Domain, '+privilege.status} tail={<Copy style={{color:privilege.ready?accentColor('Mint',p.light):privilege.status==='Checking'?p.muted:p.danger}}>{privilege.ready?'Active':privilege.status==='Disconnected'?'Inactive':privilege.status}</Copy>}/><Action primary={!privilege.ready} title={privilege.ready?'Manage access':'Activate access'} onPress={()=>nav.navigate('PrivilegeProvider')}/></Surface>
- <ErrorText text={deviceError}/>{deviceError?<Action title="Retry device readings" onPress={()=>void refreshDevice()}/>:null}
+ return <PageScroll docked refreshControl={<RefreshControl refreshing={deviceRefreshing} onRefresh={()=>void refreshDevice(true)} tintColor={p.accent} colors={[p.accent]} progressBackgroundColor={p.surface}/>}>
+  <Surface style={{padding:18,gap:12,backgroundColor:p.surface}}>
+   <View style={{flexDirection:'row',alignItems:'flex-start',justifyContent:'space-between',gap:12}}>
+    <View style={{flex:1,minWidth:0,gap:5}}>
+     <Copy muted style={{fontSize:11,fontWeight:'600',letterSpacing:1.1}}>DEVICE OVERVIEW</Copy>
+     <Copy style={{fontSize:25,lineHeight:32,fontWeight:'700'}}>{friendly}</Copy>
+     <Copy muted style={{fontSize:12}}>{device?.soc??'Hardware information'} · {device?.os??'Android'}</Copy>
+    </View>
+    <View style={{width:38,height:38,borderRadius:19,backgroundColor:p.raised,alignItems:'center',justifyContent:'center'}}>
+     <Glyph name="shield" color={privilege.ready?p.good:p.accent} size={20}/>
+    </View>
+   </View>
+   <View style={{height:1,backgroundColor:p.line}}/>
+   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8}}>
+    <View style={{flex:1,gap:3}}>
+     <Copy style={{fontWeight:'600'}}>Access Domain</Copy>
+     <Copy muted style={{fontSize:12}}>{privilege.ready?'Connected · hardware controls available':'Connect Shizuku or rootless ADB to unlock live CPU sampling and native features.'}</Copy>
+    </View>
+    <View style={{width:8,height:8,borderRadius:4,backgroundColor:privilege.ready?p.good:p.danger}}/>
+   </View>
+   <Action primary title={privilege.ready?'Manage Access Domain':'Connect Access Domain'} icon="zap" onPress={()=>nav.navigate('PrivilegeProvider')}/>
+  </Surface>
+  <QuickAccess nav={nav} openFps={openFps}/>
+  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
+   <Section>Live hardware</Section>
+   <Copy muted style={{fontSize:11}}>LIVE</Copy>
+  </View>
+  {!device&&!deviceError?<Loading text="Reading device metrics…"/>:null}
+  <LiveHardware device={device} nav={nav}/>
+  <ErrorText text={deviceError}/>{deviceError?<Action title="Retry device readings" onPress={()=>void refreshDevice()}/>:null}
  </PageScroll>;
 }
 const LiveGraph=React.memo(function LiveGraph({points}:{points:LivePoint[]}){
