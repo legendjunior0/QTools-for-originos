@@ -182,7 +182,7 @@ function FPS({nav,enabled}:{nav:Nav;enabled:boolean}){
  return <SessionList header={header} enabled={enabled} onOpen={openSession} docked/>;
 }
 function Tools({nav}:{nav:Nav}){
- const {p,tap}=useUI(),{connection}=useQ(),[query,setQuery]=useState('');
+ const {p,tap}=useUI(),{connection}=useQ();
  const {width,fontScale}=useWindowDimensions();
  const [contentWidth,setContentWidth]=useState(0);
  const toolsWidth=Math.min(contentWidth||Math.max(0,width-32),Math.max(0,width-32));
@@ -212,7 +212,6 @@ function Tools({nav}:{nav:Nav}){
   {name:'Gaming & performance',layout:'list',names:['Force Refresh Rate','Game Mode Editor','Frame Interpolation & Super Resolution']},
   {name:'System utilities',layout:'grid',names:['App Manager','App Compiler','ADB Shell','Network Lock','File Manager','APK Editor','System Tweaks','QSpoof']}
  ];
- const matches=cards.filter(c=>toolMatches(c,query));
  type ToolCard=typeof cards[number];
  const open=(card:ToolCard)=>{tap();card.open();};
  const accessibility=(card:ToolCard)=>card.name+(card.tag==='EXCLUSIVE'?', EXCLUSIVE':'');
@@ -238,15 +237,10 @@ function Tools({nav}:{nav:Nav}){
   </Pressable>;
  };
  return <PageScroll padding={16} docked>
-  <View style={{flexDirection:'row',alignItems:'center',gap:10,backgroundColor:p.surface,borderRadius:999,borderWidth:StyleSheet.hairlineWidth,borderColor:p.line,paddingHorizontal:16,minHeight:48}}>
-   <Glyph name="search" color={p.muted}/>
-   <TextInput accessibilityLabel="Search tools" value={query} onChangeText={setQuery} placeholder="Search tools…" placeholderTextColor={p.muted} autoCorrect={false} style={{flex:1,minWidth:0,color:p.ink,minHeight:48,paddingVertical:0}}/>
-   {query?<Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={()=>setQuery('')} style={{width:40,height:40,alignItems:'center',justifyContent:'center'}}><Copy muted>×</Copy></Pressable>:null}
-  </View>
-  <Copy muted style={{fontSize:12,paddingHorizontal:4}}>{query.trim()?matches.length+' matching tools':cards.length+' utilities · Rootless'} · {connection?.authorized&&connection.connected?'Domain connected':'Domain selected'}</Copy>
+  <Copy muted style={{fontSize:12,paddingHorizontal:4}}>{cards.length+' utilities · Rootless'} · {connection?.authorized&&connection.connected?'Domain connected':'Domain selected'}</Copy>
   <View onLayout={e=>setContentWidth(e.nativeEvent.layout.width)} style={{gap:24}}>
    {groups.map(group=>{
-    const items=group.names.flatMap(name=>matches.filter(c=>c.name===name));
+    const items=group.names.flatMap(name=>cards.filter(c=>c.name===name));
     if(!items.length)return null;
     if(group.layout==='featured')return <View key={group.name} style={{gap:12}}>{items.map(featured)}</View>;
     return <View key={group.name} style={{gap:12}}>
@@ -269,7 +263,6 @@ function Tools({nav}:{nav:Nav}){
      </View>}
     </View>;
    })}
-   {!matches.length?<Surface><Copy>No matching tools</Copy><Action title="Clear search" onPress={()=>setQuery('')}/></Surface>:null}
   </View>
  </PageScroll>;
 }
