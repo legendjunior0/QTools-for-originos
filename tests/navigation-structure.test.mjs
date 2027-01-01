@@ -20,9 +20,9 @@ const summary=read('src/SessionSummary.tsx'),model=read('src/ReportModel.ts'),vi
 assert.ok(report.includes("import {SessionSummary} from './SessionSummary'"));
 assert.ok(main.includes('<SessionSummary item={item}'));
 assert.ok(summary.includes('sessionSummary(item)')&&model.includes('export function sessionSummary'));
-assert.ok(summary.includes('title="PERFORMANCE"')&&summary.includes('title="THERMAL & POWER"'));
-assert.ok(summary.includes('summary.circles.map')&&summary.includes('<SummaryCircle')&&summary.includes('fontScale<=1.15'));
-assert.ok(summary.includes("flexDirection:wide?'row':'column'")&&summary.includes('available>=318'));
+assert.ok(summary.includes('Frame Pacing')&&summary.includes('System & Power'));
+assert.ok(summary.includes('summary.circles.map')&&summary.includes('<SummaryCircle')&&summary.includes('strokeDasharray={circumference}')&&summary.includes('strokeDashoffset={circumference*(1-progress)}'));
+assert.ok(summary.includes('onLayout={e=>{const w=e.nativeEvent.layout.width;')&&summary.includes('Math.min(92,Math.floor((available-36)/3))'));
 assert.ok(summary.includes('summaryCircleColors(metric,p.light,p.muted)')&&read('src/ReportPresentation.ts').includes('FPS inferred cap'));
 assert.ok(!summary.includes('heroWide')&&!summary.includes('summary.average+'));
 assert.ok(visual.split('val blocks=blocks(context,Data(item),false)').length===3);
@@ -30,9 +30,9 @@ assert.ok(visual.includes('y+=b.height+12')&&visual.includes('private fun drawRe
 assert.ok(main.includes('primaryKinds.filter'));
 assert.ok(main.includes('<FlatList'));
 assert.ok(main.includes('ListHeaderComponentStyle={{marginBottom:chartKinds.length?12:0}}'));
-assert.ok(main.includes('ItemSeparatorComponent={()=> <View style={{height:12}}/>}')&&main.includes('ListFooterComponent={<Surface style={{marginTop:12,padding:12}}>'));
+assert.ok(main.includes('ItemSeparatorComponent={()=> <View style={{height:12}}/>}')&&main.includes('ListFooterComponent={<View style={{gap:10,marginTop:12}}>'));
 assert.ok(!main.includes('<Fold'));
-assert.ok(main.includes('More metrics'));
+assert.ok(main.includes('FPS DISTRIBUTION')&&main.includes('COMPARE & EXPORT')&&main.includes('Show more metrics'));
 assert.ok(!charts.includes('Chart options')&&charts.includes('Reset zoom')&&charts.includes('tall&&'));
 assert.ok(charts.includes('onMoveShouldSetResponder'));
 assert.ok(history.includes("navigation.navigate('ReportDetails'"));
