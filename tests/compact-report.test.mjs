@@ -152,13 +152,13 @@ assert.equal(sessionSummary({...sampled(105),sampleStatistics:{count:1,maximum:1
 console.log('PASS: inferred cap, floor thresholds, boundary colors, unknown/mixed/legacy data, jitter source and CPU averages');
 
 const {summaryStatusColor}=await import('../src/ReportModel.ts');
-assert.equal(summaryStatusColor('green',false,'#888888'),'#B2D780');
-assert.equal(summaryStatusColor('orange',false,'#888888'),'#F5D17F');
-assert.equal(summaryStatusColor('red',false,'#888888'),'#E56680');
+assert.equal(summaryStatusColor('green',false,'#888888'),'#91E5C3');
+assert.equal(summaryStatusColor('orange',false,'#888888'),'#FFD28A');
+assert.equal(summaryStatusColor('red',false,'#888888'),'#FF9CB7');
 assert.equal(summaryStatusColor('neutral',true,'#595959'),'#595959');
 assert.equal(compactSeries(s,'overview')[0].color,'#2196F3');
 assert.equal(reportColor('#2196F3',true,'#171717'),'#1565C0');
 
-assert.equal(summaryStatusColor('green',true,'#595959'),'#487C29');
-assert.equal(summaryStatusColor('orange',true,'#595959'),'#94651C');
-assert.equal(summaryStatusColor('red',true,'#595959'),'#AF3855');
+assert.equal(summaryStatusColor('green',true,'#595959'),'#00694F');
+assert.equal(summaryStatusColor('orange',true,'#595959'),'#885000');
+assert.equal(summaryStatusColor('red',true,'#595959'),'#A32B54');
