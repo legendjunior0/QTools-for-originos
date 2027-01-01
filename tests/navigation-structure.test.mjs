@@ -371,7 +371,7 @@ assert.ok(redesignedTools.includes('const gridColumn={flexGrow:1,flexBasis:0,min
 const toolDescription=redesignedTools.slice(redesignedTools.indexOf(' const description='),redesignedTools.indexOf(' const listBody='));
 assert.ok(toolDescription.includes('gridTitleLines')&&toolDescription.includes('columns===2?2:1'));
 assert.ok(!redesignedTools.includes('tag(card)')&&!redesignedTools.includes('stackListBadge')&&!redesignedTools.includes('const tag=')&&redesignedTools.includes('{description(card,true)}'));
-assert.equal((redesignedTools.match(/\{card\.tag\}/g)||[]).length,1,'Only featured tags are rendered on the Tools tab');
+assert.equal((redesignedTools.match(/\{card\.tag\}/g)||[]).length,2,'Monster Mode and CoreSync retain their distinct original featured labels');
 for(const [route,status] of [['GameMode','BETA'],['ApkEditor','BETA'],['FrameEngine','EXPERIMENTAL']]){
  const entry=app.split('\n').find(line=>line.includes('<Stack.Screen name="'+route+'"'));
  assert.ok(entry?.includes('headerRight:()=> <ToolHeaderBadge status="'+status+'"/>'),route+' status must move to header');
