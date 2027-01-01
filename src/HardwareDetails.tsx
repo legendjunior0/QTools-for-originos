@@ -98,7 +98,7 @@ function Usage({label,used,total,installed}:{label:string;used:unknown;total:unk
  const shownPct=isStorage&&marketed!==null&&shownUsed!==null?100*shownUsed/marketed:pct;
  return <Surface><Copy muted>{label}</Copy><Copy style={{fontSize:29,fontWeight:'600'}}>{numberText(shownUsed,2)} / {marketed!==null?numberText(marketed,0):finite(total)?numberText(gibToGb(total),2):'-'} GB</Copy>
  {marketed!==null&&finite(total)&&!isStorage?<Copy muted>{numberText(gibToGb(total),2)} GB usable</Copy>:null}
- {shownPct!=null?<><Copy muted>{numberText(shownPct,1)}% {marketed!==null&&!isStorage?"of usable RAM":"used"}</Copy><View style={{height:7,borderRadius:8,backgroundColor:p.raised}}><View style={{height:7,borderRadius:8,backgroundColor:hardwareWarning(shownPct,isStorage?available:null)?(p.light?"#B91C1C":"#EF5350"):p.accent,width:(shownPct+'%') as `${number}%`}}/></View></>:null}</Surface>;
+ {shownPct!=null?<><Copy muted>{numberText(shownPct,1)}% {marketed!==null&&!isStorage?"of usable RAM":"used"}</Copy><View style={{height:7,borderRadius:8,backgroundColor:p.raised}}><View style={{height:7,borderRadius:8,backgroundColor:hardwareWarning(shownPct,isStorage?available:null)?p.danger:p.accent,width:(shownPct+'%') as `${number}%`}}/></View></>:null}</Surface>;
 }
 export function HardwareDetails({route,navigation}:NativeStackScreenProps<Routes,'Hardware'>){
  const group=route.params.group,{setTab}=useQ();
