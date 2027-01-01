@@ -16,6 +16,7 @@ mkdir -p android/app/src/main/res/drawable-nodpi
 # Android and Metro support static WebP assets directly; no image conversion needed.
 mkdir -p assets
 cp "$ROOT/assets/qtools_icon.webp" assets/qtools_icon.webp
+cp "$ROOT/assets/qspoof_icon.webp" assets/qspoof_icon.webp
 cp "$ROOT/assets/qtools_icon.webp" android/app/src/main/res/drawable-nodpi/qtools_icon.webp
 mkdir -p android/app/src/main/assets/uad
 cp "$ROOT"/assets/uad/* android/app/src/main/assets/uad/
