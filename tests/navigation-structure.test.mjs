@@ -40,7 +40,7 @@ assert.ok(read('native/ReportExport.kt').includes('VisualReport.pdf(context,file
 assert.ok(read('native/ReportExport.kt').includes('VisualReport.png(context,file,item)'));
 assert.ok(history.includes('onKindChange={changeKind}')&&history.includes('onExit={()=>navigation.goBack()}'));
 assert.ok(report.includes("fullscreenMetrics:{kind:ReportKind;label:string}[]")&&report.includes("label:'CPU %'")&&report.includes("label:'CPU MHz'")&&report.includes("label:'Frame time'"));
-assert.ok(report.includes('AVG '+ " +fmt(average)")&&report.includes('PEAK '+ " +fmt(peak)")&&report.includes('<ReportChart title={compactTitles[kind]??chartTitles[kind]} tall fullscreen'));
+assert.ok(report.includes("AVG '+fmt(average)")&&report.includes("PEAK '+fmt(peak)")&&report.includes('<ReportChart title={compactTitles[kind]??chartTitles[kind]} tall fullscreen'));
 assert.ok(charts.includes('fullscreen?18:tall?6:16')&&charts.includes('fullscreen?{backgroundColor:p.bg,borderRadius:20'));
 assert.ok(charts.includes('stroke={s.color}')&&charts.includes('fill={s.color}'),'Fullscreen presentation must retain the existing graph renderer and series colours');
 console.log('PASS: Stitch fullscreen graph header, metric switcher, session stats and unchanged plot renderer');
