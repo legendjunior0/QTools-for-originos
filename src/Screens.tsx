@@ -104,7 +104,6 @@ function Home({nav,openFps}:{nav:Nav;openFps:()=>void}){
  const privilege=useHomePrivilege();
  const friendly=device?.device?.toLowerCase()==='vivo i2405'?'iQOO Neo 10':device?.device??'Your device';
  return <PageScroll docked refreshControl={<RefreshControl refreshing={deviceRefreshing} onRefresh={()=>void refreshDevice(true)} tintColor={p.accent} colors={[p.accent]} progressBackgroundColor={p.surface}/>}>
-  <Section>Device overview</Section>
   <Surface style={{padding:18,gap:12}}>
    <View style={{flexDirection:'row',alignItems:'flex-start',justifyContent:'space-between',gap:12}}>
     <View style={{flex:1,minWidth:0,gap:5}}>
