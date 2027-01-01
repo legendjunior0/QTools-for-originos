@@ -6,8 +6,8 @@ import {Copy,Surface,useUI,Glyph} from './Design';
 import {rememberedHidden,mergeVisibility,overlayChoice} from './QualityModel';
 import {chartTimeLabel,compactPlotHeight,plotMargins,timeTicks} from './ReportPresentation';
 import {Series,Window,domains,tooltipPointAt,pointPlotTime,normalizeWindow,zoomWindow,fmt,chartTicks,chartPosition,frameTimeLog,showCpuTickLabel,renderRuns,defaultHidden,toggleSeries,reportColor} from './ReportModel';
-type Props={series:Series[];total:number;cursor:number|null;setCursor:(at:number|null)=>void;window:Window;setWindow:(w:Window)=>void;onDrag?:(active:boolean)=>void;tall?:boolean;indices?:boolean;title?:string;onFull?:()=>void;spikes?:boolean;peakLine?:boolean;footer?:string;exclusiveOverlay?:boolean;bucketPeak?:boolean;preferenceKey?:string};
-export const ReportChart=React.memo(function ReportChart({series,total,cursor,setCursor,window,setWindow,onDrag,tall=false,indices=false,title,onFull,spikes=false,peakLine=false,footer,exclusiveOverlay=false,bucketPeak=true,preferenceKey}:Props){
+type Props={series:Series[];total:number;cursor:number|null;setCursor:(at:number|null)=>void;window:Window;setWindow:(w:Window)=>void;onDrag?:(active:boolean)=>void;tall?:boolean;indices?:boolean;title?:string;onFull?:()=>void;spikes?:boolean;peakLine?:boolean;footer?:string;exclusiveOverlay?:boolean;bucketPeak?:boolean;preferenceKey?:string;fullscreen?:boolean};
+export const ReportChart=React.memo(function ReportChart({series,total,cursor,setCursor,window,setWindow,onDrag,tall=false,indices=false,title,onFull,spikes=false,peakLine=false,footer,exclusiveOverlay=false,bucketPeak=true,preferenceKey,fullscreen=false}:Props){
  const {p,tap,quality,saveQuality}=useUI(),screen=useWindowDimensions(),[width,setWidth]=useState(0),[localHidden,setLocalHidden]=useState<string[]>(()=>defaultHidden(series,exclusiveOverlay)),[plotHeight,setPlotHeight]=useState(0);
  const hidden=useMemo(()=>preferenceKey?rememberedHidden(series,quality.hiddenSeries[preferenceKey],defaultHidden(series,exclusiveOverlay),exclusiveOverlay):localHidden,[series,quality.hiddenSeries,preferenceKey,exclusiveOverlay,localHidden]);
  const touch=useRef<{x:number;y:number;localX:number;moved:boolean}|null>(null);
@@ -48,14 +48,14 @@ export const ReportChart=React.memo(function ReportChart({series,total,cursor,se
  const selected=cursor!==null&&cursor>=window.start&&cursor<=window.end;
  const readings=useMemo(()=>new Map(active.map(s=>[s.id,cursor===null?undefined:tooltipPointAt(s,cursor)])),[active,cursor]);
  // Plot actual measurements; missing buckets are not zero.
- return <Surface style={{padding:tall?6:16,gap:tall?3:8,...(tall?{flex:1}: {})}}>
-  <View style={{flexDirection:'row',alignItems:'center',gap:6}}>
+ return <Surface style={{padding:fullscreen?18:tall?6:16,gap:fullscreen?12:tall?3:8,borderRadius:fullscreen?28:24,...(tall?{flex:1}: {})}}>
+  {!fullscreen?<View style={{flexDirection:'row',alignItems:'center',gap:6}}>
    <Copy style={{fontSize:14,fontWeight:'600',flex:1,paddingRight:tall?48:0}}>{title??'Timeline'}</Copy>
 
    {!exclusiveOverlay&&hidden.some(id=>series.some(s=>s.id===id&&s.points.length))?<Pressable accessibilityRole="button" accessibilityLabel="Show all recorded series" onPress={showAll} style={{padding:8}}><Copy style={{fontSize:12,color:p.ink}}>Show all</Copy></Pressable>:null}
    {onFull?<Pressable accessibilityLabel="Fullscreen graph" accessibilityRole="button" onPress={onFull} hitSlop={6} style={{minWidth:48,minHeight:48,alignItems:'center',justifyContent:'center'}}><Glyph name="expand" size={17} color={p.muted}/></Pressable>:null}
-  </View>
-  {active.length?<View style={tall?{flex:1,minHeight:68}:{height}} onLayout={e=>{setWidth(e.nativeEvent.layout.width);if(tall)setPlotHeight(e.nativeEvent.layout.height);}}
+  </View>:null}
+  {active.length?<View style={[tall?{flex:1,minHeight:68}:{height},fullscreen?{backgroundColor:p.bg,borderRadius:20,padding:10,overflow:'hidden'}:null]} onLayout={e=>{setWidth(e.nativeEvent.layout.width);if(tall)setPlotHeight(e.nativeEvent.layout.height);}}
     accessible accessibilityRole="adjustable" accessibilityLabel="Session timeline"
     accessibilityValue={{min:0,max:Math.max(1,Math.round(total)),now:Math.round(cursor??0),text:cursor==null?'No selection':tickLabel(cursor)}}
     accessibilityActions={[{name:'increment'},{name:'decrement'}]} onAccessibilityAction={e=>setCursor(Math.max(window.start,Math.min(window.end,(cursor??window.start)+(e.nativeEvent.actionName==='increment'?1:-1)*span/20)))}
