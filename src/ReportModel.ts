@@ -410,7 +410,7 @@ function insight(avg:number|null,low:number|null,minimum:number|null,peak:number
  else parts.push('Stability data unavailable');
  if(peak!==null)parts.push('CPU peak: '+peak.toFixed(1)+'°C');
  if(coverage!==null&&coverage<.8)parts.push('Limited sample coverage (<80%)');
- return {title,description:parts.join(' '),lowWarning:avg!==null&&low!==null&&low<avg*.8};
+ return {title,description:parts.join(' · '),lowWarning:avg!==null&&low!==null&&low<avg*.8};
 }
 /** Measured discharge only, never extrapolated to an hourly rate or the unsampled period. */
 export function measuredBatteryDrop(s:ReportSession):number|null{
