@@ -117,11 +117,11 @@ function Home({nav,openFps}:{nav:Nav;openFps:()=>void}){
     </View>
    </View>
    <View style={{height:1,backgroundColor:p.line}}/>
-   <Row title="Access Domain"
-    subtitle={privilege.ready?'Connected · hardware controls available':privilege.status==='Checking'?'Checking the selected access provider…':privilege.status==='Unverified'?'The access provider could not be verified. Check its connection.':'Not connected · Connect Shizuku or rootless ADB to enable supported controls.'}
-    icon="shield" iconColor={privilege.ready?accentColor('Mint',p.light):p.accent}
+   <Row title="Access Domain" icon="shield"
+    iconColor={privilege.ready?accentColor('Mint',p.light):p.accent}
     accessibilityLabel={'Access Domain, '+privilege.status}
     tail={<Copy style={{fontSize:10,fontWeight:'700',letterSpacing:0.5,color:privilege.ready?accentColor('Mint',p.light):privilege.status==='Checking'?p.muted:privilege.status==='Unverified'?p.warning:p.danger}}>{privilege.status.toUpperCase()}</Copy>}/>
+   <Copy muted style={{fontSize:12,lineHeight:18}}>{privilege.ready?'Connected · hardware controls available':privilege.status==='Checking'?'Checking the selected access provider…':privilege.status==='Unverified'?'The access provider could not be verified. Check its connection.':'Not connected · Connect Shizuku or rootless ADB to enable supported controls.'}</Copy>
    <Action primary title={privilege.ready?'Manage Access Domain':'Connect Access Domain'} icon="zap" onPress={()=>nav.navigate('PrivilegeProvider')}/>
   </Surface>
   <QuickAccess nav={nav} openFps={openFps}/>
