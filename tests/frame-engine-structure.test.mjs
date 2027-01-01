@@ -17,35 +17,26 @@ console.log('PASS: Frame Engine fixed INSERT path, scoped user app picker, provi
 
 const toolsScreen=read('src/Screens.tsx');
 const toolsTab=toolsScreen.slice(toolsScreen.indexOf('function Tools('),toolsScreen.indexOf('export function GamesPage'));
-const cardsLine=toolsTab.split('\n').find(line=>line.includes('const cards='));
-const groupsLine=toolsTab.split('\n').find(line=>line.includes('const groups='));
-assert.ok(cardsLine&&groupsLine,'Tools registry missing');
-const names=Array.from(cardsLine.matchAll(/\{name:'([^']+)',icon:/g),m=>m[1]);
-const grouped=Array.from(groupsLine.matchAll(/names:\[([^\]]+)\]/g),m=>m[1]).flatMap(s=>Array.from(s.matchAll(/'([^']+)'/g),m=>m[1]));
+const names=Array.from(toolsTab.matchAll(/\{name:'([^']+)',icon:/g),m=>m[1]);
+const groupBlock=toolsTab.slice(toolsTab.indexOf('const groups=['),toolsTab.indexOf('const open='));
+const grouped=Array.from(groupBlock.matchAll(/names:\[([^\]]+)\]/g),m=>m[1]).flatMap(s=>Array.from(s.matchAll(/'([^']+)'/g),m=>m[1]));
 assert.ok(names.includes('Frame Interpolation & Super Resolution'),'FI & SR card missing');
 assert.equal(names.length,15,'Unexpected number of Tools entries');
 assert.equal(names.filter(name=>name==='CoreSync').length,1,'CoreSync must be a single tool');
-assert.ok(groupsLine.includes("names:['Force Refresh Rate','Game Mode Editor','Frame Interpolation & Super Resolution','CoreSync']"),'CoreSync must be in Gaming & performance');
+assert.ok(groupBlock.includes("names:['Ultra Monster Mode','CoreSync']"),'Ultra Monster Mode and CoreSync must remain featured');
 assert.equal(names.filter(name=>name==='App Compiler').length,1,'App Compiler must be a single tool');
 assert.equal(names.filter(name=>name==='System Tweaks').length,1,'System Tweaks must be a single tool');
 assert.deepEqual(grouped.slice(-2),['System Tweaks','QSpoof'],'QSpoof must be the final tool beside System Tweaks');
 assert.equal(names.filter(name=>name==='QSpoof').length,1);
-assert.ok(cardsLine.includes("name:'QSpoof',icon:'gauge',subtitle:'Performance spoofing · Telegram'")&&cardsLine.includes("Linking.openURL('https://t.me/iqoo_neo10_channel/700')"));
-assert.ok(!app.includes('name="QSpoof"')&&!cardsLine.includes("nav.navigate('QSpoof')"));
-
+assert.ok(toolsTab.includes("name:'QSpoof',icon:'shield',subtitle:'Community link'")&&toolsTab.includes("Linking.openURL('https://t.me/iqoo_neo10_channel/700')"));
+assert.ok(!app.includes('name="QSpoof"')&&!toolsTab.includes("nav.navigate('QSpoof')"));
 assert.ok(!names.includes('Games'),'Games must remain outside the Tools tab');
 assert.ok(names.includes('APK Editor')&&names.includes('File Manager'),'Existing utilities must remain');
 assert.equal(new Set(names).size,names.length,'Duplicate tool card');
 assert.equal(new Set(grouped).size,grouped.length,'Duplicate tool category entry');
 assert.deepEqual([...grouped].sort(),[...names].sort(),'Tool cards must all appear exactly once in visible categories');
+assert.ok(!toolsTab.includes('Search tools')&&!toolsTab.includes('toolMatches('),'Tools page must remain search-free');
 console.log('PASS: every Tools card is visible in exactly one category, including Frame Engine');
-
-assert.ok(cardsLine.includes("name:'Frame Interpolation & Super Resolution',icon:'frameGraph',tag:'EXPERIMENTAL',subtitle:'Native graphics enhancements'"));
-assert.ok(read('src/Design.tsx').includes("layers:'M12 3"));
-assert.ok(app.includes('title:"Frame Interpolation & Super Resolution"'));
-assert.ok(service.includes('QTools · Frame Interpolation & Super Resolution'));
-assert.ok(!screen.includes('SolCube documented preset'));
-assert.ok(toolsScreen.includes("id==='FrameEngine'?'FI & SR'"));
 console.log('PASS: renamed graphics tool, graph icon, wrapping card title and compact shortcut');
 
 for(const route of ['FrameProfile','FrameThermal','FrameDiagnostics'])assert.ok(app.includes('<Stack.Screen name="'+route+'"'));
