@@ -385,7 +385,13 @@ export function reportColor(color:string,light:boolean,ink:string):string{
   [reportColors.deepBlue]:'#1D4ED8',[reportColors.yellow]:'#854D0E',[reportColors.magenta]:'#A21CAF',
   [reportColors.teal]:'#0F766E',[reportColors.orangeRed]:'#C2410C',[reportColors.deepIndigo]:'#1D4ED8'
  };
- return lightSeries[color.toUpperCase()]??color;
+ const normalized=color.trim().toUpperCase();
+ const hex=/^#([0-9A-F]{6})$/.exec(normalized);
+ if(hex){
+  const n=Number.parseInt(hex[1],16),red=(n>>16)&255,green=(n>>8)&255,blue=n&255;
+  if(Math.max(red,green,blue)-Math.min(red,green,blue)<=12&&(red+green+blue)/3>=200)return ink;
+ }
+ return lightSeries[normalized]??color;
 }
 export function displayDelta(a:unknown,b:unknown,d=1):string{
  if(!finite(a)||!finite(b))return '-';
