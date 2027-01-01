@@ -190,7 +190,7 @@ function Tools({nav}:{nav:Nav}){
  const gridTitleLines=toolGridTitleLines(toolsWidth,fontScale,columns);
  const gridColumn={flexGrow:1,flexBasis:0,minWidth:0} as const;
  const cards=[
-  {name:'Ultra Monster Mode',icon:'flame',tag:'EASTER EGG',subtitle:'Hidden OriginOS game-mode easter egg',open:()=>nav.navigate('MonsterMode')},
+  {name:'Ultra Monster Mode',icon:'flame',tag:'EXCLUSIVE',subtitle:'Open Ultra Monster Mode',open:()=>nav.navigate('MonsterMode')},
   {name:'CoreSync',icon:'memory',tag:'iQOO Neo 10',subtitle:'CPU & memory performance profiles',open:()=>nav.navigate('CoreSync')},
   {name:'Battery Monitor',icon:'battery',subtitle:'Live drain & thermal',open:()=>nav.navigate('BatteryMonitor')},
   {name:'RAM Monitor',icon:'memory',subtitle:'Diagnostics & boost',open:()=>nav.navigate('RamMonitor')},
@@ -215,21 +215,28 @@ function Tools({nav}:{nav:Nav}){
  const matches=cards.filter(c=>toolMatches(c,query));
  type ToolCard=typeof cards[number];
  const open=(card:ToolCard)=>{tap();card.open();};
- const accessibility=(card:ToolCard)=>card.name+(card.tag==='EASTER EGG'?', easter egg':'');
- const icon=(card:ToolCard)=><View style={{width:44,height:44,borderRadius:14,backgroundColor:p.raised,alignItems:'center',justifyContent:'center',flexShrink:0}}><Glyph name={card.icon} color={p.accent} size={24}/></View>;
+ const accessibility=(card:ToolCard)=>card.name+(card.tag==='EXCLUSIVE'?', EXCLUSIVE':'');
+ const icon=(card:ToolCard)=><View style={{width:44,height:44,borderRadius:14,backgroundColor:p.raised,alignItems:'center',justifyContent:'center',flexShrink:0}}>{card.name==='QSpoof'?<Image source={require('../assets/qspoof_icon.webp')} accessibilityLabel="QSpoof icon" resizeMode="contain" style={{width:34,height:34,borderRadius:7}}/>:<Glyph name={card.icon} color={p.accent} size={24}/>}</View>;
  const description=(card:ToolCard,grid=false)=><View style={{gap:4,minWidth:0}}><Copy style={{fontWeight:'600',fontSize:16,...(grid?{lineHeight:20,includeFontPadding:false,minHeight:20*fontScale*gridTitleLines}:{})}}>{card.name}</Copy><Copy muted style={{fontSize:13,...(grid?{lineHeight:18,includeFontPadding:false,minHeight:18*fontScale*(columns===2?2:1)}:{})}}>{card.subtitle}</Copy></View>;
  const listBody=(card:ToolCard)=><><View style={{flexShrink:0}}>{icon(card)}</View><View style={{flex:1,minWidth:0}}>{description(card)}</View></>;
- const featured=(card:ToolCard)=><Pressable key={card.name} accessibilityRole="button" accessibilityLabel={accessibility(card)} onPress={()=>open(card)} style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:12,padding:16,backgroundColor:p.surface,borderRadius:24,borderWidth:StyleSheet.hairlineWidth,borderColor:p.line,opacity:pressed ? .72 : 1})}>
-  {icon(card)}
-  <View style={{flex:1,minWidth:0,gap:4}}>
-   <View style={{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:7}}>
-    <Copy style={{fontSize:16,fontWeight:'600'}}>{card.name}</Copy>
-    {card.tag?<View style={{paddingHorizontal:8,paddingVertical:4,borderRadius:999,backgroundColor:p.raised}}><Copy style={{fontSize:10,fontWeight:'700',letterSpacing:.3,color:card.tag==='EASTER EGG'?p.warning:p.accent}}>{card.tag}</Copy></View>:null}
+ const featured=(card:ToolCard)=>{
+  if(card.name==='Ultra Monster Mode')return <Pressable key={card.name} accessibilityRole="button" accessibilityLabel={accessibility(card)} onPress={()=>open(card)} style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:16,padding:20,backgroundColor:p.accent,borderRadius:22,opacity:pressed ? .78 : 1})}>
+   <View style={{width:32,alignItems:'center',flexShrink:0}}><Glyph name={card.icon} size={30} color={p.onAccent}/></View>
+   <View style={{flex:1,minWidth:0,gap:4}}><Copy style={{fontSize:11,fontWeight:'600',letterSpacing:1.2,color:p.onAccent}}>{card.tag}</Copy><Copy style={{fontSize:19,fontWeight:'600',color:p.onAccent}}>{card.name}</Copy><Copy style={{fontSize:13,color:p.onAccent}}>{card.subtitle}</Copy></View>
+   <Glyph name="next" size={20} color={p.onAccent}/>
+  </Pressable>;
+  return <Pressable key={card.name} accessibilityRole="button" accessibilityLabel={accessibility(card)} onPress={()=>open(card)} style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:12,padding:16,backgroundColor:p.surface,borderRadius:24,borderWidth:StyleSheet.hairlineWidth,borderColor:p.line,opacity:pressed ? .72 : 1})}>
+   {icon(card)}
+   <View style={{flex:1,minWidth:0,gap:4}}>
+    <View style={{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:7}}>
+     <Copy style={{fontSize:16,fontWeight:'600'}}>{card.name}</Copy>
+     {card.tag?<View style={{paddingHorizontal:8,paddingVertical:4,borderRadius:999,backgroundColor:p.raised}}><Copy style={{fontSize:10,fontWeight:'700',letterSpacing:.3,color:p.accent}}>{card.tag}</Copy></View>:null}
+    </View>
+    <Copy muted style={{fontSize:13}}>{card.subtitle}</Copy>
    </View>
-   <Copy muted style={{fontSize:13}}>{card.subtitle}</Copy>
-  </View>
-  <Glyph name="next" size={18} color={p.accent}/>
- </Pressable>;
+   <Glyph name="next" size={18} color={p.accent}/>
+  </Pressable>;
+ };
  return <PageScroll padding={16} docked>
   <View style={{flexDirection:'row',alignItems:'center',gap:10,backgroundColor:p.surface,borderRadius:999,borderWidth:StyleSheet.hairlineWidth,borderColor:p.line,paddingHorizontal:16,minHeight:48}}>
    <Glyph name="search" color={p.muted}/>
@@ -432,7 +439,7 @@ export function AboutPage(){
  useEffect(()=>{let alive=true;bridge.appVersion().then((v:string)=>{if(alive)setVersion(v);}).catch(()=>{});return()=>{alive=false;};},[]);
  function open(url:string){setError('');void Linking.openURL(url).catch(e=>setError(String(e)));}
  return <PageScroll><View style={{alignItems:'center',gap:8,paddingVertical:20}}>
- <Image source={require('./assets/qtools_icon.webp')} accessibilityLabel="QTools logo" resizeMode="contain" style={{width:72,height:72,borderRadius:16}}/>
+ <Image source={require('../assets/qtools_icon.webp')} accessibilityLabel="QTools logo" resizeMode="contain" style={{width:72,height:72,borderRadius:16}}/>
  <Copy style={{fontSize:24,fontWeight:'600'}}>QTools</Copy><Copy muted>Rootless tools for OriginOS</Copy><Copy style={{fontSize:13,color:p.accent}}>Version {version}</Copy></View><Section>Development</Section>
  <Surface style={{padding:14}}><View style={{flexDirection:'row',alignItems:'center',gap:12}}>
   <View style={{width:44,height:44,borderRadius:22,alignItems:'center',justifyContent:'center',backgroundColor:p.raised}}><Glyph name="code" size={24} color={p.accent}/></View>
