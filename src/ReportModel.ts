@@ -8,7 +8,19 @@ export type ReportSession={id:string;packageName:string;startedAt:number;updated
 export type Point={start:number;end:number;avg:number;min:number;max:number;count:number;sampleStart?:number;sampleEnd?:number;segment?:number;coverageMs?:number;observedMs?:number;sourcePackage?:string};
 export type Series={id:string;label:string;unit:string;points:Point[];color:string;min?:number;max?:number;avg?:number;coveredMs?:number;sources?:string[];expectedMs?:number;durationMs?:number;dash?:boolean;cpuAxisMax?:number};
 export type Window={start:number;end:number};
-export const colors=['#2196F3','#F59E0B','#A855F7','#22C55E','#06B6D4','#EF4444','#2563EB','#EAB308','#737373','#D946EF'];
+/** Named report-series colours. These remain separate from the user-selectable app accent. */
+export const reportColors = {
+ fps:'#2196F3', frameTime:'#06B6D4', orange:'#F59E0B', gpu:'#A855F7', mint:'#22C55E',
+ cyan:'#06B6D4', red:'#EF4444', deepBlue:'#2563EB', yellow:'#EAB308', magenta:'#D946EF',
+ teal:'#14B8A6', orangeRed:'#F97316', deepIndigo:'#4265EB',
+ socTemperature:'#F59E0B', gpuTemperature:'#D946EF', batteryTemperature:'#14B8A6',
+ power:'#EF4444', memory:'#4265EB', memoryAvailable:'#22C55E', swap:'#A855F7',
+ zram:'#14B8A6', networkReceive:'#2196F3', networkSend:'#06B6D4',
+ storageRead:'#A855F7', storageWrite:'#D946EF', display:'#2563EB',
+ compareA:'#2563EB', compareB:'#F97316',
+ cpuPolicy:['#06B6D4','#A855F7','#22C55E','#F97316','#2563EB','#14B8A6','#D946EF']
+} as const;
+export const colors=[reportColors.fps,reportColors.orange,reportColors.gpu,reportColors.mint,reportColors.cyan,reportColors.red,reportColors.deepBlue,reportColors.yellow,reportColors.teal,reportColors.magenta];
 export const finite=(x:unknown):x is number=>typeof x==='number'&&Number.isFinite(x);
 export const elapsed=(s:ReportSession)=>Math.max(1,finite(s.recordingElapsedMs)?s.recordingElapsedMs:finite(s.observedMs)?s.observedMs:0);
 export const fmt=(x:unknown,d=1)=>finite(x)?x.toFixed(d):'-';
@@ -25,7 +37,21 @@ function trackSeries(s:ReportSession,key:string,label:string,unit:string,color:s
  if(!points.length)return null;
  return {id:key,label,unit,color,points,avg:t.avg*factor,min:t.min*factor,max:t.max*factor,coveredMs:t.coveredMs,sources:t.sources,durationMs:end,expectedMs:(key==='diskReadMiBs'||key==='diskWriteMiBs')&&t.expectedMs===1000?5000:t.expectedMs};
 }
-function metric(s:ReportSession,key:string,i:number):Series|null{const [label,unit]=specs[key]??[key,''];return trackSeries(s,key,label,unit,key==='batteryPowerW'?accentColor('Ice',false):key==='batteryPercent'?accentColor('Mint',false):colors[i%colors.length]);}
+function metric(s:ReportSession,key:string,i:number):Series|null{
+ const [label,unit]=specs[key]??[key,''];
+ const byMetric:Record<string,string>={
+  gpuUsage:reportColors.gpu,gpuFrequency:reportColors.gpu,
+  cpuTemperature:reportColors.socTemperature,gpuTemperature:reportColors.gpuTemperature,
+  batteryC:reportColors.batteryTemperature,batteryPercent:accentColor('Mint',false),batteryPowerW:reportColors.power,
+  thermalStatus:reportColors.orange,thermalHeadroom:reportColors.teal,
+  ramUsed:reportColors.memory,ramAvailable:reportColors.memoryAvailable,swapUsed:reportColors.swap,
+  zramMemory:reportColors.zram,memoryFrequency:reportColors.cyan,
+  rxKBps:reportColors.networkReceive,txKBps:reportColors.networkSend,
+  diskReadMiBs:reportColors.storageRead,diskWriteMiBs:reportColors.storageWrite,
+  dashboardDisplayHz:reportColors.display,gpuMaxFrequency:reportColors.gpu
+ };
+ return trackSeries(s,key,label,unit,byMetric[key]??colors[i%colors.length]);
+}
 export function hasDetailedFps(s:ReportSession):boolean{
  return (s.detailVersion===1||s.detailVersion===2)&&Array.isArray(s.fpsDetail)&&finite(s.detailThrough)&&Number.isInteger(s.detailThrough)&&s.detailThrough>=0&&s.detailThrough<=(s.detailVersion===2?28800:7200)&&s.detailThrough===s.detailStoredThrough&&finite(s.detailLimitMs)&&elapsed(s)<=s.detailLimitMs;
 }
@@ -47,7 +73,7 @@ export function fpsSeries(s:ReportSession,interval=false):Series{
  }).filter(p=>p.start>=0&&p.end>p.start);
  points.sort((a,b)=>a.start-b.start);
  const minimum=points.length?Math.min(...points.map(p=>p.min)):undefined,maximum=points.length?Math.max(...points.map(p=>p.max)):undefined;
- return {id:interval?'interval':'fps',label:interval?'Presentation interval':'FPS',unit:interval?'ms':'FPS',color:colors[0],points,avg:interval&&finite(s.average)&&s.average>0?1000/s.average:finite(s.average)?s.average:undefined,min:minimum,max:maximum,coveredMs:s.observedMs,durationMs:end};
+ return {id:interval?'interval':'fps',label:interval?'Presentation interval':'FPS',unit:interval?'ms':'FPS',color:interval?reportColors.frameTime:reportColors.fps,points,avg:interval&&finite(s.average)&&s.average>0?1000/s.average:finite(s.average)?s.average:undefined,min:minimum,max:maximum,coveredMs:s.observedMs,durationMs:end};
 }
 const nonNull=<T>(x:T|null):x is T=>x!==null;
 /** Stable policy colors shared by grouped and individual CPU charts.
@@ -58,10 +84,10 @@ export function cpuPolicyColors(s:ReportSession):Map<string,string>{
  const ids=[...new Set([...Object.keys(topology).filter(k=>/^\d+$/.test(k)),...Object.keys(tracks).flatMap(k=>{const m=/^core(\d+)(?:MHz|Usage|Limit)$/.exec(k);return m?[m[1]]:[];})])].sort((a,b)=>Number(a)-Number(b));
  const groups=new Map<string,string[]>();
  for(const id of ids){const key=topology[id]??'core'+id,members=groups.get(key)??[];members.push(id);groups.set(key,members);}
- const blue=accentColor('Ice',false),purple=accentColor('Violet',false),green=accentColor('Mint',false),red=accentColor('Rose',false);
+ const blue=reportColors.cyan,purple=reportColors.gpu,green=reportColors.mint,red=reportColors.orangeRed;
  const requested=new Map([['0,1',blue],['2,3,4',purple],['5,6',green],['7',red]]);
  if(groups.size===requested.size&&[...groups.values()].every(m=>requested.has(m.join(','))))return new Map([...groups].map(([key,m])=>[key,requested.get(m.join(','))!]));
- const nonPrime=[blue,purple,green,accentColor('Amber',false),'#4265EB','#14B8A6','#F97316','#737373'];
+ const nonPrime=[blue,purple,green,reportColors.orange,reportColors.deepBlue,reportColors.teal,reportColors.magenta];
  // A recorded limit/clock alone is not sufficient unless the reported hardware
  // maximum agrees and every policy has evidence; unknown topology stays ungraded.
  const hardwareMax=t?.metadata?.cpuMaxMHz;
@@ -292,8 +318,16 @@ export function compactSeries(s:ReportSession,kind:ReportKind):Series[]{
  kind=clusterReportKind(kind);
  let rows=graphSeries(s,kind).filter(v=>v.points.length);
  if(kind==='temperature')rows=rows.filter(v=>v.id==='cpuTemperature');
- const fixed:Record<string,string>={fps:'#2196F3',interval:'#06B6D4',gpuUsage:'#A855F7',batteryC:'#F97316',batteryPowerW:accentColor('Ice',false),batteryPercent:accentColor('Mint',false),cpuTemperature:'#F97316'};
- const clusters=['#A855F7','#06B6D4','#14B8A6','#F97316','#2563EB','#EF4444','#EAB308'];
+ const fixed:Record<string,string>={
+  fps:reportColors.fps,interval:reportColors.frameTime,gpuUsage:reportColors.gpu,
+  batteryC:reportColors.batteryTemperature,batteryPowerW:reportColors.power,
+  batteryPercent:accentColor('Mint',false),cpuTemperature:reportColors.socTemperature,
+  gpuTemperature:reportColors.gpuTemperature,thermalStatus:reportColors.orange,thermalHeadroom:reportColors.teal,
+  ramUsed:reportColors.memory,ramAvailable:reportColors.memoryAvailable,swapUsed:reportColors.swap,
+  zramMemory:reportColors.zram,rxKBps:reportColors.networkReceive,txKBps:reportColors.networkSend,
+  diskReadMiBs:reportColors.storageRead,diskWriteMiBs:reportColors.storageWrite,dashboardDisplayHz:reportColors.display
+ };
+ const clusters=[reportColors.gpu,reportColors.cyan,reportColors.teal,reportColors.orangeRed,reportColors.deepBlue,reportColors.red,reportColors.yellow];
  const cpuChart=['cpuUsage','cpuFrequency','coreUsage','coreFrequency','limits'].includes(kind);
  return rows.map((v,i)=>{
    const styled={...v,color:fixed[v.id]??(cpuChart||kind==='overview'&&v.unit==='%'?v.color:clusters[i%clusters.length]),label:v.id==='batteryC'&&kind==='overview'?'Battery temp':v.label};
@@ -331,7 +365,7 @@ export function toggleSeries(series:Series[],hidden:string[],id:string,exclusive
  return next;
 }
 export function summaryStatusColor(status:SummaryStatus,light:boolean,muted:string):string{
- return status==='green'?reportColor('#B2D780',light,muted):status==='orange'?reportColor('#F5D17F',light,muted):status==='red'?reportColor('#E56680',light,muted):muted;
+ return status==='green'?accentColor('Mint',light):status==='orange'?accentColor('Amber',light):status==='red'?accentColor('Rose',light):muted;
 }
 /** Metric identity uses the same theme accents; missing readings remain neutral.
  * Performance grades stay in sessionSummary and its overall status heading. */
@@ -345,8 +379,13 @@ export function reportColor(color:string,light:boolean,ink:string):string{
  for(const accent of ['Ice','Violet','Mint','Rose','Amber'] as const){
   if(color.toUpperCase()===accentColor(accent,false))return accentColor(accent,true);
  }
- const darker:Record<string,string>={'#2196F3':'#1565C0','#22C55E':'#15803D','#A855F7':'#7E22CE','#F97316':'#C2410C','#EAB308':'#854D0E','#06B6D4':'#0E7490','#2563EB':'#1D4ED8','#EF4444':'#B91C1C','#14B8A6':'#0F766E','#F59E0B':'#B45309','#737373':'#525252','#D946EF':'#A21CAF','#EEEEEE':ink,'#83CDEC':'#197998','#83B9F5':'#2564A2','#E9A252':'#9A5410','#B28BE0':'#7546AD','#22D3EE':'#087B8C','#18A4A9':'#086E73','#FB923C':'#B5540B','#DF83B8':'#A63C7A','#E79B50':'#A85C13','#419AEF':'#1B65A7','#83D0EF':'#167C9A','#8B9FF7':'#4958AB','#C6A65B':'#80651B','#B2D780':'#487C29','#F5D17F':'#94651C','#E56680':'#AF3855','#82B6F2':'#2564A2','#4265EB':'#1D4ED8'};
- return darker[color.toUpperCase()]??color;
+ const lightSeries:Record<string,string>={
+  [reportColors.fps]:'#1565C0',[reportColors.orange]:'#B45309',[reportColors.gpu]:'#7E22CE',
+  [reportColors.mint]:'#15803D',[reportColors.cyan]:'#0E7490',[reportColors.red]:'#B91C1C',
+  [reportColors.deepBlue]:'#1D4ED8',[reportColors.yellow]:'#854D0E',[reportColors.magenta]:'#A21CAF',
+  [reportColors.teal]:'#0F766E',[reportColors.orangeRed]:'#C2410C',[reportColors.deepIndigo]:'#1D4ED8'
+ };
+ return lightSeries[color.toUpperCase()]??color;
 }
 export function displayDelta(a:unknown,b:unknown,d=1):string{
  if(!finite(a)||!finite(b))return '-';
@@ -373,7 +412,7 @@ export function measuredBatteryDrop(s:ReportSession):number|null{
  return finite(d)&&d>0&&finite(c)&&c>0&&c<=d&&finite(v)&&v>=0?v:null;
 }
 export type SummaryStatus='green'|'orange'|'red'|'neutral';
-export type SummaryCircle={label:string;value:string;unit:string;status:SummaryStatus};
+export type SummaryCircle={label:string;value:string;unit:string;status:SummaryStatus;progress?:number|null};
 const fpsCaps=[30,45,60,90,120,144] as const;
 
 /** Infer a standard cap from the maximum valid one-second FPS sample only.
@@ -420,9 +459,9 @@ export function sessionSummary(s:ReportSession){
  const jitter=sampleJitter??nonnegative(frame?.jitter);
  const cap=inferFpsCap(s),limits=cap===null?null:fpsColorThresholds(cap);
  const circles:SummaryCircle[]=[
-  {label:'Avg FPS',value:fmt(avg),unit:'FPS',status:limits?fpsStatus(avg,limits.avgGreen,limits.avgOrange):'neutral'},
-  {label:'5% Low',value:fmt(low),unit:'FPS',status:limits?fpsStatus(low,limits.lowGreen,limits.lowOrange):'neutral'},
-  {label:'Jitter',value:jitter===null?'-':fmt(jitter)+'%',unit:sampleJitter!==null?'1s FPS jitter':'Frame interval jitter',status:jitterStatus(jitter)}
+  {label:'Avg FPS',value:fmt(avg),unit:'FPS',status:limits?fpsStatus(avg,limits.avgGreen,limits.avgOrange):'neutral',progress:cap!==null&&avg!==null?Math.max(0,Math.min(1,avg/cap)):null},
+  {label:'5% Low',value:fmt(low),unit:'FPS',status:limits?fpsStatus(low,limits.lowGreen,limits.lowOrange):'neutral',progress:cap!==null&&low!==null?Math.max(0,Math.min(1,low/cap)):null},
+  {label:'Jitter',value:jitter===null?'-':fmt(jitter)+'%',unit:sampleJitter!==null?'1s FPS jitter':'Frame interval jitter',status:jitterStatus(jitter),progress:jitter===null?null:Math.max(0,Math.min(1,jitter/100))}
  ];
  const points=fpsSeries(s).points;
  const minimum=points.reduce<number|null>((min,p)=>min===null||p.avg<min?p.avg:min,null);
@@ -440,6 +479,18 @@ export function sessionSummary(s:ReportSession){
  const cpuUsage=t?.cpuUsage;
  const usage=cpuUsage&&finite(cpuUsage.count)&&cpuUsage.count>0&&finite(cpuUsage.avg)&&cpuUsage.avg>=0&&cpuUsage.avg<=100?cpuUsage.avg:null;
  return {...result,title,status,cap,circles,average:fmt(avg),hasAverage:avg!==null,
+  framePacing:[
+   metric('1% Low',positive(frame?.low1),fpsUnit),metric('0.1% Low',positive(frame?.low01),fpsUnit),
+   {label:'Stability',value:status==='green'?'Excellent':status==='orange'?'Good':status==='red'?'Poor':'Not rated',unit:'Session assessment'},
+   metric('Min FPS',minFps,fpsUnit),metric('Max FPS',maxFps,fpsUnit),
+   metric('Long frames',nonnegative(frame?.over50),'>50 ms intervals',0)
+  ],
+  systemPower:[
+   metric('CPU usage',usage,'%'),metric('CPU freq.',averageCpuFrequency(s),'MHz',0),
+   metric('CPU avg',t?.cpuTemperature?.avg,'°C'),metric('Battery max',t?.batteryC?.max,'°C'),
+   metric('Discharge',s.telemetry?.averageDischargeW,'W',2),
+   metric('Hourly drain',nonnegative(s.telemetry?.hourlyDrainPct),'%/h')
+  ],
   performance:[metric('Min FPS',minFps,fpsUnit),metric('Max FPS',maxFps,fpsUnit),metric('CPU usage',usage,'% · Avg'),metric('CPU freq.',averageCpuFrequency(s),'MHz · Avg',0)],
   thermal:[metric('CPU avg',t?.cpuTemperature?.avg,'°C'),metric('Battery max',t?.batteryC?.max,'°C'),metric('Avg discharge',s.telemetry?.averageDischargeW,'W',2),metric('Battery drop',measuredBatteryDrop(s),'mAh',2)]};
 }
