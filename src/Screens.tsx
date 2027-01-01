@@ -104,6 +104,7 @@ function Home({nav,openFps}:{nav:Nav;openFps:()=>void}){
  const privilege=useHomePrivilege();
  const friendly=device?.device?.toLowerCase()==='vivo i2405'?'iQOO Neo 10':device?.device??'Your device';
  return <PageScroll docked refreshControl={<RefreshControl refreshing={deviceRefreshing} onRefresh={()=>void refreshDevice(true)} tintColor={p.accent} colors={[p.accent]} progressBackgroundColor={p.surface}/>}>
+  <Section>Connectivity</Section>
   <Surface style={{padding:18,gap:12,backgroundColor:p.surface}}>
    <View style={{flexDirection:'row',alignItems:'flex-start',justifyContent:'space-between',gap:12}}>
     <View style={{flex:1,minWidth:0,gap:5}}>
@@ -112,17 +113,15 @@ function Home({nav,openFps}:{nav:Nav;openFps:()=>void}){
      <Copy muted style={{fontSize:12}}>{device?.soc??'Hardware information'} · {device?.os??'Android'}</Copy>
     </View>
     <View style={{width:38,height:38,borderRadius:19,backgroundColor:p.raised,alignItems:'center',justifyContent:'center'}}>
-     <Glyph name="shield" color={privilege.ready?p.good:p.accent} size={20}/>
+     <Glyph name="shield" color={privilege.ready?accentColor('Mint',p.light):p.accent} size={20}/>
     </View>
    </View>
    <View style={{height:1,backgroundColor:p.line}}/>
-   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8}}>
-    <View style={{flex:1,gap:3}}>
-     <Copy style={{fontWeight:'600'}}>Access Domain</Copy>
-     <Copy muted style={{fontSize:12}}>{privilege.ready?'Connected · hardware controls available':privilege.status==='Checking'?'Checking the selected access provider…':privilege.status==='Unverified'?'The access provider could not be verified. Check its connection.':'Not connected · Connect Shizuku or rootless ADB to enable supported controls.'}</Copy>
-    </View>
-    <Copy style={{fontSize:10,fontWeight:'700',letterSpacing:0.5,color:privilege.ready?p.good:privilege.status==='Checking'?p.muted:privilege.status==='Unverified'?p.warning:p.danger}}>{privilege.status.toUpperCase()}</Copy>
-   </View>
+   <Row title="Access Domain"
+    subtitle={privilege.ready?'Connected · hardware controls available':privilege.status==='Checking'?'Checking the selected access provider…':privilege.status==='Unverified'?'The access provider could not be verified. Check its connection.':'Not connected · Connect Shizuku or rootless ADB to enable supported controls.'}
+    icon="shield" iconColor={privilege.ready?accentColor('Mint',p.light):p.accent}
+    accessibilityLabel={'Access Domain, '+privilege.status}
+    tail={<Copy style={{fontSize:10,fontWeight:'700',letterSpacing:0.5,color:privilege.ready?accentColor('Mint',p.light):privilege.status==='Checking'?p.muted:privilege.status==='Unverified'?p.warning:p.danger}}>{privilege.status.toUpperCase()}</Copy>}/>
    <Action primary title={privilege.ready?'Manage Access Domain':'Connect Access Domain'} icon="zap" onPress={()=>nav.navigate('PrivilegeProvider')}/>
   </Surface>
   <QuickAccess nav={nav} openFps={openFps}/>
