@@ -179,11 +179,41 @@ export function AdvancedReport({item,labels,onDrag,onFull}:{item:ReportSession;l
 
  </>;
 }
-export function FullReportGraph({item,kind,onDrag,initialCursor,initialWindow}:{item:ReportSession;kind:ReportKind;onDrag:(v:boolean)=>void;initialCursor?:number|null;initialWindow?:Window}){
+const fullscreenMetrics:{kind:ReportKind;label:string}[]=[
+ {kind:'fps',label:'FPS'},{kind:'interval',label:'Frame time'},{kind:'cpuUsage',label:'CPU %'},
+ {kind:'cpuFrequency',label:'CPU MHz'},{kind:'temperature',label:'Temp'},{kind:'power',label:'Power'}
+];
+export function FullReportGraph({item,kind,onDrag,initialCursor,initialWindow,onKindChange,onExit}:{item:ReportSession;kind:ReportKind;onDrag:(v:boolean)=>void;initialCursor?:number|null;initialWindow?:Window;onKindChange:(kind:ReportKind)=>void;onExit:()=>void}){
  kind=clusterReportKind(kind);
+ const {p,tap}=useUI();
  const total=kind==='recent'?Math.max(1,item.frameTimes?.length??0):elapsed(item),series=useMemo(()=>compactSeries(item,kind),[item,kind]);
  const [cursor,setCursor]=useState<number|null>(initialCursor??null),[window,setWindow]=useState<Window>(initialWindow?normalizeWindow(initialWindow,total,kind==='recent'?1:item.detailVersion===2?250:1000):{start:0,end:total});
- return <ReportChart title={compactTitles[kind]??chartTitles[kind]} tall series={series} total={total} cursor={cursor} setCursor={setCursor} window={window} setWindow={setWindow} onDrag={onDrag} indices={kind==='recent'} preferenceKey={kind} spikes={kind==='interval'} bucketPeak={Boolean(item.fpsDetail?.length||item.points?.some(p=>finite(p.peakMs)&&p.peakMs>0))} exclusiveOverlay={kind==='overview'}/>;
+ const samples=series.flatMap(s=>s.points.filter(v=>finite(v.avg)));
+ const weight=samples.reduce((n,v)=>n+Math.max(1,v.count??1),0);
+ const average=weight?samples.reduce((n,v)=>n+v.avg*Math.max(1,v.count??1),0)/weight:null;
+ const peak=samples.length?Math.max(...samples.map(v=>v.max??v.avg)):null;
+ const unit=series[0]?.unit??'';
+ const elapsedLabel=kind==='recent'?String(Math.max(1,item.frameTimes?.length??0))+' samples':Math.round(total/1000)+'s';
+ const appLabel=item.customName||(item.packageName==='android'?'System UI':item.packageName);
+ return <View style={{flex:1,gap:12,minHeight:0}}>
+  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:14,minHeight:54}}>
+   <View style={{flexDirection:'row',alignItems:'center',gap:14,flex:1,minWidth:0}}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Exit fullscreen graph" onPress={()=>{tap();onExit();}} style={{width:48,height:48,borderRadius:24,backgroundColor:p.surface,alignItems:'center',justifyContent:'center'}}>
+     <Glyph name="close" size={20} color={p.ink}/>
+    </Pressable>
+    <View style={{flex:1,minWidth:0,gap:2}}>
+     <Copy style={{fontSize:24,fontWeight:'600',letterSpacing:-.5}}>{compactTitles[kind]??chartTitles[kind]}</Copy>
+     <Copy muted style={{fontSize:12,fontVariant:['tabular-nums']}} numberOfLines={1}>{appLabel} · 0s–{elapsedLabel}{average!==null?' · AVG '+fmt(average)+' '+unit:''}{peak!==null?' · PEAK '+fmt(peak)+' '+unit:''}</Copy>
+    </View>
+   </View>
+   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{alignItems:'center',gap:4,padding:4,backgroundColor:p.surface,borderRadius:999}}>
+    {fullscreenMetrics.map(metric=>{const active=metric.kind===kind;return <Pressable key={metric.kind} accessibilityRole="button" accessibilityState={{selected:active}} onPress={()=>{tap();if(!active)onKindChange(metric.kind);}} style={{paddingHorizontal:13,paddingVertical:9,borderRadius:999,backgroundColor:active?p.accent:'transparent'}}>
+     <Copy style={{fontSize:12,fontWeight:'600',color:active?p.onAccent:p.muted}}>{metric.label}</Copy>
+    </Pressable>;})}
+   </ScrollView>
+  </View>
+  <ReportChart title={compactTitles[kind]??chartTitles[kind]} tall fullscreen series={series} total={total} cursor={cursor} setCursor={setCursor} window={window} setWindow={setWindow} onDrag={onDrag} indices={kind==='recent'} preferenceKey={kind} spikes={kind==='interval'} bucketPeak={Boolean(item.fpsDetail?.length||item.points?.some(p=>finite(p.peakMs)&&p.peakMs>0))} exclusiveOverlay={kind==='overview'}/>
+ </View>;
 }
 export function CompareReport({a,b,onDrag,labels,onChoose}:{a:ReportSession;b:ReportSession;onDrag:(active:boolean)=>void;labels:Record<string,string>;onChoose:()=>void}){
  const total=Math.max(elapsed(a),elapsed(b)),[cursor,setCursor]=useState<number|null>(null),[window,setWindow]=useState<Window>({start:0,end:total}),[kind,setKind]=useState<ReportKind>('fps');
