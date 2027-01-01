@@ -124,7 +124,6 @@ function Home({nav,openFps}:{nav:Nav;openFps:()=>void}){
    <Copy muted style={{fontSize:12,lineHeight:18}}>{privilege.ready?'Connected · hardware controls available':privilege.status==='Checking'?'Checking the selected access provider…':privilege.status==='Unverified'?'The access provider could not be verified. Check its connection.':'Not connected · Connect Shizuku or rootless ADB to enable supported controls.'}</Copy>
    <Action primary title={privilege.ready?'Manage Access Domain':'Connect Access Domain'} icon="zap" onPress={()=>nav.navigate('PrivilegeProvider')}/>
   </Surface>
-  <QuickAccess nav={nav} openFps={openFps}/>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
    <Section>Live hardware</Section>
    <Copy muted style={{fontSize:11}}>LIVE</Copy>
@@ -132,6 +131,7 @@ function Home({nav,openFps}:{nav:Nav;openFps:()=>void}){
   {!device&&!deviceError?<Loading text="Reading device metrics…"/>:null}
   <LiveHardware device={device} nav={nav}/>
   <ErrorText text={deviceError}/>{deviceError?<Action title="Retry device readings" onPress={()=>void refreshDevice()}/>:null}
+  <QuickAccess nav={nav} openFps={openFps}/>
  </PageScroll>;
 }
 const LiveGraph=React.memo(function LiveGraph({points}:{points:LivePoint[]}){
