@@ -42,7 +42,7 @@ function metric(s:ReportSession,key:string,i:number):Series|null{
  const byMetric:Record<string,string>={
   gpuUsage:reportColors.gpu,gpuFrequency:reportColors.gpu,
   cpuTemperature:reportColors.socTemperature,gpuTemperature:reportColors.gpuTemperature,
-  batteryC:reportColors.batteryTemperature,batteryPercent:accentColor('Mint',false),batteryPowerW:reportColors.power,
+  batteryC:reportColors.batteryTemperature,batteryPercent:accentColor('Mint',false),batteryPowerW:accentColor('Ice',false),
   thermalStatus:reportColors.orange,thermalHeadroom:reportColors.teal,
   ramUsed:reportColors.memory,ramAvailable:reportColors.memoryAvailable,swapUsed:reportColors.swap,
   zramMemory:reportColors.zram,memoryFrequency:reportColors.cyan,
@@ -320,7 +320,7 @@ export function compactSeries(s:ReportSession,kind:ReportKind):Series[]{
  if(kind==='temperature')rows=rows.filter(v=>v.id==='cpuTemperature');
  const fixed:Record<string,string>={
   fps:reportColors.fps,interval:reportColors.frameTime,gpuUsage:reportColors.gpu,
-  batteryC:reportColors.batteryTemperature,batteryPowerW:reportColors.power,
+  batteryC:reportColors.batteryTemperature,batteryPowerW:accentColor('Ice',false),
   batteryPercent:accentColor('Mint',false),cpuTemperature:reportColors.socTemperature,
   gpuTemperature:reportColors.gpuTemperature,thermalStatus:reportColors.orange,thermalHeadroom:reportColors.teal,
   ramUsed:reportColors.memory,ramAvailable:reportColors.memoryAvailable,swapUsed:reportColors.swap,
