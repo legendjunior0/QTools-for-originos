@@ -11,6 +11,8 @@ assert.ok(summary.includes('strokeDashoffset={circumference*(1-progress)}'));
 assert.ok(summary.includes('Frame Pacing')&&summary.includes('System & Power'));
 assert.ok(summary.includes('summary.framePacing')&&summary.includes('summary.systemPower'));
 assert.ok(summary.includes('summaryStatusColor(summary.status,p.light,p.muted)'));
+assert.ok(summary.includes('textAlign:\'left\''));
+assert.ok(!summary.includes('{heading.cap}</Copy>'));
 assert.ok(!summary.includes('ReportChart')&&!summary.includes('ReportCharts'));
 assert.ok(model.includes('framePacing:[')&&model.includes('systemPower:['));
 assert.ok(model.includes("metric('Long frames',nonnegative(frame?.over50),'>50 ms intervals',0)"));
