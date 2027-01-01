@@ -49,6 +49,7 @@ jobs:
           node tests/v1-reliability-structure.test.mjs
           node tests/app-compiler-structure.test.mjs
           node tests/session-visual-structure.test.mjs
+          node tests/session-summary-layout.test.mjs
           node tests/app-font-structure.test.mjs
           node --experimental-strip-types tests/report-presentation.test.mjs
           node tests/enhanced-touch-structure.test.mjs
