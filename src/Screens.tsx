@@ -38,7 +38,7 @@ function HardwareBar({amount,color}:{amount:number|null;color:string}){
 }
 function HardwareTile({label,value,unit,subtitle,amount,color,details,onPress}:{label:string;value:string;unit?:string;subtitle:string;amount:number|null;color?:string;details:React.ReactNode;onPress:()=>void}){
  const {p,tap}=useUI();
- return <Pressable accessibilityRole="button" onPress={()=>{tap();onPress();}} style={({pressed})=>({flex:1,minWidth:0,height:184,minHeight:184,gap:10,paddingHorizontal:12,paddingVertical:12,borderRadius:16,backgroundColor:p.surface,opacity:pressed ? .72 : 1})}>
+ return <Pressable accessibilityRole="button" onPress={()=>{tap();onPress();}} style={({pressed})=>({flex:1,minWidth:0,aspectRatio:1,minHeight:156,gap:6,paddingHorizontal:12,paddingVertical:10,borderRadius:16,backgroundColor:p.surface,opacity:pressed ? .72 : 1})}>
   <Copy muted style={{fontSize:12,fontWeight:'600',letterSpacing:1}}>{label}</Copy>
   <View style={{flexDirection:'row',alignItems:'baseline',flexWrap:'wrap',columnGap:5}}>
    <Copy style={{fontSize:32,fontWeight:'600',fontVariant:['tabular-nums'],flexShrink:1}}>{value}</Copy>
