@@ -15,7 +15,7 @@ assert.ok(summary.includes('textAlign:\'left\''));
 assert.ok(summary.includes('color:colors[metric.label]??p.ink'),'Metric values must use the active theme foreground');
 assert.ok(summary.includes('Stability:statusColor'),'Stability must use the same semantic status colour as the summary');
 assert.ok(summary.includes('inlineUnits&&metric.unit'),'System & Power units should sit beside their values');
-assert.ok(!summary.includes('{metric.unit}</Copy>'),'Do not render redundant metric footnotes below values');
+assert.ok(!summary.includes('fontSize:10,lineHeight:13'),'Do not render redundant metric footnotes below values');
 const systemPower=model.slice(model.indexOf('systemPower:['),model.indexOf('performance:['));
 assert.ok(systemPower.includes("metric('Battery max'")&&systemPower.includes("metric('Discharge'")&&systemPower.includes("metric('Hourly drain'"));
 assert.ok(!systemPower.includes('CPU usage')&&!systemPower.includes('CPU freq.')&&!systemPower.includes('CPU avg'));
