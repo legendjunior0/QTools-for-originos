@@ -359,10 +359,14 @@ assert.ok(!redesignedTools.includes("nav.navigate('Games')")&&screens.includes("
 assert.ok(redesignedTools.includes('<PageScroll padding={16} docked>')&&redesignedTools.indexOf('placeholder="Search tools…"')<redesignedTools.indexOf('groups.map')&&history.includes('paddingBottom:inset.bottom+(docked?DOCK_CONTENT_PADDING:28)'));
 assert.ok(!redesignedTools.includes("position:'absolute'")&&!screens.includes('toolsSearchBottom')&&!screens.includes('searchBottom={searchBottom}'));
 assert.ok(screens.includes('<FloatingNav selected={tab} onSelect={choose} position={pager.position} gesture={pager.dock}/>'));
-assert.ok(redesignedTools.includes('backgroundColor:p.surface')&&redesignedTools.includes("card.tag==='EASTER EGG'?p.warning:p.accent")&&app.includes("status==='BETA'?p.danger:p.warning"));
+assert.ok(redesignedTools.includes('backgroundColor:p.surface')&&redesignedTools.includes("if(card.name==='Ultra Monster Mode')")&&redesignedTools.includes('backgroundColor:p.accent,borderRadius:22')&&app.includes("status==='BETA'?p.danger:p.warning"));
 assert.ok(redesignedTools.includes('toolRows(items,columns)')&&redesignedTools.includes("alignItems:'stretch',gap:12")&&redesignedTools.includes('padding:16,gap:14'));
 assert.ok(redesignedTools.includes('toolColumnCount(')&&redesignedTools.includes('fontScale')&&redesignedTools.includes('minWidth:0'));
-assert.ok(redesignedTools.includes("tag:'iQOO Neo 10'")&&redesignedTools.includes("tag:'EASTER EGG'")&&redesignedTools.includes('CPU & memory performance profiles'));
+assert.ok(redesignedTools.includes("tag:'iQOO Neo 10'")&&redesignedTools.includes("tag:'EXCLUSIVE'")&&redesignedTools.includes("subtitle:'Open Ultra Monster Mode'")&&redesignedTools.includes('CPU & memory performance profiles'));
+assert.ok(redesignedTools.includes("require('../assets/qspoof_icon.webp')"));
+const monsterScreen=read('src/MonsterModeScreen.tsx'),monsterModel=read('src/MonsterModel.ts');
+assert.ok(monsterScreen.includes("useToolVisible('MonsterMode')")&&monsterScreen.includes('ToolAppPicker')&&monsterScreen.includes('Linking.openURL(MONSTER_URL)'));
+assert.ok(monsterModel.includes('MONSTER_DURATION=20000')&&monsterModel.includes("MONSTER_URL='https://youtu.be/QDia3e12czc'"));
 assert.ok(redesignedTools.includes('const gridColumn={flexGrow:1,flexBasis:0,minWidth:0}')&&redesignedTools.includes('<View key={card.name} style={gridColumn}><Pressable')&&redesignedTools.includes('<View pointerEvents="none" style={gridColumn}/>'));
 const toolDescription=redesignedTools.slice(redesignedTools.indexOf(' const description='),redesignedTools.indexOf(' const listBody='));
 assert.ok(toolDescription.includes('gridTitleLines')&&toolDescription.includes('columns===2?2:1'));
