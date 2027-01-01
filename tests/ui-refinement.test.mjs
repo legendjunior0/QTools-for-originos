@@ -110,7 +110,7 @@ const hardware=screens.slice(screens.indexOf('function LiveHardware('),screens.i
 assert.ok(hardware.includes('color={p.good}')&&hardware.includes('size={12} color={tempColor}')&&hardware.includes("marginLeft:'auto'")&&hardware.includes("alignSelf:'flex-end'"));
 assert.ok(hardware.includes('homeHardware(device)')&&hardware.includes('homeHardwareColumns(width,fontScale)')&&!hardware.includes('setInterval'));
 const home=screens.slice(screens.indexOf('function Home({nav'),screens.indexOf('const LiveGraph='));
-assert.ok(home.includes('<Section>Device overview</Section>')&&home.includes('{friendly}')&&home.indexOf('<QuickAccess')<home.indexOf('<Section>Connectivity</Section>'));
+assert.ok(home.includes('DEVICE OVERVIEW')&&home.includes('{friendly}')&&home.indexOf('<QuickAccess')<home.indexOf('<Section>Connectivity</Section>'));
 const tools=screens.slice(screens.indexOf('function Tools({nav}'),screens.indexOf('export function GamesPage()'));
 assert.ok(tools.includes("names:['Ultra Monster Mode','CoreSync']")&&tools.indexOf('placeholder="Search tools…"')<tools.indexOf('groups.map'));
 assert.ok(tools.includes("tag:'iQOO Neo 10'")&&tools.includes("tag:'EASTER EGG'"));
