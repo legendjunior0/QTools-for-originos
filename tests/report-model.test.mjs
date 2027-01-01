@@ -87,7 +87,7 @@ const cpuTrack=(v)=>track([[0,v,v,v,1,100,100]]);
 const topologySeries=Object.fromEntries(Object.keys(topology).flatMap(id=>[['core'+id+'MHz',cpuTrack(1000+Number(id)*300)],['core'+id+'Usage',cpuTrack(20+Number(id))],['core'+id+'Limit',cpuTrack(1000+Number(id)*300)]]));
 const topologyItem={...item,telemetry:{...item.telemetry,series:topologySeries,clusters:topology}};
 const {accentColor}=await import('../src/UIModel.ts');
-const wanted=['Ice','Violet','Mint','Rose'].map(a=>accentColor(a,false));
+const wanted=['#06B6D4','#A855F7','#22C55E','#F97316'];
 assert.deepEqual([...cpuPolicyColors(topologyItem).values()],wanted);
 for(const kind of ['cpuFrequency','cpuUsage','limits'])assert.deepEqual(compactSeries(topologyItem,kind).map(s=>s.color),wanted);
 assert.deepEqual(graphSeries(topologyItem,'coreFrequency').map(s=>s.color),[wanted[0],wanted[0],wanted[1],wanted[1],wanted[1],wanted[2],wanted[2],wanted[3]]);
