@@ -431,6 +431,32 @@ export function fpsColorThresholds(cap:number){
  return {avgGreen:Math.floor(cap*117/120),avgOrange:Math.floor(cap*110/120),
   lowGreen:Math.floor(cap*110/120),lowOrange:Math.floor(cap*100/120)};
 }
+
+export type FpsDistributionBand={label:string;percent:number;color:string;durationMs:number};
+/** Duration-weighted FPS bands from recorded session samples; missing windows are not filled. */
+export function fpsDistribution(s:ReportSession):FpsDistributionBand[]{
+ const cap=inferFpsCap(s);
+ if(cap===null)return [];
+ const samples=fpsSeries(s).points.filter(p=>p.count>0&&finite(p.avg)&&p.avg>0);
+ if(!samples.length)return [];
+ const high=cap*11/12,low=cap*3/4;
+ const bins=[
+  {label:Math.round(high)+'–'+Math.round(cap)+' FPS',color:reportColors.fps,min:high,max:Infinity,durationMs:0},
+  {label:Math.round(low)+'–'+Math.round(high)+' FPS',color:reportColors.mint,min:low,max:high,durationMs:0},
+  {label:'< '+Math.round(low)+' FPS',color:reportColors.red,min:0,max:low,durationMs:0}
+ ];
+ let total=0;
+ for(const sample of samples){
+  const bucketWidth=Math.max(0,sample.end-sample.start);
+  const observed=finite(sample.observedMs)&&sample.observedMs>0?Math.min(bucketWidth,sample.observedMs):bucketWidth;
+  if(observed<=0)continue;
+  const bin=bins.find(b=>sample.avg>=b.min&&sample.avg<b.max);
+  if(!bin)continue;
+  bin.durationMs+=observed;total+=observed;
+ }
+ if(total<=0)return [];
+ return bins.map(bin=>({...bin,percent:Number((100*bin.durationMs/total).toFixed(1))}));
+}
 function fpsStatus(value:number|null,green:number,orange:number):SummaryStatus{
  return value===null?'neutral':value>=green?'green':value>=orange?'orange':'red';
 }
