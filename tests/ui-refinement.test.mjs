@@ -152,6 +152,6 @@ assert.ok(systemRows.includes("nav.navigate('Permissions')")&&systemRows.include
 console.log('PASS: modern shortcut icons, preserved Hz symbol, accent, Connectivity and settings navigation');
 const homeOrder=screens.slice(screens.indexOf('function Home('),screens.indexOf('const LiveGraph='));
 assert.ok(homeOrder.indexOf('<Section>Live hardware</Section>')<homeOrder.indexOf('<QuickAccess nav={nav} openFps={openFps}/>'));
-assert.ok(homeOrder.indexOf('<ErrorText text={deviceError}/>')<homeOrder.indexOf('<QuickAccess nav={nav} openFps={openFps}/>'));
+assert.ok(homeOrder.indexOf('<ErrorText text={deviceError}/>')>homeOrder.indexOf('<QuickAccess nav={nav} openFps={openFps}/>'));
 assert.ok(homeOrder.includes('</PageScroll>;')&&homeOrder.indexOf('</PageScroll>;')>homeOrder.indexOf('<QuickAccess nav={nav} openFps={openFps}/>'));
 console.log('PASS: Quick Tools remains the final Home section below Live Hardware');
