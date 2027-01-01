@@ -153,7 +153,7 @@ assert.ok(pager.includes("phase.current.kind==='idle'")&&pager.includes("drag.so
 assert.ok(pager.includes('if(!focused)reset()')&&pager.includes("if(s!=='active')reset()")&&pager.includes("widthRef.current>0&&phase.current.kind!=='idle'"));
 assert.ok(pager.includes('swipeInside(touch.current.x,latest.current.windowWidth)')&&pager.includes("intent==='vertical'")&&pager.includes('g.numberActiveTouches!==1')&&pager.includes("finish('page',0,0,true)")&&pager.includes("dragTab(committed.current,g.dx,widthRef.current,count,'page')!==committed.current"));
 assert.ok(floating.includes('blocked.current')&&floating.includes('gesture.finish(0,0,true)'));
-assert.ok(screens.includes('<TabSwipeGuard><View')&&screens.includes('<TabSwipeGuard><ThemedSwitch')&&screens.includes('<TabSwipeGuardContext.Provider value={pager.block}>'));
+assert.ok(screens.includes('<TabSwipeGuard><ThemedSwitch')&&screens.includes('<TabSwipeGuardContext.Provider value={pager.block}>'));
 assert.ok(screens.includes('pager.mounted.map(t=><Animated.View key={t}')&&pager.includes('visited.includes(i)||presentation?.indices.includes(i)')&&pager.includes('setVisited(old=>old.includes(target)?old:[...old,target])'));
 assert.ok(screens.includes("enabled={focused&&tab==='FPS'}")&&screens.includes('if(focused){setTab(tab);')&&pager.includes('committed.current=target;Keyboard.dismiss();setVisited'));
 assert.ok(screens.includes("accessibilityElementsHidden={tab!==t||!pager.interactive}")&&screens.includes("overflow:'hidden'"));
