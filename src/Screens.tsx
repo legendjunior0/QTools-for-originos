@@ -14,7 +14,7 @@ import type {Routes} from './Routes';
 export {HardwareDetails as HardwarePage} from './HardwareDetails';
 import {GameIcon} from './GameIcon';
 import {efficiencyModes} from './QualityModel';
-import {FloatingNav,tabs,DOCK_BOTTOM_GAP,DOCK_BASE_HEIGHT} from './FloatingNav';
+import {FloatingNav,tabs} from './FloatingNav';
 import {TabSwipeGuard,TabSwipeGuardContext,useRootTabPager} from './TabPager';
 import {quickShortcuts,defaultShortcuts,type ShortcutId} from './UIModel';
 import {RangeSlider} from './RangeSlider';
@@ -24,7 +24,7 @@ import {MAIN_BATTERY_GROUP,MAIN_SEPARATOR,MAIN_DIVIDER_HEIGHT,MAIN_PADDING_X,MAI
 import {SessionList,PageScroll} from './HistoryScreen';
 import {UpdateRow} from './UpdateRow';
 import {repositoryPage} from './UpdateModel';
-import {toolColumnCount,toolRows,toolMatches,toolGridTitleLines,toolsSearchBottom} from './ToolsLayout';
+import {toolColumnCount,toolRows,toolMatches,toolGridTitleLines} from './ToolsLayout';
 const bridge=NativeModules.QTools;
 type Nav=NativeStackScreenProps<Routes,'Root'>['navigation'];
 const thermal=(v:unknown)=>typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<=6?['None','Light','Moderate','Severe','Critical','Emergency','Shutdown'][v]:'Unavailable';
@@ -38,7 +38,7 @@ function HardwareBar({amount,color}:{amount:number|null;color:string}){
 }
 function HardwareTile({label,value,unit,subtitle,amount,color,details,onPress}:{label:string;value:string;unit?:string;subtitle:string;amount:number|null;color?:string;details:React.ReactNode;onPress:()=>void}){
  const {p,tap}=useUI();
- return <Pressable accessibilityRole="button" onPress={()=>{tap();onPress();}} style={({pressed})=>({flex:1,minWidth:0,minHeight:172,gap:10,paddingHorizontal:12,paddingVertical:12,borderRadius:16,backgroundColor:p.surface,opacity:pressed ? .72 : 1})}>
+ return <Pressable accessibilityRole="button" onPress={()=>{tap();onPress();}} style={({pressed})=>({flex:1,minWidth:0,height:184,minHeight:184,gap:10,paddingHorizontal:12,paddingVertical:12,borderRadius:16,backgroundColor:p.surface,opacity:pressed ? .72 : 1})}>
   <Copy muted style={{fontSize:12,fontWeight:'600',letterSpacing:1}}>{label}</Copy>
   <View style={{flexDirection:'row',alignItems:'baseline',flexWrap:'wrap',columnGap:5}}>
    <Copy style={{fontSize:32,fontWeight:'600',fontVariant:['tabular-nums'],flexShrink:1}}>{value}</Copy>
@@ -104,25 +104,18 @@ function Home({nav,openFps}:{nav:Nav;openFps:()=>void}){
  const privilege=useHomePrivilege();
  const friendly=device?.device?.toLowerCase()==='vivo i2405'?'iQOO Neo 10':device?.device??'Your device';
  return <PageScroll docked refreshControl={<RefreshControl refreshing={deviceRefreshing} onRefresh={()=>void refreshDevice(true)} tintColor={p.accent} colors={[p.accent]} progressBackgroundColor={p.surface}/>}>
-  <Section>Connectivity</Section>
-  <Surface style={{padding:18,gap:12,backgroundColor:p.surface}}>
+  <Section>Device overview</Section>
+  <Surface style={{padding:18,gap:12}}>
    <View style={{flexDirection:'row',alignItems:'flex-start',justifyContent:'space-between',gap:12}}>
     <View style={{flex:1,minWidth:0,gap:5}}>
      <Copy muted style={{fontSize:11,fontWeight:'600',letterSpacing:1.1}}>DEVICE OVERVIEW</Copy>
      <Copy style={{fontSize:25,lineHeight:32,fontWeight:'700'}}>{friendly}</Copy>
      <Copy muted style={{fontSize:12}}>{device?.soc??'Hardware information'} · {device?.os??'Android'}</Copy>
     </View>
-    <View style={{width:38,height:38,borderRadius:19,backgroundColor:p.raised,alignItems:'center',justifyContent:'center'}}>
-     <Glyph name="shield" color={privilege.ready?accentColor('Mint',p.light):p.accent} size={20}/>
+    <View style={{width:40,height:40,borderRadius:20,backgroundColor:p.raised,alignItems:'center',justifyContent:'center'}}>
+     <Glyph name="shield" color={p.accent} size={21}/>
     </View>
    </View>
-   <View style={{height:1,backgroundColor:p.line}}/>
-   <Row title="Access Domain" icon="shield"
-    iconColor={privilege.ready?accentColor('Mint',p.light):p.accent}
-    accessibilityLabel={'Access Domain, '+privilege.status}
-    tail={<Copy style={{fontSize:10,fontWeight:'700',letterSpacing:0.5,color:privilege.ready?accentColor('Mint',p.light):privilege.status==='Checking'?p.muted:privilege.status==='Unverified'?p.warning:p.danger}}>{privilege.status.toUpperCase()}</Copy>}/>
-   <Copy muted style={{fontSize:12,lineHeight:18}}>{privilege.ready?'Connected · hardware controls available':privilege.status==='Checking'?'Checking the selected access provider…':privilege.status==='Unverified'?'The access provider could not be verified. Check its connection.':'Not connected · Connect Shizuku or rootless ADB to enable supported controls.'}</Copy>
-   <Action primary title={privilege.ready?'Manage Access Domain':'Connect Access Domain'} icon="zap" onPress={()=>nav.navigate('PrivilegeProvider')}/>
   </Surface>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
    <Section>Live hardware</Section>
@@ -130,8 +123,17 @@ function Home({nav,openFps}:{nav:Nav;openFps:()=>void}){
   </View>
   {!device&&!deviceError?<Loading text="Reading device metrics…"/>:null}
   <LiveHardware device={device} nav={nav}/>
-  <ErrorText text={deviceError}/>{deviceError?<Action title="Retry device readings" onPress={()=>void refreshDevice()}/>:null}
   <QuickAccess nav={nav} openFps={openFps}/>
+  <Section>Connectivity</Section>
+  <Surface style={{padding:18,gap:12}}>
+   <Row title="Access Domain" icon="shield"
+    iconColor={privilege.ready?accentColor('Mint',p.light):p.accent}
+    accessibilityLabel={'Access Domain, '+privilege.status}
+    tail={<Copy style={{fontSize:10,fontWeight:'700',letterSpacing:0.5,color:privilege.ready?accentColor('Mint',p.light):privilege.status==='Checking'?p.muted:privilege.status==='Unverified'?p.warning:p.danger}}>{privilege.status.toUpperCase()}</Copy>}/>
+   <Copy muted style={{fontSize:12,lineHeight:18}}>{privilege.ready?'Connected · hardware controls available':privilege.status==='Checking'?'Checking the selected access provider…':privilege.status==='Unverified'?'The access provider could not be verified. Check its connection.':'Not connected · Connect Shizuku or rootless ADB to enable supported controls.'}</Copy>
+   <Action primary title={privilege.ready?'Manage Access Domain':'Connect Access Domain'} icon="zap" onPress={()=>nav.navigate('PrivilegeProvider')}/>
+  </Surface>
+  <ErrorText text={deviceError}/>{deviceError?<Action title="Retry device readings" onPress={()=>void refreshDevice()}/>:null}
  </PageScroll>;
 }
 const LiveGraph=React.memo(function LiveGraph({points}:{points:LivePoint[]}){
@@ -180,45 +182,76 @@ function FPS({nav,enabled}:{nav:Nav;enabled:boolean}){
  </View>;
  return <SessionList header={header} enabled={enabled} onOpen={openSession} docked/>;
 }
-function Tools({nav,searchBottom}:{nav:Nav;searchBottom:number}){
+function Tools({nav}:{nav:Nav}){
  const {p,tap}=useUI(),{connection}=useQ(),[query,setQuery]=useState('');
  const {width,fontScale}=useWindowDimensions();
- const [contentWidth,setContentWidth]=useState(0),[searchHeight,setSearchHeight]=useState(48);
+ const [contentWidth,setContentWidth]=useState(0);
  const toolsWidth=Math.min(contentWidth||Math.max(0,width-32),Math.max(0,width-32));
  const columns=toolColumnCount(toolsWidth,fontScale);
  const gridTitleLines=toolGridTitleLines(toolsWidth,fontScale,columns);
  const gridColumn={flexGrow:1,flexBasis:0,minWidth:0} as const;
- const cards=[{name:'CoreSync',icon:'cpu',subtitle:'Maximum CPU & memory frequencies',open:()=>nav.navigate('CoreSync')},{name:'System Tweaks',icon:'sliders',subtitle:'Performance, display & system settings',open:()=>nav.navigate('SystemTweaks')},{name:'App Manager',icon:'package',subtitle:'Manage applications',open:()=>nav.navigate('AppManager')},{name:'App Compiler',icon:'layers',subtitle:'ART compilation profiles',open:()=>nav.navigate('AppCompiler')},{name:'ADB Shell',icon:'terminal',subtitle:'Execute commands',open:()=>nav.navigate('Shell')},{name:'Network Lock',icon:'network',subtitle:'NR & Band Lock',open:()=>nav.navigate('NetworkLock')},{name:'Force Refresh Rate',icon:'hz',subtitle:'Vivo RMS · Rootless',open:()=>nav.navigate('RefreshRate')},{name:'Game Mode Editor',icon:'sliders',tag:'BETA',subtitle:'Per-game interventions',open:()=>nav.navigate('GameMode')},{name:'Frame Interpolation & Super Resolution',icon:'frameGraph',tag:'EXPERIMENTAL',subtitle:'Native graphics enhancements',open:()=>nav.navigate('FrameEngine')},{name:'Ultra Monster Mode',icon:'flame',tag:'EXCLUSIVE',subtitle:'Open Ultra Monster Mode',open:()=>nav.navigate('MonsterMode')},{name:'RAM Monitor',icon:'memory',subtitle:'Memory diagnostics · Smart Boost',open:()=>nav.navigate('RamMonitor')},{name:'Battery Monitor',icon:'battery',subtitle:'Live tracking · Session history',open:()=>nav.navigate('BatteryMonitor')},{name:'APK Editor',icon:'code',tag:'BETA',subtitle:'Edit resources · Rebuild & sign',open:()=>nav.navigate('ApkEditor')},{name:'File Manager',icon:'folder',subtitle:'Files & archives',open:()=>nav.navigate('FileManager')},{name:'QSpoof',icon:'gauge',subtitle:'Performance spoofing · Telegram',open:()=>{void Linking.openURL('https://t.me/iqoo_neo10_channel/700').catch(()=>ToastAndroid.show('Could not open QSpoof.',ToastAndroid.LONG));}}];
- const groups=[{name:'Featured',layout:'featured',names:['Ultra Monster Mode']},{name:'Monitoring',layout:'grid',names:['Battery Monitor','RAM Monitor']},{name:'Gaming & performance',layout:'list',names:['Force Refresh Rate','Game Mode Editor','Frame Interpolation & Super Resolution','CoreSync']},{name:'System utilities',layout:'grid',names:['App Manager','App Compiler','ADB Shell','Network Lock','File Manager','APK Editor','System Tweaks','QSpoof']}];
+ const cards=[
+  {name:'Ultra Monster Mode',icon:'flame',tag:'EASTER EGG',subtitle:'Hidden OriginOS game-mode easter egg',open:()=>nav.navigate('MonsterMode')},
+  {name:'CoreSync',icon:'memory',tag:'iQOO Neo 10',subtitle:'CPU & memory performance profiles',open:()=>nav.navigate('CoreSync')},
+  {name:'Battery Monitor',icon:'battery',subtitle:'Live drain & thermal',open:()=>nav.navigate('BatteryMonitor')},
+  {name:'RAM Monitor',icon:'memory',subtitle:'Diagnostics & boost',open:()=>nav.navigate('RamMonitor')},
+  {name:'Force Refresh Rate',icon:'hz',subtitle:'Vivo RMS · no Shizuku',open:()=>nav.navigate('RefreshRate')},
+  {name:'Game Mode Editor',icon:'games',tag:'BETA',subtitle:'Per-game interventions & FPS caps',open:()=>nav.navigate('GameMode')},
+  {name:'Frame Interpolation & Super Resolution',icon:'frameGraph',tag:'EXPERIMENTAL',subtitle:'Native graphics enhancements',open:()=>nav.navigate('FrameEngine')},
+  {name:'App Manager',icon:'package',subtitle:'Packages & backups',open:()=>nav.navigate('AppManager')},
+  {name:'App Compiler',icon:'layers',subtitle:'ART compile modes',open:()=>nav.navigate('AppCompiler')},
+  {name:'ADB Shell',icon:'terminal',subtitle:'Streamed commands',open:()=>nav.navigate('Shell')},
+  {name:'Network Lock',icon:'network',subtitle:'NR & band lock',open:()=>nav.navigate('NetworkLock')},
+  {name:'File Manager',icon:'folder',subtitle:'Files & archives',open:()=>nav.navigate('FileManager')},
+  {name:'APK Editor',icon:'code',tag:'BETA',subtitle:'Resources & sign',open:()=>nav.navigate('ApkEditor')},
+  {name:'System Tweaks',icon:'sliders',subtitle:'Display & animation',open:()=>nav.navigate('SystemTweaks')},
+  {name:'QSpoof',icon:'shield',subtitle:'Community link',open:()=>{void Linking.openURL('https://t.me/iqoo_neo10_channel/700').catch(()=>ToastAndroid.show('Could not open QSpoof.',ToastAndroid.LONG));}}
+ ];
+ const groups=[
+  {name:'Featured',layout:'featured',names:['Ultra Monster Mode','CoreSync']},
+  {name:'Monitoring',layout:'grid',names:['Battery Monitor','RAM Monitor']},
+  {name:'Gaming & performance',layout:'list',names:['Force Refresh Rate','Game Mode Editor','Frame Interpolation & Super Resolution']},
+  {name:'System utilities',layout:'grid',names:['App Manager','App Compiler','ADB Shell','Network Lock','File Manager','APK Editor','System Tweaks','QSpoof']}
+ ];
  const matches=cards.filter(c=>toolMatches(c,query));
  type ToolCard=typeof cards[number];
  const open=(card:ToolCard)=>{tap();card.open();};
- const accessibility=(card:ToolCard)=>card.name+(card.tag==='EXCLUSIVE'?', EXCLUSIVE':'');
+ const accessibility=(card:ToolCard)=>card.name+(card.tag==='EASTER EGG'?', easter egg':'');
  const icon=(card:ToolCard)=><View style={{width:44,height:44,borderRadius:14,backgroundColor:p.raised,alignItems:'center',justifyContent:'center',flexShrink:0}}><Glyph name={card.icon} color={p.accent} size={24}/></View>;
  const description=(card:ToolCard,grid=false)=><View style={{gap:4,minWidth:0}}><Copy style={{fontWeight:'600',fontSize:16,...(grid?{lineHeight:20,includeFontPadding:false,minHeight:20*fontScale*gridTitleLines}:{})}}>{card.name}</Copy><Copy muted style={{fontSize:13,...(grid?{lineHeight:18,includeFontPadding:false,minHeight:18*fontScale*(columns===2?2:1)}:{})}}>{card.subtitle}</Copy></View>;
  const listBody=(card:ToolCard)=><><View style={{flexShrink:0}}>{icon(card)}</View><View style={{flex:1,minWidth:0}}>{description(card)}</View></>;
- return <View style={{flex:1}}><PageScroll padding={16} docked={false} bottomPadding={searchBottom+searchHeight+12}>
-
-  <Copy muted style={{fontSize:12}}>{query.trim()?matches.length+' matching tools':cards.length+' utilities · Rootless'} · {connection?.authorized&&connection.connected?'Domain connected':'Domain required for some tools'}</Copy>
+ const featured=(card:ToolCard)=><Pressable key={card.name} accessibilityRole="button" accessibilityLabel={accessibility(card)} onPress={()=>open(card)} style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:12,padding:16,backgroundColor:p.surface,borderRadius:24,borderWidth:StyleSheet.hairlineWidth,borderColor:p.line,opacity:pressed ? .72 : 1})}>
+  {icon(card)}
+  <View style={{flex:1,minWidth:0,gap:4}}>
+   <View style={{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:7}}>
+    <Copy style={{fontSize:16,fontWeight:'600'}}>{card.name}</Copy>
+    {card.tag?<View style={{paddingHorizontal:8,paddingVertical:4,borderRadius:999,backgroundColor:p.raised}}><Copy style={{fontSize:10,fontWeight:'700',letterSpacing:.3,color:card.tag==='EASTER EGG'?p.warning:p.accent}}>{card.tag}</Copy></View>:null}
+   </View>
+   <Copy muted style={{fontSize:13}}>{card.subtitle}</Copy>
+  </View>
+  <Glyph name="next" size={18} color={p.accent}/>
+ </Pressable>;
+ return <PageScroll padding={16} docked>
+  <View style={{flexDirection:'row',alignItems:'center',gap:10,backgroundColor:p.surface,borderRadius:999,borderWidth:StyleSheet.hairlineWidth,borderColor:p.line,paddingHorizontal:16,minHeight:48}}>
+   <Glyph name="search" color={p.muted}/>
+   <TextInput accessibilityLabel="Search tools" value={query} onChangeText={setQuery} placeholder="Search tools…" placeholderTextColor={p.muted} autoCorrect={false} style={{flex:1,minWidth:0,color:p.ink,minHeight:48,paddingVertical:0}}/>
+   {query?<Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={()=>setQuery('')} style={{width:40,height:40,alignItems:'center',justifyContent:'center'}}><Copy muted>×</Copy></Pressable>:null}
+  </View>
+  <Copy muted style={{fontSize:12,paddingHorizontal:4}}>{query.trim()?matches.length+' matching tools':cards.length+' utilities · Rootless'} · {connection?.authorized&&connection.connected?'Domain connected':'Domain selected'}</Copy>
   <View onLayout={e=>setContentWidth(e.nativeEvent.layout.width)} style={{gap:24}}>
    {groups.map(group=>{
     const items=group.names.flatMap(name=>matches.filter(c=>c.name===name));
     if(!items.length)return null;
-    if(group.layout==='featured')return items.map(card=><Pressable key={card.name} accessibilityRole="button" accessibilityLabel={accessibility(card)} onPress={()=>open(card)} style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:16,padding:20,backgroundColor:p.accent,borderRadius:22,opacity:pressed ? .78 : 1})}>
-     <View style={{width:32,alignItems:'center',flexShrink:0}}><Glyph name={card.icon} size={30} color={p.onAccent}/></View>
-     <View style={{flex:1,minWidth:0,gap:4}}><Copy style={{fontSize:11,fontWeight:'600',letterSpacing:1.2,color:p.onAccent}}>{card.tag}</Copy><Copy style={{fontSize:19,fontWeight:'600',color:p.onAccent}}>{card.name}</Copy><Copy style={{fontSize:13,color:p.onAccent}}>{card.subtitle}</Copy></View><Glyph name="next" size={20} color={p.onAccent}/>
-    </Pressable>);
+    if(group.layout==='featured')return <View key={group.name} style={{gap:12}}>{items.map(featured)}</View>;
     return <View key={group.name} style={{gap:12}}>
      <Copy muted style={{fontSize:12,fontWeight:'600',letterSpacing:1.1}}>{group.name.toUpperCase()}</Copy>
      {group.layout==='list'?<View style={{backgroundColor:p.surface,borderRadius:22,overflow:'hidden'}}>
-      {items.map((card,i)=>{
-       return <React.Fragment key={card.name}>{i>0?<Divider/>:null}<Pressable accessibilityRole="button" accessibilityLabel={accessibility(card)} onPress={()=>open(card)} style={({pressed})=>({padding:16,gap:8,opacity:pressed ? .7 : 1})}>
-        <View style={{flexDirection:'row',alignItems:'center',gap:14}}>
-         {listBody(card)}
-         <Glyph name="next" size={18}/>
-        </View>
-       </Pressable></React.Fragment>;
-      })}
+      {items.map((card,i)=><React.Fragment key={card.name}>{i>0?<Divider/>:null}<Pressable accessibilityRole="button" accessibilityLabel={accessibility(card)} onPress={()=>open(card)} style={({pressed})=>({padding:16,gap:8,opacity:pressed ? .7 : 1})}>
+       <View style={{flexDirection:'row',alignItems:'center',gap:14}}>
+        {listBody(card)}
+        <Glyph name="next" size={18}/>
+       </View>
+      </Pressable></React.Fragment>)}
      </View>:<View style={{gap:12}}>
       {toolRows(items,columns).map(row=><View key={row[0].name} style={{flexDirection:'row',alignItems:'stretch',gap:12}}>
        {row.map(card=><View key={card.name} style={gridColumn}><Pressable accessibilityRole="button" accessibilityLabel={accessibility(card)} onPress={()=>open(card)} style={({pressed})=>({flexGrow:1,minWidth:0,backgroundColor:p.surface,borderRadius:22,padding:16,gap:14,opacity:pressed ? .7 : 1})}>
@@ -232,7 +265,7 @@ function Tools({nav,searchBottom}:{nav:Nav;searchBottom:number}){
    })}
    {!matches.length?<Surface><Copy>No matching tools</Copy><Action title="Clear search" onPress={()=>setQuery('')}/></Surface>:null}
   </View>
- </PageScroll><View pointerEvents="box-none" style={{position:'absolute',left:16,right:16,bottom:searchBottom}}><TabSwipeGuard><View onLayout={e=>setSearchHeight(e.nativeEvent.layout.height)} style={{flexDirection:'row',alignItems:'center',gap:8,backgroundColor:p.surface,borderRadius:999,borderWidth:StyleSheet.hairlineWidth,borderColor:p.line,paddingHorizontal:16}}><Glyph name="search"/><TextInput accessibilityLabel="Search tools" value={query} onChangeText={setQuery} placeholder="Search tools…" placeholderTextColor={p.muted} autoCorrect={false} style={{flex:1,minWidth:0,color:p.ink,minHeight:48}}/>{query?<Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={()=>setQuery('')} style={{width:48,height:48,alignItems:'center',justifyContent:'center'}}><Copy>×</Copy></Pressable>:null}</View></TabSwipeGuard></View></View>;
+ </PageScroll>;
 }
 export function GamesPage(){
  useVisible('Games');const inset=useSafeAreaInsets();const q=useQ(),{p}=useUI(),[adding,setAdding]=useState(false),[error,setError]=useState('');
@@ -454,15 +487,11 @@ export function RootPage({navigation}:NativeStackScreenProps<Routes,'Root'>){
  const providerLabel=providerReady?'Active':providerStatus==='Checking'?'Checking':providerStatus==='Unverified'?'Unverified':'Inactive';
  const providerColor=providerReady?p.good:providerStatus==='Checking'?p.muted:p.danger;
  const pager=useRootTabPager(focused,reduce,tap),{tab,choose}=pager;
- const [dockHeight,setDockHeight]=useState(DOCK_BASE_HEIGHT);
- const [pagerBottom,setPagerBottom]=useState<number|null>(null),[dockTop,setDockTop]=useState<number|null>(null);
- const insets=useSafeAreaInsets();
- const searchBottom=toolsSearchBottom(pagerBottom,dockTop,DOCK_BOTTOM_GAP+dockHeight-insets.bottom);
  useEffect(()=>{if(focused)diagnosticRoute(tab==='FPS'?'FPS':undefined);},[focused,tab]);
  useEffect(()=>{if(focused){setTab(tab);void refreshProviderStatus();}},[focused,tab,setTab,refreshProviderStatus]);
  return <SafeAreaView edges={['top','bottom','left','right']} style={{flex:1,backgroundColor:p.bg}}>
  <TabSwipeGuardContext.Provider value={pager.block}>
- <View onLayout={e=>{pager.onLayout(e);const {y,height}=e.nativeEvent.layout;setPagerBottom(y+height);}} style={{flex:1,overflow:'hidden'}} {...pager.panHandlers}>{pager.mounted.map(t=><Animated.View key={t} pointerEvents={tab===t&&pager.interactive?'auto':'none'} style={[StyleSheet.absoluteFillObject,{backgroundColor:p.bg,opacity:pager.visible.includes(t)?1:0,zIndex:pager.visible.includes(t)?1:0,transform:[{translateX:pager.transforms[tabs.indexOf(t)]}]}]} accessibilityElementsHidden={tab!==t||!pager.interactive} importantForAccessibility={tab===t&&pager.interactive?'auto':'no-hide-descendants'}>
+ <View onLayout={e=>pager.onLayout(e)} style={{flex:1,overflow:'hidden'}} {...pager.panHandlers}>{pager.mounted.map(t=><Animated.View key={t} pointerEvents={tab===t&&pager.interactive?'auto':'none'} style={[StyleSheet.absoluteFillObject,{backgroundColor:p.bg,opacity:pager.visible.includes(t)?1:0,zIndex:pager.visible.includes(t)?1:0,transform:[{translateX:pager.transforms[tabs.indexOf(t)]}]}]} accessibilityElementsHidden={tab!==t||!pager.interactive} importantForAccessibility={tab===t&&pager.interactive?'auto':'no-hide-descendants'}>
   <View style={[{backgroundColor:p.bg,paddingHorizontal:22,paddingTop:10,paddingBottom:8,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},t==='Home'&&{backgroundColor:p.surface,marginHorizontal:20,marginTop:10,marginBottom:8,borderRadius:16,paddingHorizontal:12,paddingTop:10,paddingBottom:10,flexWrap:'wrap'}]}>
    {t==='Home'?<View style={{flexDirection:'row',alignItems:'center',gap:10,flexShrink:1,minWidth:0}}>
     <Image source={require('./assets/qtools_icon.webp')} accessibilityLabel="QTools logo" resizeMode="contain" style={{width:44,height:44,borderRadius:10,flexShrink:0}}/>
@@ -474,11 +503,11 @@ export function RootPage({navigation}:NativeStackScreenProps<Routes,'Root'>){
    </View>
   </View>
   <View style={{flex:1,overflow:'hidden'}}>
-   {t==='Home'?<Home nav={navigation} openFps={()=>choose('FPS')}/>:t==='Tools'?<Tools nav={navigation} searchBottom={searchBottom}/>:t==='FPS'?<FPS nav={navigation} enabled={focused&&tab==='FPS'}/>:<Settings nav={navigation} enabled={focused&&tab==='Settings'}/>}
+   {t==='Home'?<Home nav={navigation} openFps={()=>choose('FPS')}/>:t==='Tools'?<Tools nav={navigation}/>:t==='FPS'?<FPS nav={navigation} enabled={focused&&tab==='FPS'}/>:<Settings nav={navigation} enabled={focused&&tab==='Settings'}/>}
    <RootHeaderFade tab={t} color={p.bg}/>
   </View>
  </Animated.View>)}</View>
  </TabSwipeGuardContext.Provider>
- <FloatingNav selected={tab} onSelect={choose} position={pager.position} gesture={pager.dock} onHeightChange={setDockHeight} onTopChange={setDockTop}/></SafeAreaView>;
+ <FloatingNav selected={tab} onSelect={choose} position={pager.position} gesture={pager.dock}/></SafeAreaView>;
 }
 
