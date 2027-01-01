@@ -452,7 +452,7 @@ export function RootPage({navigation}:NativeStackScreenProps<Routes,'Root'>){
  const {p,tap,reduce}=useUI(),{setTab,refreshProviderStatus}=useQ(),focused=useIsFocused();
  const {ready:providerReady,status:providerStatus}=useHomePrivilege();
  const providerLabel=providerReady?'Active':providerStatus==='Checking'?'Checking':providerStatus==='Unverified'?'Unverified':'Inactive';
- const providerColor=providerReady?(p.light?'#007A42':'#4ADE80'):providerStatus==='Checking'?p.muted:(p.light?'#B91C1C':'#EF5350');
+ const providerColor=providerReady?p.good:providerStatus==='Checking'?p.muted:p.danger;
  const pager=useRootTabPager(focused,reduce,tap),{tab,choose}=pager;
  const [dockHeight,setDockHeight]=useState(DOCK_BASE_HEIGHT);
  const [pagerBottom,setPagerBottom]=useState<number|null>(null),[dockTop,setDockTop]=useState<number|null>(null);
