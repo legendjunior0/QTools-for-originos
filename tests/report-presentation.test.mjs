@@ -53,10 +53,10 @@ const clusterItem={...item,telemetry:{...item.telemetry,clusters:policyTopology,
 const clusterBefore=JSON.stringify(clusterItem);
 const paletteLayout=buildReportPresentation(clusterItem,'Game','Game','','',theme,qualityDefaults,393,1);
 const frequency=paletteLayout.charts.find(c=>c.title==='CPU frequency (MHz)');
-assert.deepEqual(frequency.legend.map(l=>l.color),['#06B6D4','#A855F7','#22C55E','#F97316']);
+assert.deepEqual(frequency.legend.map(l=>l.color),['#ABE0F6','#C6AEFF','#91E5C3','#FF9CB7']);
 assert.deepEqual(frequency.rendered.map(l=>l.color),frequency.legend.map(l=>l.color));
 const paletteLight=buildReportPresentation(clusterItem,'Game','Game','','',light,qualityDefaults,393,1);
-assert.deepEqual(paletteLight.charts.find(c=>c.title==='CPU frequency (MHz)').legend.map(l=>l.color),['#0E7490','#7E22CE','#15803D','#C2410C']);
+assert.deepEqual(paletteLight.charts.find(c=>c.title==='CPU frequency (MHz)').legend.map(l=>l.color),['#28627A','#6743A7','#00694F','#A32B54']);
 assert.equal(JSON.stringify(clusterItem),clusterBefore);
 assert.equal(paletteLayout.charts[1].rendered[0].base,1);
 assert.equal(paletteLayout.charts[1].spikes,true);
