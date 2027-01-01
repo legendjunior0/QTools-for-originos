@@ -139,9 +139,9 @@ export function GraphPage({route,navigation}:NativeStackScreenProps<Routes,'Grap
  const {setTab}=useQ(),{p}=useUI(),inset=useSafeAreaInsets();
  useFocusEffect(useCallback(()=>{setTab('Graph');native.setGraphFullscreen(true);return()=>native.setGraphFullscreen(false);},[setTab]));
  const h=useSession(route.params.id);
- return <View style={{flex:1,backgroundColor:p.bg,paddingLeft:Math.max(8,inset.left),paddingRight:Math.max(8,inset.right),paddingTop:inset.top,paddingBottom:inset.bottom}}>
-  <Pressable accessibilityRole="button" accessibilityLabel="Exit fullscreen graph" onPress={()=>navigation.goBack()} style={{position:'absolute',right:Math.max(8,inset.right),top:inset.top,zIndex:2,width:44,height:36,alignItems:'center',justifyContent:'center'}}><Glyph name="close" color={p.ink}/></Pressable>
-  {h.busy?<Loading/>:h.item?<FullReportGraph key={h.item.id+':'+route.params.kind} item={h.item} kind={route.params.kind} onDrag={ignoreGraphDrag} initialCursor={route.params.cursor} initialWindow={route.params.window}/>:<><ErrorText text={h.error}/><Action title="Retry" onPress={h.retry}/></>}
+ const changeKind=useCallback((kind:ReportKind)=>navigation.setParams({kind,cursor:null,window:undefined}),[navigation]);
+ return <View style={{flex:1,backgroundColor:p.bg,paddingLeft:Math.max(12,inset.left),paddingRight:Math.max(12,inset.right),paddingTop:Math.max(8,inset.top),paddingBottom:Math.max(8,inset.bottom)}}>
+  {h.busy?<Loading/>:h.item?<FullReportGraph key={h.item.id+':'+route.params.kind} item={h.item} kind={route.params.kind} onDrag={ignoreGraphDrag} initialCursor={route.params.cursor} initialWindow={route.params.window} onKindChange={changeKind} onExit={()=>navigation.goBack()}/>:<><ErrorText text={h.error}/><Action title="Retry" onPress={h.retry}/></>}
  </View>;
 }
 export function ComparePage({route}:NativeStackScreenProps<Routes,'Compare'>){
