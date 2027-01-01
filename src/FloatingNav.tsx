@@ -22,7 +22,7 @@ function NavIcon({name,active,color,size,animate}:{name:string;active:boolean;co
  },[active,animate,reduce,progress]);
  if(name==='Tools'&&animate)return <View style={{width:size,height:size,position:'relative'}}>{[0,1,2,3].map(i=>{
   const dx=i%2===0?-1:1,dy=i<2?-1:1,unit=size*.32;
-  return <Animated.View key={i} style={{position:'absolute',width:unit,height:unit,left:size*(i%2===0?.11:.56),top:size*(i<2?.11:.56),transform:[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[dx*3,0]})},{translateY:progress.interpolate({inputRange:[0,1],outputRange:[dy*3,0]})}]}}><Svg width={unit} height={unit}><Rect x={.85} y={.85} width={unit-1.7} height={unit-1.7} rx={1.5} stroke={color} strokeWidth={1.7} fill="none"/></Svg></Animated.View>;
+  return <Animated.View key={i} style={{position:'absolute',width:unit,height:unit,left:size*(i%2===0?.11:.56),top:size*(i<2?.11:.56),transform:[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[dx*3,0]})},{translateY:progress.interpolate({inputRange:[0,1],outputRange:[dy*3,0]})}]}}><Svg width={unit} height={unit}><Rect x={.85} y={.85} width={unit-1.7} height={unit-1.7} rx={1.5} stroke={color} strokeWidth={active?0:1.7} fill={active?color:"none"}/></Svg></Animated.View>;
  })}</View>;
  const transform=name==='Settings'?[{rotate:progress.interpolate({inputRange:[0,1],outputRange:['-90deg','0deg']})}]:name==='FPS'?[{scaleY:progress.interpolate({inputRange:[0,.6,1],outputRange:[.55,1.2,1]})}]:[{translateY:progress.interpolate({inputRange:[0,.5,1],outputRange:[0,-3,0]})},{scale:progress.interpolate({inputRange:[0,.5,1],outputRange:[.95,1.1,1]})}];
  return <Animated.View style={{transform}}><Glyph name={name} size={size} color={color}/></Animated.View>;
