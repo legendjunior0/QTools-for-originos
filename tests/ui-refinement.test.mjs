@@ -126,7 +126,8 @@ assert.ok(shortcutUI.includes('quickShortcuts(prefs.quickAccess)')&&shortcutUI.i
 assert.ok(design.includes('tint=color??p.accent')&&design.includes('viewBox="0 0 256 256"')&&design.includes('opacity={0.2}'));
 assert.ok(read('assets/licenses/phosphor-icons-MIT.txt').includes('Copyright (c) 2023 Phosphor Icons'));
 const homeUI=screens.slice(screens.indexOf('function Home('),screens.indexOf('const LiveGraph='));
-assert.ok(homeUI.includes('<Section>Connectivity</Section>')&&homeUI.includes('title="Access Domain"')&&homeUI.includes("nav.navigate('PrivilegeProvider')"));
+assert.ok(homeUI.includes('<Copy style={{fontWeight:\'600\'}}>Access Domain</Copy>')&&homeUI.includes('Connect Access Domain')&&homeUI.includes("nav.navigate('PrivilegeProvider')"));
+assert.ok(homeUI.includes("privilege.status==='Checking'")&&homeUI.includes("privilege.status==='Unverified'")&&homeUI.includes('<Loading text="Reading device metrics…"/>'));
 for(const name of ['Hardware','Display','Network'])assert.ok(!homeUI.includes('title="'+name+'"'));
 const deviceSettings=screens.slice(screens.indexOf('function Settings('),screens.indexOf('export function AppearancePage'));
 const systemRows=deviceSettings.slice(deviceSettings.indexOf('<Section>System</Section>'));
