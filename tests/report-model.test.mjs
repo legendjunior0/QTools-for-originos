@@ -4,7 +4,7 @@ registerHooks({resolve(specifier,context,nextResolve){
  if(context.parentURL?.endsWith('/src/ReportModel.ts')&&specifier==='./UIModel')return nextResolve(specifier+'.ts',context);
  return nextResolve(specifier,context);
 }});
-const {fpsSeries,graphSeries,pointAt,connected,zoomWindow,normalizeWindow,analysis,efficiency,domains,chartTicks,showCpuTickLabel}=await import('../src/ReportModel.ts');
+const {fpsSeries,fpsDistribution,graphSeries,pointAt,connected,zoomWindow,normalizeWindow,analysis,efficiency,domains,chartTicks,showCpuTickLabel}=await import('../src/ReportModel.ts');
 const track=(points,extra={})=>({points,count:points.length,avg:points[0][1],min:Math.min(...points.map(p=>p[2])),max:Math.max(...points.map(p=>p[3])),first:points[0][1],last:points.at(-1)[1],coveredMs:9000,expectedMs:1000,...extra});
 const item={id:'a',packageName:'game.test',startedAt:0,updatedAt:10000,historyStatus:'completed',average:100,observedMs:9000,recordingElapsedMs:10000,bucketMs:1000,points:[{ms:500,fps:100,count:100,peakMs:50,minMs:7},{ms:2500,fps:50,count:50,peakMs:70,minMs:10}],telemetry:{version:2,bucketMs:500,clusters:{'0':'policy0','1':'policy0','2':'policy2'},averageDischargeW:4,dischargeMs:9000,energyWh:.01,series:{
  core0MHz:track([[0,1000,900,1100,1,100,100],[2,1200,1100,1300,1,1100,1100]]),
@@ -14,6 +14,18 @@ const item={id:'a',packageName:'game.test',startedAt:0,updatedAt:10000,historySt
  gpuUsage:track([[4,95,95,95,1,2200,2200]])
 }}};
 const fps=fpsSeries(item),interval=fpsSeries(item,true);
+const distribution=fpsDistribution({...item,sampleStatistics:{count:3,maximum:120,minimum:75,jitter:4},points:[
+ {ms:250,fps:115,count:1,startMs:0,endMs:500,observedMs:500},
+ {ms:750,fps:100,count:1,startMs:500,endMs:1000,observedMs:300},
+ {ms:1250,fps:75,count:1,startMs:1000,endMs:1500,observedMs:200}
+]});
+assert.deepEqual(distribution.map(({label,percent,color})=>({label,percent,color})),[
+ {label:'110–120 FPS',percent:50,color:'#2196F3'},
+ {label:'90–110 FPS',percent:30,color:'#22C55E'},
+ {label:'< 90 FPS',percent:20,color:'#EF4444'}
+]);
+assert.deepEqual(fpsDistribution(item),[]);
+assert.equal(distribution.reduce((sum,band)=>sum+band.percent,0),100);
 assert.equal(interval.points[0].max,50);
 assert.equal(pointAt(fps,1500),undefined);
 assert.equal(pointAt(fps,2500).avg,50);
