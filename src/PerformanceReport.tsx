@@ -6,7 +6,7 @@ import {TextInput,useAppFont} from './Fonts';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ReportChart} from './ReportCharts';
 import {sessionChart,buildReportPresentation} from './ReportPresentation';
-import {reportColors,ReportSession,ReportKind,Window,chartTitles,graphSeries,clusterReportKind,compactSeries,compactTitles,primaryKinds,secondaryKinds,thermalHeadline,elapsed,fmt,finite,analysis,efficiency,measuredBatteryDrop,transferMiB,energyDelta,displayDelta,normalizeWindow,reportColor,fpsResolution} from './ReportModel';
+import {reportColors,fpsDistribution,ReportSession,ReportKind,Window,chartTitles,graphSeries,clusterReportKind,compactSeries,compactTitles,primaryKinds,secondaryKinds,thermalHeadline,elapsed,fmt,finite,analysis,efficiency,measuredBatteryDrop,transferMiB,energyDelta,displayDelta,normalizeWindow,reportColor,fpsResolution} from './ReportModel';
 import {duration,ROOT_HEADER_FADE_HEIGHT} from './UIModel';
 import {exportFormats,ExportFormat,ExportDestination,sessionLabel} from './QualityModel';
 const native=NativeModules.QTools;
@@ -40,6 +40,7 @@ export function PerformanceReport({item,labels,onFull,onMore,onCompare,onDelete,
  const notify=useCallback((message:string,path?:string,uri?:string,fmt?:ExportFormat)=>{if(!mounted.current)return;if(snackTimer.current)clearTimeout(snackTimer.current);setSnack({message,path,uri,format:fmt});snackTimer.current=setTimeout(()=>setSnack(null),uri?7000:2800);},[]);
  const game=labels[item.packageName]??item.packageName,label=sessionLabel({...item,customName},labels), warning=thermalHeadline(item);
  const chartKinds=useMemo(()=>primaryKinds.filter(k=>compactSeries(item,k).length>0),[item]);
+ const distribution=useMemo(()=>fpsDistribution(item),[item]);
  const save=async()=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await native.saveSessionNote(item.id,draft);DeviceEventEmitter.emit('qtools.historyNoteChanged',{id:item.id,note:draft});setNote(draft);setEditing(false);notify('Note saved');}catch(e){setError(String(e));}finally{lock.current=false;setBusy(false);}};
  const rename=async()=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');try{
    const updated=JSON.parse(await native.renameSession(item.id,nameDraft.trim())) as ReportSession;
@@ -99,6 +100,23 @@ export function PerformanceReport({item,labels,onFull,onMore,onCompare,onDelete,
  <FlatList style={{flex:1}} data={chartKinds} keyExtractor={k=>k} scrollEnabled={!dragging}
   ListHeaderComponent={header} ListHeaderComponentStyle={{marginBottom:chartKinds.length?12:0}} renderItem={({item:kind})=><ChartBlock item={item} kind={kind} cursor={cursor} setCursor={setCursor} window={window} setWindow={setWindow} onDrag={drag} onFull={onFull} compact/>}
   ItemSeparatorComponent={()=> <View style={{height:12}}/>} initialNumToRender={2} maxToRenderPerBatch={2} windowSize={5} contentContainerStyle={{padding:16,paddingTop:ROOT_HEADER_FADE_HEIGHT,paddingBottom:28+inset.bottom}} keyboardShouldPersistTaps="handled" ListFooterComponent={<View style={{gap:10,marginTop:12}}>
+   {distribution.length?<View style={{gap:8}}>
+    <Copy muted style={{fontSize:11,fontWeight:'700',letterSpacing:1}}>FPS DISTRIBUTION</Copy>
+    <Surface style={{padding:14,gap:12}}>
+     {distribution.map(band=>{
+      const color=reportColor(band.color,p.light,p.ink),width=(band.percent+'%') as `${number}%`;
+      return <View key={band.label} style={{gap:6}}>
+       <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12}}>
+        <Copy style={{fontSize:12,fontWeight:'500',fontVariant:['tabular-nums']}}>{band.label}</Copy>
+        <Copy style={{fontSize:12,fontWeight:'600',fontVariant:['tabular-nums'],color}}>{fmt(band.percent,1)}%</Copy>
+       </View>
+       <View style={{height:7,borderRadius:8,backgroundColor:p.raised,overflow:'hidden'}}>
+        <View style={{height:7,width,backgroundColor:color,borderRadius:8}}/>
+       </View>
+      </View>;
+     })}
+    </Surface>
+   </View>:null}
    <Surface style={{padding:14,gap:12}}>
     <Copy muted style={{fontSize:11,fontWeight:'700',letterSpacing:1}}>COMPARE & EXPORT</Copy>
     <Action title="Compare with another session" disabled={busy} onPress={onCompare}/>
