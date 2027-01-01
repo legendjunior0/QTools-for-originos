@@ -63,7 +63,7 @@ console.log('PASS: compact summary, ordered graphs, legacy omission, cluster col
 
 const redesigned=sessionSummary({...s,average:116.1,observedMs:9500,sampleStatistics:{count:9,minimum:55.1,maximum:120.3,jitter:6.7},frameStatistics:{low5:69.6},points:[{ms:500,fps:15,observedMs:1000,startMs:0,endMs:1000},{ms:5250,fps:120.3,observedMs:8500,startMs:1000,endMs:9500}],telemetry:{...s.telemetry,consumedMah:5.052564722,currentCoverageMs:9000,series:{...s.telemetry.series,cpuTemperature:t(62.2,50,78),batteryC:t(38.7,35,40)}}});
 assert.equal(redesigned.title,'Needs optimization');
-assert.equal(redesigned.description,'Lowest plotted FPS: 15.0 FPS. CPU peak: 78.0°C.');
+assert.equal(redesigned.description,'Lowest plotted FPS: 15.0 FPS · CPU peak: 78.0°C');
 assert.equal(redesigned.lowWarning,true);
 assert.equal(redesigned.performance[0].value,'55.1');
 assert.equal(redesigned.performance[1].value,'120.3');
