@@ -6,7 +6,7 @@ import {TextInput,useAppFont} from './Fonts';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ReportChart} from './ReportCharts';
 import {sessionChart,buildReportPresentation} from './ReportPresentation';
-import {ReportSession,ReportKind,Window,chartTitles,graphSeries,clusterReportKind,compactSeries,compactTitles,primaryKinds,secondaryKinds,thermalHeadline,elapsed,fmt,finite,analysis,efficiency,measuredBatteryDrop,transferMiB,energyDelta,displayDelta,normalizeWindow,reportColor,fpsResolution} from './ReportModel';
+import {reportColors,ReportSession,ReportKind,Window,chartTitles,graphSeries,clusterReportKind,compactSeries,compactTitles,primaryKinds,secondaryKinds,thermalHeadline,elapsed,fmt,finite,analysis,efficiency,measuredBatteryDrop,transferMiB,energyDelta,displayDelta,normalizeWindow,reportColor,fpsResolution} from './ReportModel';
 import {duration,ROOT_HEADER_FADE_HEIGHT} from './UIModel';
 import {exportFormats,ExportFormat,ExportDestination,sessionLabel} from './QualityModel';
 const native=NativeModules.QTools;
@@ -157,8 +157,8 @@ export function FullReportGraph({item,kind,onDrag,initialCursor,initialWindow}:{
 }
 export function CompareReport({a,b,onDrag,labels,onChoose}:{a:ReportSession;b:ReportSession;onDrag:(active:boolean)=>void;labels:Record<string,string>;onChoose:()=>void}){
  const total=Math.max(elapsed(a),elapsed(b)),[cursor,setCursor]=useState<number|null>(null),[window,setWindow]=useState<Window>({start:0,end:total}),[kind,setKind]=useState<ReportKind>('fps');
- const {p,showDialog}=useUI(),colorA=reportColor('#2196F3',p.light,p.ink),colorB=reportColor('#F97316',p.light,p.ink);
- const series=useMemo(()=>{const first=compactSeries(a,kind),second=compactSeries(b,kind),single=first.length<=1&&second.length<=1&&!['cpuUsage','cpuFrequency','coreUsage','coreFrequency','limits'].includes(kind);return [...first.map(s=>({...s,id:'a:'+s.id,label:'A · '+s.label,color:single?'#2196F3':s.color})),...second.map(s=>({...s,id:'b:'+s.id,label:'B · '+s.label,color:single?'#F97316':s.color,dash:true}))];},[a,b,kind]);
+ const {p,showDialog}=useUI(),colorA=reportColor(reportColors.compareA,p.light,p.ink),colorB=reportColor(reportColors.compareB,p.light,p.ink);
+ const series=useMemo(()=>{const first=compactSeries(a,kind),second=compactSeries(b,kind),single=first.length<=1&&second.length<=1&&!['cpuUsage','cpuFrequency','coreUsage','coreFrequency','limits'].includes(kind);return [...first.map(s=>({...s,id:'a:'+s.id,label:'A · '+s.label,color:single?reportColors.compareA:s.color})),...second.map(s=>({...s,id:'b:'+s.id,label:'B · '+s.label,color:single?reportColors.compareB:s.color,dash:true}))];},[a,b,kind]);
  useEffect(()=>{setCursor(null);setWindow({start:0,end:total});},[a.id,b.id,total]);
  const summary=(s:ReportSession)=>[fmt(s.average),fmt(s.frameStatistics?.low5),fmt(s.telemetry?.averageDischargeW,2),fmt(efficiency(s),2),fmt(s.telemetry?.series?.batteryC?.max),energyDelta(0,s.telemetry?.energyWh)];
  const aa=summary(a),bb=summary(b);
