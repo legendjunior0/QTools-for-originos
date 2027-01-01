@@ -107,7 +107,7 @@ assert.equal(longInterval.points.length,3340);
 console.log('PASS: upstream CPU cluster colors, verified prime fallback, missing tracks and dense frame-time extrema');
 
 // Sustained cap inference ignores isolated peaks and uses observed duration weights.
-const capSamples={...item,average:96,observedMs:10000,recordingElapsedMs:10000,sampleStatistics:{count:3,maximum:200,minimum:90,jitter:2},points:[
+const capSamples={...item,average:96,observedMs:10000,recordingElapsedMs:10000,frameStatistics:{low5:90},sampleStatistics:{count:3,maximum:200,minimum:90,jitter:2},points:[
  {ms:500,fps:200,count:1,observedMs:100,startMs:0,endMs:1000},
  {ms:1500,fps:120,count:1,observedMs:400,startMs:1000,endMs:2000},
  {ms:6500,fps:90,count:1,observedMs:9500,startMs:2000,endMs:10000}
