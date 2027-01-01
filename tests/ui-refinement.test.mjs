@@ -113,7 +113,15 @@ const home=screens.slice(screens.indexOf('function Home({nav'),screens.indexOf('
 assert.ok(home.includes('DEVICE OVERVIEW')&&home.includes('{friendly}')&&home.indexOf('<QuickAccess')<home.indexOf('<Section>Connectivity</Section>'));
 const tools=screens.slice(screens.indexOf('function Tools({nav}'),screens.indexOf('export function GamesPage()'));
 assert.ok(tools.includes("names:['Ultra Monster Mode','CoreSync']")&&tools.indexOf('placeholder="Search tools…"')<tools.indexOf('groups.map'));
-assert.ok(tools.includes("tag:'iQOO Neo 10'")&&tools.includes("tag:'EASTER EGG'"));
+assert.ok(tools.includes("tag:'iQOO Neo 10'")&&tools.includes("tag:'EXCLUSIVE'")&&tools.includes("subtitle:'Open Ultra Monster Mode'"));
+assert.ok(tools.includes("if(card.name==='Ultra Monster Mode')")&&tools.includes('backgroundColor:p.accent,borderRadius:22')&&tools.includes('color:p.onAccent'));
+assert.ok(tools.includes("require('../assets/qspoof_icon.webp')")&&tools.includes('accessibilityLabel="QSpoof icon"'));
+assert.ok((screens.match(/require\('\.\.\/assets\/qtools_icon\.webp'\)/g)||[]).length===2,'QTools logo must resolve to the root assets directory');
+const qspoofAsset=readFileSync(new URL('../assets/qspoof_icon.webp',import.meta.url));
+assert.ok(qspoofAsset.length>1000,'Supplied QSpoof icon asset missing or truncated');
+const monsterScreen=read('src/MonsterModeScreen.tsx'),monsterModel=read('src/MonsterModel.ts');
+assert.ok(monsterScreen.includes('export function MonsterModePage()')&&monsterScreen.includes('monsterProgress(performance.now()-started)')&&monsterScreen.includes('Linking.openURL(MONSTER_URL)'));
+assert.ok(monsterModel.includes('MONSTER_DURATION=20000')&&monsterModel.includes("MONSTER_URL='https://youtu.be/QDia3e12czc'"));
 assert.ok(dock.includes('fill={active?color:"none"}'));
 console.log('PASS: opaque dock, three tool icons, access routes, battery green and bottom-right temperature');
 
