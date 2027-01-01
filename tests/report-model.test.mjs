@@ -15,7 +15,7 @@ const item={id:'a',packageName:'game.test',startedAt:0,updatedAt:10000,historySt
 }}};
 const fps=fpsSeries(item),interval=fpsSeries(item,true);
 const distribution=fpsDistribution({...item,sampleStatistics:{count:3,maximum:120,minimum:75,jitter:4},points:[
- {ms:250,fps:115,count:1,startMs:0,endMs:500,observedMs:500},
+ {ms:250,fps:120,count:1,startMs:0,endMs:500,observedMs:500},
  {ms:750,fps:100,count:1,startMs:500,endMs:1000,observedMs:300},
  {ms:1250,fps:75,count:1,startMs:1000,endMs:1500,observedMs:200}
 ]});
