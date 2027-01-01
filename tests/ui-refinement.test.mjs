@@ -136,3 +136,8 @@ for(const group of ['processor','display','network'])assert.ok(systemRows.includ
 for(const [,name] of systemRows.matchAll(/icon="(phosphor:[^"]+)"/g))assert.ok(modernIcon(name));
 assert.ok(systemRows.includes("nav.navigate('Permissions')")&&systemRows.includes("nav.navigate('About')"));
 console.log('PASS: modern shortcut icons, preserved Hz symbol, accent, Connectivity and settings navigation');
+const homeOrder=screens.slice(screens.indexOf('function Home('),screens.indexOf('const LiveGraph='));
+assert.ok(homeOrder.indexOf('<Section>Live hardware</Section>')<homeOrder.indexOf('<QuickAccess nav={nav} openFps={openFps}/>'));
+assert.ok(homeOrder.indexOf('<ErrorText text={deviceError}/>')<homeOrder.indexOf('<QuickAccess nav={nav} openFps={openFps}/>'));
+assert.ok(homeOrder.trimEnd().endsWith('</PageScroll>;'));
+console.log('PASS: Quick Tools remains the final Home section below Live Hardware');
