@@ -424,6 +424,8 @@ const fpsCaps=[30,45,60,90,120,144] as const;
 /** Infer a standard FPS cap from the highest rate sustained for at least 5%
  * of observed presentation time. A brief peak cannot establish a cap. */
 export function inferFpsCap(s:ReportSession):number|null{
+ const stats=s.sampleStatistics;
+ if(!stats||!Number.isInteger(stats.count)||stats.count<1||!finite(stats.maximum)||stats.maximum<=0)return null;
  const samples=fpsSeries(s).points.flatMap(point=>{
   if(!finite(point.avg)||point.avg<=0)return [];
   const width=Math.max(0,point.end-point.start);
