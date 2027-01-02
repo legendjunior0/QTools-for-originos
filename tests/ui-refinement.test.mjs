@@ -112,7 +112,11 @@ assert.ok(hardware.includes("nav.navigate('Hardware',{group:'processor'})")&&har
 const home=screens.slice(screens.indexOf('function Home({nav'),screens.indexOf('const LiveGraph='));
 assert.ok(home.includes('<DeviceHero device={device}')&&home.includes('ORIGINOS · ROOTLESS')===false);
 assert.ok(home.includes('<QuickAccess nav={nav} openFps={openFps} openTools={openTools}/>'));
-assert.ok(home.includes('<AccessDomainCard')&&home.includes('QTools Domain')&&home.includes('Tap to pair · Wireless ADB / Shizuku'));
+assert.ok(home.includes('<AccessDomainCard')&&home.includes('privilege.ready'));
+const deviceHero=screens.slice(screens.indexOf('function DeviceHero('),screens.indexOf('function AccessDomainCard('));
+assert.ok(deviceHero.includes('ORIGINOS · ROOTLESS')&&deviceHero.includes('iQOO Neo 10')&&deviceHero.includes('ARM64'));
+const domainCard=screens.slice(screens.indexOf('function AccessDomainCard('),screens.indexOf('function Home('));
+assert.ok(domainCard.includes('QTools Domain')&&domainCard.includes('Tap to pair · Wireless ADB / Shizuku')&&domainCard.includes('chevron_right'));
 assert.ok(home.includes("nav.navigate('PrivilegeProvider')")&&home.indexOf('<QuickAccess')<home.indexOf('<View style={{gap:13}}><Copy style={{fontSize:19,fontWeight:\'600\'}}>Connectivity'));
 const tools=screens.slice(screens.indexOf('function Tools({nav}'),screens.indexOf('export function GamesPage()'));
 assert.ok(tools.includes('placeholder="Search tools, ADB, CoreSync..."')&&tools.includes("setCategory(item)")&&tools.includes('filtered.length'));

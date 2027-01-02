@@ -136,7 +136,8 @@ const materialPaths:Record<string,string>={
 };
 export function Glyph({name,size=20,color}:{name:string;size?:number;color?:string}){
  const {p}=useUI();
- const key=materialAliases[name]??(name.startsWith('material:')?name.slice(9):undefined);
+ const prefixedAliases:Record<string,string>={'phosphor:sliders-horizontal':'tune','phosphor:game-controller':'sports_esports','phosphor:battery-charging':'battery_charging_full','phosphor:memory':'developer_board','phosphor:lightning':'bolt','phosphor:terminal-window':'terminal','phosphor:fire':'flame','phosphor:cell-signal-full':'cell_tower','phosphor:folder-open':'folder','phosphor:package':'apps','phosphor:gauge':'speed','phosphor:chart-line-up':'show_chart','phosphor:file-code':'code','phosphor:pulse':'show_chart','phosphor:cpu':'memory','phosphor:shield-check':'verified_user','phosphor:search':'search','phosphor:info':'info','phosphor:wifi-high':'wifi'};
+ const key=materialAliases[name]??prefixedAliases[name]??(name.startsWith('material:')?name.slice(9):undefined);
  const material=key?materialPaths[key]:undefined;
  if(material){const tint=color??p.accent;return <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={material} fill={tint} fillRule="evenodd"/></Svg>;}
  const modern=modernIcon(name);
