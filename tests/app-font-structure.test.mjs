@@ -6,7 +6,7 @@ const root=new URL('../',import.meta.url),src=new URL('../src/',import.meta.url)
 const app=read('src/App.tsx'),fonts=read('src/Fonts.tsx'),picker=read('src/FontPickerScreen.tsx'),settings=read('src/Screens.tsx'),policy=read('native/AppFontPolicy.kt'),store=read('native/AppFontStore.kt'),module=read('native/AppFontsModule.kt'),visual=read('native/SessionVisualReport.kt'),presentation=read('src/ReportPresentation.ts');
 assert.ok(app.includes('<FontProvider>')&&app.includes('headerTitleStyle:{fontWeight:\'600\',fontFamily}')&&app.includes('name="Fonts"'));
 assert.ok(settings.includes("nav.navigate('Fonts')")&&picker.includes("System Default")&&picker.includes('fontApi.importFonts()'));
-assert.ok(fonts.includes('useAppFont()')&&fonts.includes('style={[fontFamily?{fontFamily}:undefined,style]}'));
+assert.ok(fonts.includes('useAppFont()')&&fonts.includes('style={[family?{fontFamily:family}:undefined,style]}')&&fonts.includes('defaultFace(flat)'));
 for(const name of readdirSync(src).filter(x=>x.endsWith('.tsx')&&x!=='Fonts.tsx')){
  const s=read('src/'+name);
  for(const line of s.split('\n').filter(l=>/from ['"]react-native['"]/.test(l)))assert.ok(!/\b(Text|TextInput)\b/.test(line),name+' bypasses font context');
