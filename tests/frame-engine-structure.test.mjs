@@ -17,18 +17,18 @@ console.log('PASS: Frame Engine fixed INSERT path, scoped user app picker, provi
 
 const toolsScreen=read('src/Screens.tsx');
 const toolsTab=toolsScreen.slice(toolsScreen.indexOf('function Tools('),toolsScreen.indexOf('export function GamesPage'));
-const names=Array.from(toolsTab.matchAll(/\{name:'([^']+)',icon:/g),m=>m[1]);
-const groupBlock=toolsTab.slice(toolsTab.indexOf('const groups=['),toolsTab.indexOf('const open='));
-const grouped=Array.from(groupBlock.matchAll(/names:\[([^\]]+)\]/g),m=>m[1]).flatMap(s=>Array.from(s.matchAll(/'([^']+)'/g),m=>m[1]));
+const names=Array.from(toolsTab.matchAll(/\{name:"([^"]+)",iconKey:/g),m=>m[1]);
+const groupBlock=toolsTab.slice(toolsTab.indexOf('const groups=['),toolsTab.indexOf('type ToolCard='));
+const grouped=Array.from(groupBlock.matchAll(/names:\[([^\]]+)\]/g),m=>m[1]).flatMap(s=>Array.from(s.matchAll(/"([^"]+)"/g),m=>m[1]));
 assert.ok(names.includes('Frame Interpolation & Super Resolution'),'FI & SR card missing');
 assert.equal(names.length,15,'Unexpected number of Tools entries');
 assert.equal(names.filter(name=>name==='CoreSync').length,1,'CoreSync must be a single tool');
-assert.ok(groupBlock.includes("names:['Ultra Monster Mode','CoreSync']"),'Ultra Monster Mode and CoreSync must remain featured');
+assert.ok(groupBlock.includes('names:["CoreSync"]')&&groupBlock.includes('names:["Ultra Monster Mode","App Manager"'),'CoreSync stays featured and Ultra Monster Mode remains visible in System utilities');
 assert.equal(names.filter(name=>name==='App Compiler').length,1,'App Compiler must be a single tool');
 assert.equal(names.filter(name=>name==='System Tweaks').length,1,'System Tweaks must be a single tool');
 assert.deepEqual(grouped.slice(-2),['System Tweaks','QSpoof'],'QSpoof must be the final tool beside System Tweaks');
 assert.equal(names.filter(name=>name==='QSpoof').length,1);
-assert.ok(toolsTab.includes("name:'QSpoof',icon:'shield',iconKey:'qSpoof',subtitle:'Community link'")&&toolsTab.includes("Linking.openURL('https://t.me/iqoo_neo10_channel/700')"));
+assert.ok(toolsTab.includes('name:"QSpoof",iconKey:"qSpoof",subtitle:"Community link"')&&toolsTab.includes('Linking.openURL("https://t.me/iqoo_neo10_channel/700")'));
 assert.ok(!app.includes('name="QSpoof"')&&!toolsTab.includes("nav.navigate('QSpoof')"));
 assert.ok(!names.includes('Games'),'Games must remain outside the Tools tab');
 assert.ok(names.includes('APK Editor')&&names.includes('File Manager'),'Existing utilities must remain');
