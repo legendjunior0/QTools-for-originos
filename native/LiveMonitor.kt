@@ -91,7 +91,10 @@ internal class LiveMonitor(
         recorder.clear()
         var tracker = FrameTracker()
         var selectedPackage = packageName
-        val automatic = autoGames != null
+        // System-wide mode follows whichever app currently owns the foreground display,
+        // instead of pinning the session to one package. This keeps FPS live through
+        // in-app web ads and foreground ad activities without summing unrelated layers.
+        val automatic = autoGames != null || systemWide
         val gate = ForegroundGate()
         var foreground: String? = null
         var focused: String? = null
