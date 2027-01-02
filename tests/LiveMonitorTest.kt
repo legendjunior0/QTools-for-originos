@@ -80,7 +80,7 @@ class LiveMonitorTest {
             0, 10, { focus.get() }, 10
         )
         try {
-            assertEquals("searching", m.startSystem().state)
+            assertEquals("waiting_game", m.startSystem().state)
             val game = await(m) { it.state == "monitoring" && it.packageName == "game.example" }
             assertTrue(game.automatic)
             focus.set("ad.activity")
