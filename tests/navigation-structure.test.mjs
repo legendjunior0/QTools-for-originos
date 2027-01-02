@@ -270,11 +270,13 @@ assert.ok(networkScreen.includes('title="NR Lock"')&&networkScreen.includes('tit
 assert.ok(networkModule.includes('NetworkLockTargets.recoveryAllowed(temporary)')&&daemonMain.includes('NetworkLockTargets.launchAllowed(target)'));
 const homeDashboard=screens.slice(screens.indexOf('function Home('),screens.indexOf('const LiveGraph='));
 const rootDashboard=screens.slice(screens.indexOf('export function RootPage'));
-assert.ok(homeDashboard.includes("privilege.ready?accentColor('Mint',p.light)"));
-assert.ok(homeDashboard.includes('title="Access Domain"')&&homeDashboard.includes('<Section>Connectivity</Section>'));
+const domainCard=screens.slice(screens.indexOf('function AccessDomainCard('),screens.indexOf('function Home('));
+assert.ok(homeDashboard.includes('<DeviceHero device={device}')&&homeDashboard.includes('<AccessDomainCard')&&homeDashboard.includes('<LiveHardware device={device}'));
+assert.ok(homeDashboard.includes('>Connectivity</Copy>')&&homeDashboard.indexOf('<QuickAccess')<homeDashboard.indexOf('Connectivity'));
 for(const title of ['Hardware','Display','Network'])assert.ok(!homeDashboard.includes('title="'+title+'"'));
-assert.ok(homeDashboard.includes('<LiveHardware device={device}')&&!homeDashboard.includes('subtitle={privilege.')&&homeDashboard.includes("accessibilityLabel={'Access Domain, '+privilege.status}"));
 assert.ok(homeDashboard.includes("onPress={()=>nav.navigate('PrivilegeProvider')}")&&!homeDashboard.includes('Privilege provider ·'));
+assert.ok(domainCard.includes('QTools Domain')&&domainCard.includes('Tap to pair · Wireless ADB / Shizuku')&&domainCard.includes("ready?'Active'"));
+assert.ok(homeDashboard.includes('privilege.ready')&&homeDashboard.includes('status={privilege.status}'));
 assert.ok(rootDashboard.includes("providerReady?'Active':providerStatus==='Checking'?'Checking':providerStatus==='Unverified'?'Unverified':'Inactive'")&&!rootDashboard.includes('Providers ›')&&!rootDashboard.includes('manage privilege providers'));
 assert.ok(screens.includes('function useHomePrivilege()')&&screens.includes('providerStatus?.connected===true&&providerStatus?.authorized===true'));
 assert.ok(overlayView.includes('p.alpha = 1f')&&overlayView.includes('OverlayPolicy.backgroundAlpha(style.opacity)')&&overlayView.includes('paint.alpha = 255')&&!overlayView.includes('config.opacity == 0'));
