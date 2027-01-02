@@ -119,7 +119,7 @@ const tools=screens.slice(screens.indexOf('function Tools({nav}'),screens.indexO
 assert.ok(tools.includes('names:["CoreSync"]')&&tools.includes('names:["Battery Monitor","RAM Monitor"]'));
 assert.ok(tools.includes('names:["Force Refresh Rate","Game Mode Editor","Frame Interpolation & Super Resolution"]'));
 assert.ok(tools.includes('names:["Ultra Monster Mode","App Manager","App Compiler"')&&tools.includes('iconKey:"qSpoof"'));
-assert.ok(tools.includes('layout:"featured"')&&tools.includes('layout:"row"')&&tools.includes('layout:"grid"'));
+assert.ok(tools.includes('layout:"featured"')&&tools.includes('layout:"list"')&&tools.includes('layout:"grid"')&&tools.includes('icon(card,"row")'));
 assert.ok(tools.includes('nav.navigate("CoreSync")')&&tools.includes('nav.navigate("MonsterMode")')&&tools.includes('nav.navigate("AppManager")'));
 assert.ok(!tools.includes('placeholder="Search tools'));
 const settings=screens.slice(screens.indexOf('function Settings('),screens.indexOf('export function AppearancePage'));
