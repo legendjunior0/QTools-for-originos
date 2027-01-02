@@ -272,7 +272,7 @@ const rootDashboard=screens.slice(screens.indexOf('export function RootPage'));
 assert.ok(homeDashboard.includes("privilege.ready?p.good"));
 assert.ok(homeDashboard.includes('title="Access Domain"')&&homeDashboard.includes('<Section>Connectivity</Section>'));
 for(const title of ['Hardware','Display','Network'])assert.ok(!homeDashboard.includes('title="'+title+'"'));
-assert.ok(homeDashboard.includes('<LiveHardware device={device}')&&!homeDashboard.includes('subtitle={privilege.')&&homeDashboard.includes("accessibilityLabel={'Access Domain, '+privilege.status}"));
+assert.ok(homeDashboard.includes('<LiveHardware device={device}')&&!homeDashboard.includes('subtitle={privilege.')&&homeDashboard.includes('accessibilityLabel={"Access Domain, "+privilege.status}'));
 assert.ok(homeDashboard.includes("onPress={()=>nav.navigate('PrivilegeProvider')}")&&!homeDashboard.includes('Privilege provider ·'));
 assert.ok(rootDashboard.includes("providerReady?'Active':providerStatus==='Checking'?'Checking':providerStatus==='Unverified'?'Unverified':'Inactive'")&&!rootDashboard.includes('Providers ›')&&!rootDashboard.includes('manage privilege providers'));
 assert.ok(screens.includes('function useHomePrivilege()')&&screens.includes('providerStatus?.connected===true&&providerStatus?.authorized===true'));
