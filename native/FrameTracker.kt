@@ -10,6 +10,8 @@ internal class FrameTracker {
     private var watermark = 0L
     private val recent = ArrayDeque<Long>()
     private val counts = TreeMap<Long, Int>()
+    private val recentLow = ArrayDeque<Pair<Long, Long>>()
+    private val lowCounts = TreeMap<Long, Int>()
     private var vsyncPeriodNs = 0L
     var idleSamples = 0L
         private set
@@ -53,11 +55,11 @@ internal class FrameTracker {
     }
 
     private fun computeLow(fraction: Double = .01): Double? {
-        if (recent.size < 100) return null
-        val n = ceil(recent.size * fraction).toInt()
+        if (recentLow.size < 100) return null
+        val n = ceil(recentLow.size * fraction).toInt()
         var remaining = n
         var sum = 0.0
-        for ((delta, count) in counts.descendingMap()) {
+        for ((delta, count) in lowCounts.descendingMap()) {
             val used = minOf(remaining, count)
             sum += delta.toDouble() * used
             remaining -= used
@@ -147,7 +149,7 @@ internal class FrameTracker {
         val begin = if (lostOverlap) first + 1 else first
         var validCount = 0L
         var durationNs = 0.0
-        val idleThresholdNs = 250_000_000L
+        val idleThresholdNs = maxOf(250_000_000L, if (vsyncPeriodNs > 0L) vsyncPeriodNs * 10L else 250_000_000L)
 
         for (index in begin until times.size) {
             val time = times[index]
@@ -178,6 +180,13 @@ internal class FrameTracker {
             }
             recent.addLast(delta)
             counts[delta] = (counts[delta] ?: 0) + 1
+            recentLow.addLast(time to delta)
+            lowCounts[delta] = (lowCounts[delta] ?: 0) + 1
+            while (recentLow.isNotEmpty() && time - recentLow.peekFirst().first > 3_000_000_000L) {
+                val removedDelta = recentLow.removeFirst().second
+                val removedCount = lowCounts.getValue(removedDelta)
+                if (removedCount == 1) lowCounts.remove(removedDelta) else lowCounts[removedDelta] = removedCount - 1
+            }
             last = time
         }
 
