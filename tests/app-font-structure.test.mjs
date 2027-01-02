@@ -32,7 +32,8 @@ assert.ok(!read('scripts/prepare-personal-fonts.py').includes('soda.ttf')&&!read
 assert.ok(policy.includes('const val DEFAULT="qtf_geist"')&&policy.includes('saved=="qtf_sfprodisplay"'));
 assert.ok(policy.includes('"qtf_spacegrotesk" to "Space Grotesk (headlines)"')&&policy.includes('"qtf_spacemono" to "Space Mono (telemetry)"'));
 assert.ok(store.includes('AppFontPolicy.preferredId(prefs(c).getString("selected",null))')&&store.includes('catch(_:Exception){prefs(c).edit().putString("selected",AppFontPolicy.SYSTEM)'));
-assert.ok(policy.includes('DEFAULT to "SF Pro Display Medium"')&&policy.includes('DEFAULT to "fonts/SFPRODISPLAYMEDIUM.ttf"'));
+assert.ok(policy.includes('DEFAULT to "Geist (body)"')&&policy.includes('DEFAULT to "fonts/Geist.ttf"'));
+assert.ok(policy.includes('"qtf_spacegrotesk" to "Space Grotesk (headlines)"')&&policy.includes('"qtf_spacemono" to "Space Mono (telemetry)"'));
 assert.equal(createHash('sha256').update(readFileSync(new URL('assets/fonts/SFPRODISPLAYMEDIUM.ttf',root))).digest('hex'),'d0e321e1e677862ecf09583c4ba9663dda5a0a4aba0f0185b731a406a24fcac6');
 const fileActivity=read('native/FileManagerActivity.kt');
 assert.ok(fileActivity.includes('AppFontStore.typeface(this,AppFontStore.restore(this))')&&fileActivity.includes('FontFamily(it)')&&fileActivity.includes('typography=typography')&&fileActivity.includes('copy(fontFamily=family)'));
