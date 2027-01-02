@@ -22,7 +22,7 @@ internal object PresentationParser {
         val result = ArrayList<Long>(128)
         val seen = HashSet<Long>(256)
         for (line in raw.lineSequence().drop(1)) {
-            val tokens = java.util.StringTokenizer(line.trim(), " \\t\\n\\r\\u000B\\u000C")
+            val tokens = java.util.StringTokenizer(line.trim(), " \t\n\r\u000B\u000C")
             if (tokens.countTokens() != 3) continue
             tokens.nextToken() // DesiredPresentTime is not the actual presentation timestamp.
             val actualNs = tokens.nextToken().toLongOrNull() ?: continue
