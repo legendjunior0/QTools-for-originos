@@ -28,7 +28,7 @@ assert.equal(names.filter(name=>name==='App Compiler').length,1,'App Compiler mu
 assert.equal(names.filter(name=>name==='System Tweaks').length,1,'System Tweaks must be a single tool');
 assert.deepEqual(grouped.slice(-2),['System Tweaks','QSpoof'],'QSpoof must be the final tool beside System Tweaks');
 assert.equal(names.filter(name=>name==='QSpoof').length,1);
-assert.ok(toolsTab.includes("name:'QSpoof',icon:'shield',subtitle:'Community link'")&&toolsTab.includes("Linking.openURL('https://t.me/iqoo_neo10_channel/700')"));
+assert.ok(toolsTab.includes("name:'QSpoof',icon:'shield',iconKey:'qSpoof',subtitle:'Community link'")&&toolsTab.includes("Linking.openURL('https://t.me/iqoo_neo10_channel/700')"));
 assert.ok(!app.includes('name="QSpoof"')&&!toolsTab.includes("nav.navigate('QSpoof')"));
 assert.ok(!names.includes('Games'),'Games must remain outside the Tools tab');
 assert.ok(names.includes('APK Editor')&&names.includes('File Manager'),'Existing utilities must remain');
