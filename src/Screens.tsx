@@ -37,44 +37,34 @@ function HardwareBar({amount,color}:{amount:number|null;color:string}){
   {valid&&amount>0?<View style={{height:5,borderRadius:5,backgroundColor:color,width:(amount+'%') as `${number}%`}}/>:null}
  </View>;
 }
-function HardwareTile({label,value,unit,subtitle,amount,color,details,onPress}:{label:string;value:string;unit?:string;subtitle:string;amount:number|null;color?:string;details:React.ReactNode;onPress:()=>void}){
+function HardwareTile({label,value,right,detail,amount,color,showBar=true,onPress}:{label:string;value:string;right:string;detail:string;amount:number|null;color?:string;showBar?:boolean;onPress:()=>void}) {
  const {p,tap}=useUI();
- return <Pressable accessibilityRole="button" onPress={()=>{tap();onPress();}} style={({pressed})=>({flex:1,minWidth:0,aspectRatio:1,minHeight:156,gap:6,paddingHorizontal:12,paddingVertical:10,borderRadius:16,backgroundColor:p.surface,opacity:pressed ? .72 : 1})}>
-  <Copy muted style={{fontSize:12,fontWeight:'600',letterSpacing:1}}>{label}</Copy>
-  <View style={{flexDirection:'row',alignItems:'baseline',flexWrap:'wrap',columnGap:5}}>
-   <Copy style={{fontSize:32,fontWeight:'600',fontVariant:['tabular-nums'],flexShrink:1}}>{value}</Copy>
-   {unit&&value!=='-'?<Copy muted style={{fontSize:13}}>{unit}</Copy>:null}
+ return <Pressable accessibilityRole="button" onPress={()=>{tap();onPress();}} style={({pressed})=>({flex:1,minWidth:0,minHeight:146,padding:16,borderRadius:12,backgroundColor:p.surface,justifyContent:"space-between",gap:12,opacity:pressed ? .72 : 1})}>
+  <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8}}>
+   <Copy muted style={{fontSize:11,fontWeight:"700",letterSpacing:1.05}}>{label}</Copy>
+   <Copy style={{fontSize:12,fontWeight:"600",fontVariant:["tabular-nums"],color:p.accent}}>{right}</Copy>
   </View>
-  <Copy muted style={{fontSize:12}}>{subtitle}</Copy>
-  <HardwareBar amount={amount} color={color??p.accent}/>
-  <View style={{flex:1,justifyContent:'flex-end'}}>{details}</View>
+  <View style={{flex:1,justifyContent:"flex-end",gap:8}}>
+   <Copy style={{fontSize:23,lineHeight:29,fontWeight:"600",fontVariant:["tabular-nums"]}}>{value}</Copy>
+   {showBar?<HardwareBar amount={amount} color={color??p.accent}/>:null}
+   <Copy muted style={{fontSize:12,lineHeight:17}}>{detail}</Copy>
+  </View>
  </Pressable>;
 }
-const hardwareValue=(v:number|null,digits:number)=>v==null?'-':numberText(v,digits);
-const hardwareCapacity=(v:number|null)=>v==null?'-':hardwareValue(gibToGb(v),1)+' GB';
-function HardwareDetail({label,value}:{label:string;value:string}){
- return <View style={{flex:1,minWidth:0,gap:2}}><Copy style={{fontSize:15,fontWeight:'600',fontVariant:['tabular-nums']}}>{value}</Copy><Copy muted style={{fontSize:12}}>{label}</Copy></View>;
-}
-function LiveHardware({device,nav}:{device:Record<string,unknown>|null;nav:Nav}){
- const {p}=useUI(),{width,fontScale}=useWindowDimensions(),h=homeHardware(device);
- const direction=homeHardwareColumns(width,fontScale)===2?'row':'column';
- const tempColor=homeTemperatureColor(h.temperature,p.light,p.ink,p.muted);
+const hardwareValue=(v:number|null,digits:number)=>v==null?"—":numberText(v,digits);
+function LiveHardware({device,nav}:{device:Record<string,unknown>|null;nav:Nav}) {
+ const {p}=useUI(),h=homeHardware(device);
  return <>
-  <View style={{flexDirection:direction,gap:16,alignItems:'stretch'}}>
-   <HardwareTile label="PROCESSOR" value={h.cpu==null?'-':hardwareValue(h.cpu,0)+'%'} subtitle="Total utilisation" amount={h.cpu} color={hardwareWarning(h.cpu)?p.danger:p.accent} onPress={()=>nav.navigate('Hardware',{group:'processor'})}
-    details={<HardwareDetail label="Peak clock" value={h.clockGHz==null?'-':hardwareValue(h.clockGHz,2)+' GHz'}/>}/>
-   <HardwareTile label="MEMORY" value={hardwareValue(h.memory.used==null?null:gibToGb(h.memory.used),1)} unit="GB" subtitle="Used memory" amount={h.memory.percent} color={hardwareWarning(h.memory.percent)?p.danger:p.accent} onPress={()=>nav.navigate('Hardware',{group:'memory'})}
-    details={<View style={{flexDirection:'row',gap:8,alignItems:'flex-start'}}><HardwareDetail label={h.memory.installed==null?"Usable":"Installed"} value={h.memory.installed==null?hardwareCapacity(h.memory.total):numberText(h.memory.installed,0)+" GB"}/><HardwareDetail label="Available" value={hardwareCapacity(h.memory.available)}/></View>}/>
+  <View style={{flexDirection:"row",gap:12,alignItems:"stretch"}}>
+   <HardwareTile label="CPU" value={h.clockGHz==null?"—":hardwareValue(h.clockGHz,2)+" GHz"} right={h.cpu==null?"—":hardwareValue(h.cpu,0)+"%"} detail="Peak clock" amount={h.cpu} showBar={false} color={p.accent} onPress={()=>nav.navigate("Hardware",{group:"processor"})}/>
+   <HardwareTile label="MEMORY" value={h.memory.used==null?"—":hardwareValue(h.memory.used,1)+" GiB"} right={h.memory.percent==null?"—":hardwareValue(h.memory.percent,0)+"%"} detail={h.memory.available==null?"Free memory unavailable":hardwareValue(h.memory.available,1)+" GiB free"} amount={h.memory.percent} color={p.accent} onPress={()=>nav.navigate("Hardware",{group:"memory"})}/>
   </View>
-  <View style={{flexDirection:direction,gap:16,alignItems:'stretch'}}>
-   <HardwareTile label="BATTERY" value={h.battery==null?'-':hardwareValue(h.battery,0)+'%'} subtitle="Charge level" amount={h.battery} color={p.good} onPress={()=>nav.navigate('Hardware',{group:'battery'})}
-    details={<View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'flex-end',justifyContent:'space-between',gap:6}}><HardwareDetail label="Cycles" value={hardwareValue(h.cycles,0)}/><View style={{marginLeft:'auto',alignSelf:'flex-end',flexDirection:'row',alignItems:'center',gap:2}}><Glyph name="thermal" size={12} color={tempColor}/><Copy style={{fontSize:13,fontWeight:'500',color:tempColor,fontVariant:['tabular-nums']}}>{h.temperature==null?'-':hardwareValue(h.temperature,1)+'°C'}</Copy></View></View>}/>
-   <HardwareTile label="STORAGE" value={hardwareValue(h.storage.installed!=null&&h.storage.available!=null?h.storage.installed-gibToGb(h.storage.available):h.storage.used==null?null:gibToGb(h.storage.used),1)} unit="GB" subtitle={h.storage.installed!=null&&h.storage.available!=null?'Used / reserved':'Used storage'} amount={h.storage.installed!=null&&h.storage.available!=null?100*(1-gibToGb(h.storage.available)/h.storage.installed):h.storage.percent} color={hardwareWarning(h.storage.installed!=null&&h.storage.available!=null?100*(1-gibToGb(h.storage.available)/h.storage.installed):h.storage.percent,h.storage.available==null?null:gibToGb(h.storage.available))?p.danger:p.accent} onPress={()=>nav.navigate('Hardware',{group:'storage'})}
-    details={<View style={{flexDirection:'row',gap:8,alignItems:'flex-start'}}><HardwareDetail label={h.storage.installed==null?"Usable":"Installed"} value={h.storage.installed==null?hardwareCapacity(h.storage.total):numberText(h.storage.installed,0)+" GB"}/><HardwareDetail label="Available" value={hardwareCapacity(h.storage.available)}/></View>}/>
+  <View style={{flexDirection:"row",gap:12,alignItems:"stretch"}}>
+   <HardwareTile label="BATTERY" value={h.battery==null?"—":hardwareValue(h.battery,0)+"%"} right={h.temperature==null?"— °C":hardwareValue(h.temperature,1)+" °C"} detail={h.cycles==null?"— cycles":hardwareValue(h.cycles,0)+" cycles"} amount={h.battery} color={p.good} onPress={()=>nav.navigate("Hardware",{group:"battery"})}/>
+   <HardwareTile label="STORAGE" value={h.storage.used==null?"—":hardwareValue(h.storage.used,1)+" GiB"} right={h.storage.percent==null?"—":hardwareValue(h.storage.percent,0)+"%"} detail={h.storage.available==null?"Free storage unavailable":hardwareValue(h.storage.available,1)+" GiB free"} amount={h.storage.percent} color={p.accent} onPress={()=>nav.navigate("Hardware",{group:"storage"})}/>
   </View>
  </>;
-}
-const shortcutInfo:Record<ShortcutId,{label:string;icon:string}>={SystemTweaks:{label:"System Tweaks",icon:"tune"},Games:{label:"Games",icon:"sports_esports"},BatteryMonitor:{label:"Battery",icon:"battery_saver"},RamMonitor:{label:"RAM",icon:"memory_alt"},RamBoost:{label:"RAM Boost",icon:"bolt"},Shell:{label:"Shell",icon:"terminal"},MonsterMode:{label:"Monster Mode",icon:"local_fire_department"},NetworkLock:{label:"Network Lock",icon:"cell_tower"},FileManager:{label:"File Manager",icon:"folder"},AppManager:{label:"App Manager",icon:"apps"},RefreshRate:{label:"Refresh Rate",icon:"speed"},GameMode:{label:"Game Mode",icon:"sports_esports"},FrameEngine:{label:"Frame Interpolation & Super Resolution",icon:"auto_awesome"},ApkEditor:{label:"APK Editor",icon:"code"},FPS:{label:"FPS Monitor",icon:"monitoring"}};
+}const shortcutInfo:Record<ShortcutId,{label:string;icon:string}>={SystemTweaks:{label:"System Tweaks",icon:"tune"},Games:{label:"Games",icon:"sports_esports"},BatteryMonitor:{label:"Battery",icon:"battery_saver"},RamMonitor:{label:"RAM",icon:"memory_alt"},RamBoost:{label:"RAM Boost",icon:"bolt"},Shell:{label:"Shell",icon:"terminal"},MonsterMode:{label:"Monster Mode",icon:"local_fire_department"},NetworkLock:{label:"Network Lock",icon:"cell_tower"},FileManager:{label:"File Manager",icon:"folder"},AppManager:{label:"App Manager",icon:"apps"},RefreshRate:{label:"Refresh Rate",icon:"speed"},GameMode:{label:"Game Mode",icon:"sports_esports"},FrameEngine:{label:"Frame Interpolation & Super Resolution",icon:"auto_awesome"},ApkEditor:{label:"APK Editor",icon:"code"},FPS:{label:"FPS Monitor",icon:"monitoring"}};
 function QuickAccess({nav,openFps}:{nav:Nav;openFps:()=>void}){
  const {p,prefs,save,tap,error}=useUI(),inset=useSafeAreaInsets();
  const selected=quickShortcuts(prefs.quickAccess);
