@@ -368,7 +368,7 @@ assert.ok(!redesignedTools.includes('matches=cards.filter(c=>toolMatches(c,query
 assert.ok(!redesignedTools.includes("nav.navigate('Games')")&&screens.includes("Games:{label:'Games',icon:'phosphor:game-controller'}")&&app.includes('<Stack.Screen name="Games"'));
 assert.ok(redesignedTools.includes('<PageScroll padding={16} docked>')&&!redesignedTools.includes('placeholder="Search tools…"')&&redesignedTools.includes('groups.map')&&history.includes('paddingBottom:inset.bottom+(docked?DOCK_CONTENT_PADDING:28)'));
 assert.ok(!redesignedTools.includes("position:'absolute'")&&!screens.includes('toolsSearchBottom')&&!screens.includes('searchBottom={searchBottom}'));
-assert.ok(screens.includes('<FloatingNav selected={tab} onSelect={choose} position={pager.position} gesture={pager.dock}/>'));
+assert.ok(screens.includes('<FloatingNav selected={tab} onSelect={choose} position={pager.position} gesture={pager.dock} variant={prefs.bottomNavStyle}/>'));
 assert.ok(redesignedTools.includes('backgroundColor:p.surface')&&redesignedTools.includes("if(card.name==='Ultra Monster Mode')")&&redesignedTools.includes('backgroundColor:p.accent,borderRadius:22')&&app.includes("status==='BETA'?p.danger:p.warning"));
 assert.ok(redesignedTools.includes('toolRows(items,columns)')&&redesignedTools.includes("alignItems:'stretch',gap:12")&&redesignedTools.includes('padding:16,gap:14'));
 assert.ok(redesignedTools.includes('toolColumnCount(')&&redesignedTools.includes('fontScale')&&redesignedTools.includes('minWidth:0'));
