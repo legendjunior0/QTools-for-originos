@@ -27,8 +27,8 @@ assert.ok(screen.includes('if(next.completed)onVerified()')&&screen.includes('di
 assert.ok(native.includes('firstInstallTime')&&native.includes('lastUpdateTime')&&native.includes('longVersionCode'));
 assert.ok(native.includes('savedInstall!=install')&&native.includes('state.opened==ALL')&&native.includes('.commit()'));
 assert.ok(module.includes('verificationWorker=lane(1,4)')&&module.includes('verificationWorker.shutdownNow()'));
-assert.ok(!screens.includes('accessibilityLabel="Search tools"')&&!screens.includes('placeholder="Search tools…"'));
-assert.ok(screens.includes('h.storage.installed==null?"Usable":"Installed"')&&screens.includes('hardwareCapacity(h.storage.available)'));
+assert.ok(screens.includes('accessibilityLabel="Search tools"')&&screens.includes('placeholder="Search tools, ADB, CoreSync..."'));
+assert.ok(screens.includes("footer={h.memory.available==null?'-':hardwareValue(h.memory.available,1)+' GiB free'}")&&screens.includes("footer={h.storage.available==null?'-':hardwareValue(h.storage.available,1)+' GiB free'}"));
 const core=hardware.slice(hardware.indexOf('function CoreTile'),hardware.indexOf('function MetricGraph'));
 assert.ok(core.includes('justifyContent:\'space-between\'')&&core.indexOf('{usage}')<core.indexOf('<Spark')&&!core.includes('Usage: {'));
 assert.ok(core.includes('core.online!==false')&&core.includes('core.minMHz')&&core.includes('core.maxMHz'));
