@@ -26,7 +26,7 @@ internal object SystemHardwareFiles:HardwareFiles,AutoCloseable {
             while(true){
                 val line=file.readLine()?:break
                 if(result.length+line.length+1>maxChars)return null
-                if(result.isNotEmpty())result.append('\\n')
+                if(result.isNotEmpty())result.append('\n')
                 result.append(line)
             }
             result.toString().trim().takeIf{it.isNotEmpty()}
