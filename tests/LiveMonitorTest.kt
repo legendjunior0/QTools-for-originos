@@ -84,7 +84,7 @@ class LiveMonitorTest {
             val game = await(m) { it.state == "monitoring" && it.packageName == "game.example" }
             assertTrue(game.automatic)
             focus.set("ad.activity")
-            val ad = await(m) { it.state == "monitoring" && it.packageName == "ad.activity" && it.foregroundPackage == "ad.activity" && it.gameSwitches >= 1 }
+            val ad = await(m) { it.state == "monitoring" && it.packageName == "ad.activity" && it.foregroundPackage == "ad.activity" && it.gameSwitches >= 1 && it.frames >= 2 }
             assertEquals("ad.activity", ad.packageName)
             assertEquals("ad.activity", ad.foregroundPackage)
             assertTrue(ad.frames >= 2)
