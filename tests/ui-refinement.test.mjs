@@ -131,7 +131,7 @@ assert.ok(qspoofAsset.length>1000,'Supplied QSpoof icon asset missing or truncat
 const monsterScreen=read('src/MonsterModeScreen.tsx'),monsterModel=read('src/MonsterModel.ts');
 assert.ok(monsterScreen.includes('export function MonsterModePage()')&&monsterScreen.includes('monsterProgress(performance.now()-started)')&&monsterScreen.includes('Linking.openURL(MONSTER_URL)'));
 assert.ok(monsterModel.includes('MONSTER_DURATION=20000')&&monsterModel.includes("MONSTER_URL='https://youtu.be/QDia3e12czc'"));
-assert.ok(dock.includes('Animated.spring')&&dock.includes('active?COLORS.primary:COLORS.onSurfaceVariant'));
+assert.ok(dock.includes('Animated.spring')&&dock.includes("active?'#ABEBFF':'#A1A1AA'")&&dock.includes("active?'#1B2A30':'transparent"));
 console.log('PASS: opaque dock, three tool icons, access routes, battery green and bottom-right temperature');
 
 // Quick Access retains its editable order and existing actions while using the supplied Stitch glyphs.
