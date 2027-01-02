@@ -162,6 +162,7 @@ class QToolsService : IQToolsService.Stub() {
         .put("maximum", maximum ?: JSONObject.NULL)
         .put("low", low ?: JSONObject.NULL)
         .put("low5",low5?:JSONObject.NULL)
+        .put("stutters",stutters)
         .put("frames", frames)
         .put("gaps", gaps)
         .put("overlapLosses", overlapLosses)
