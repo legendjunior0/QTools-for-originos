@@ -23,6 +23,9 @@ class SamplingOptimizationTest {
             assertEquals(expected,PresentationParser.parse(raw))
         }
         assertEquals(listOf(10L,20L),PresentationParser.parse("1\n0 10 0\n0 10 0\n0 20 0"))
+        val precise=PresentationParser.parse("8333333\n0 10 0\n0 10 0\n0 20 0\n0 ${Long.MAX_VALUE-500L} 0")
+        assertEquals(listOf(10L,20L),precise)
+        assertEquals(8_333_333L,(precise as PresentationFrameList).vsyncPeriodNs)
     }
     @Test fun policyReservesHistoryAndBacksOffOutsideGames() {
         assertEquals(380L, SamplingPolicy.delayMs("monitoring", 1033.3, 20, false))
