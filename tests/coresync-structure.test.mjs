@@ -25,7 +25,7 @@ assert.ok(module.includes('CoreSyncProviderGuard.mark(react)')&&module.includes(
 assert.ok(read('native/QToolsModule.kt').includes('CoreSyncProviderGuard.checkSwitch(context)'));
 assert.ok(wire.includes('"coresync.exchange"')&&daemon.includes('coreSync.exchange(args.getString("raw"))'));
 assert.ok(read('native/QToolsPackage.kt').includes('CoreSyncModule(context)'));
-assert.ok(app.includes('name="CoreSync"')&&app.includes('name="CoreSyncHistory"')&&tools.includes("names:['Ultra Monster Mode','CoreSync']"));
+assert.ok(app.includes('name="CoreSync"')&&app.includes('name="CoreSyncHistory"')&&tools.includes('names:["Ultra Monster Mode","CoreSync"]'));
 assert.ok(screen.includes('Slide to stop')&&screen.includes('Slide to activate')&&screen.includes('state?.profile?.toUpperCase()')&&!screen.includes('<SegmentedPill')&&screen.includes('Use an external phone cooler')&&screen.includes('Clear history?'));
 assert.ok(shell.includes('s.getString("id")==req.getString("sessionId")')&&screen.includes('native.stop(snapshot.state?.sessionId)'));
 const probe=shell.slice(shell.indexOf('private fun test('),shell.indexOf('private fun ints('));
