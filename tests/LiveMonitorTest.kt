@@ -66,6 +66,31 @@ class LiveMonitorTest {
         } finally { m.close() }
     }
 
+
+    @Test fun systemWideModeFollowsForegroundPackageAcrossAdTransitions() {
+        val focus = java.util.concurrent.atomic.AtomicReference<String?>("game.example")
+        val counters = java.util.concurrent.ConcurrentHashMap<String, AtomicInteger>()
+        val m = LiveMonitor(
+            { pkg -> listOf("SurfaceView-$pkg") },
+            { layer ->
+                val n = counters.computeIfAbsent(layer) { AtomicInteger() }.incrementAndGet()
+                (0..n).map { 1_000_000_000L + it * 16_666_667L }
+            },
+            0, 10, { focus.get() }, 10
+        )
+        try {
+            assertEquals("searching", m.startSystem().state)
+            val game = await(m) { it.state == "monitoring" && it.packageName == "game.example" }
+            assertTrue(game.automatic)
+            focus.set("ad.activity")
+            val ad = await(m) { it.state == "monitoring" && it.packageName == "ad.activity" && it.gameSwitches >= 1 }
+            assertEquals("ad.activity", ad.packageName)
+            assertEquals("ad.activity", ad.foregroundPackage)
+            assertTrue(ad.frames >= 2)
+            m.stop()
+        } finally { m.close() }
+    }
+
     @Test fun repeatedFailureStopsSession() {
         val m = LiveMonitor({ error("Shizuku test failure") }, { emptyList() }, 0, 10)
         try {
