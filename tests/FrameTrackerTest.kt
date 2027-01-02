@@ -92,12 +92,13 @@ class FrameTrackerTest {
         t.accept(next)
         assertEquals(1L, t.stutters)
         assertEquals(2L, t.frames)
-        val resumed = PresentationFrameList(period, listOf(base + period * 5, base + period * 6, base + 600_000_000L))
+        val resumed = PresentationFrameList(period, listOf(base + period * 5, base + period * 6,
+            base + 600_000_000L, base + 600_000_000L + period * 4))
         t.accept(resumed)
         assertEquals(1L, t.idleSamples)
-        assertEquals(2L, t.frames)
+        assertEquals(3L, t.frames)
         assertEquals(2L, t.stutters)
-        assertNull(t.fps)
+        assertTrue(t.fps!! > 0.0)
     }
     @Test fun lowAndAverage() {
         val t = FrameTracker()
