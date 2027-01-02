@@ -100,7 +100,7 @@ console.log('PASS: adaptive equal-width animated selection dock, measured custom
 const dock=read('src/FloatingNav.tsx'),toolIcons=read('src/ToolsIcons.tsx');
 assert.ok(dock.includes('Animated.spring')&&dock.includes('friction:5,tension:180')&&dock.includes('LayoutAnimation.configureNext'));
 assert.ok(dock.includes("backgroundColor:docked?'#121212':'#1C1C1C'")&&dock.includes('borderRadius:docked?0:9999')&&dock.includes("backgroundColor:active?'#1B2A30':'transparent"));
-for(const symbol of ['space_dashboard','widgets','monitoring','tune'])assert.ok(dock.includes(symbol),symbol);
+for(const symbol of ['space_dashboard','widgets','monitoring','tune'])assert.ok(design.includes(symbol+':'),symbol);
 for(const symbol of ['memory','battery_charging_full','developer_board','speed','sports_esports','auto_awesome','apps','layers','terminal','cell_tower','folder','code','tune','verified_user','local_fire_department'])assert.ok(toolIcons.includes('glyph:"'+symbol+'"'),symbol);
 assert.ok(design.includes('stitchSymbolPaths')&&design.includes('sports_esports:paths.games')&&design.includes('auto_awesome:'));
 for(const group of ['processor','memory','battery','storage'])assert.ok(screens.includes('nav.navigate("Hardware",{group:"'+group+'"})'));
