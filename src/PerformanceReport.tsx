@@ -6,7 +6,7 @@ import {TextInput,useAppFont} from './Fonts';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ReportChart} from './ReportCharts';
 import {sessionChart,buildReportPresentation} from './ReportPresentation';
-import {reportColors,fpsDistribution,ReportSession,ReportKind,Window,chartTitles,graphSeries,clusterReportKind,compactSeries,compactTitles,primaryKinds,secondaryKinds,thermalHeadline,elapsed,fmt,finite,analysis,efficiency,measuredBatteryDrop,transferMiB,energyDelta,displayDelta,normalizeWindow,reportColor,fpsResolution} from './ReportModel';
+import {reportColors,fpsDistribution,ReportSession,ReportKind,Window,chartTitles,compactSeries,primaryKinds,secondaryKinds,thermalHeadline,elapsed,fmt,finite,analysis,efficiency,measuredBatteryDrop,transferMiB,energyDelta,displayDelta,reportColor,fpsResolution} from './ReportModel';
 import {duration,ROOT_HEADER_FADE_HEIGHT} from './UIModel';
 import {exportFormats,ExportFormat,ExportDestination,sessionLabel} from './QualityModel';
 const native=NativeModules.QTools;
