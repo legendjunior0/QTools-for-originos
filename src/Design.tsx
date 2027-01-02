@@ -100,7 +100,15 @@ const paths:Record<string,string>={
  play:'M7 4 L20 12 L7 20 Z',stop:'M6 6 H18 V18 H6 Z',
  check:'M5 12 L10 17 L20 7',plus:'M12 5 V19 M5 12 H19',
 };
-export function Glyph({name,size=20,color}:{name:string;size?:number;color?:string}){const {p}=useUI(),modern=modernIcon(name);if(modern){const tint=color??p.accent;return <Svg width={size} height={size} viewBox="0 0 256 256"><Path d={modern[0]} fill={tint} opacity={0.2}/><Path d={modern[1]} fill={tint}/></Svg>;}return <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={paths[name]??paths.info} fill="none" stroke={color??p.muted} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/></Svg>;}
+const stitchSymbolPaths:Record<string,string>={
+ grid_view:paths.Tools,widgets:paths.Tools,space_dashboard:paths.Home,monitoring:paths.FPS,tune:paths.sliders,
+ smartphone:"M7 2 H17 A2 2 0 0 1 19 4 V20 A2 2 0 0 1 17 22 H7 A2 2 0 0 1 5 20 V4 A2 2 0 0 1 7 2 Z M9 5 H15 M11 19 H13",
+ chevron_right:paths.next,battery_charging_full:paths.battery,battery_saver:paths.battery,developer_board:paths.memory,memory_alt:paths.memory,
+ sports_esports:paths.games,auto_awesome:"M12 2 L14 9 L21 12 L14 14 L12 22 L10 14 L3 12 L10 9 Z M19 2 L20 5 L23 6 L20 7 L19 10 L18 7 L15 6 L18 5 Z",
+ apps:paths.Tools,layers:paths.layers,terminal:paths.terminal,cell_tower:paths.network,folder:paths.folder,code:paths.code,
+ verified_user:paths.shield,speed:paths.gauge,local_fire_department:paths.flame,bolt:paths.zap,add:paths.plus,edit:paths.note,search:paths.search
+};
+export function Glyph({name,size=20,color}:{name:string;size?:number;color?:string}){const {p}=useUI(),modern=modernIcon(name);if(modern){const tint=color??p.accent;return <Svg width={size} height={size} viewBox="0 0 256 256"><Path d={modern[0]} fill={tint} opacity={0.2}/><Path d={modern[1]} fill={tint}/></Svg>;}return <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={paths[name]??stitchSymbolPaths[name]??paths.info} fill="none" stroke={color??p.muted} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/></Svg>;}
 export function Copy({children,muted=false,style,numberOfLines}:{children:React.ReactNode;muted?:boolean;style?:StyleProp<TextStyle>;numberOfLines?:number}){const {p}=useUI();return <Text numberOfLines={numberOfLines} ellipsizeMode="tail" style={[{fontSize:15,color:muted?p.muted:p.ink},style]}>{children}</Text>;}
 export function Section({children}:{children:React.ReactNode}){return <Copy style={{fontSize:16,fontWeight:'600',letterSpacing:-0.2,marginTop:8}}>{children}</Copy>;}
 export function Surface({children,style}:{children:React.ReactNode;style?:StyleProp<ViewStyle>}){const {p}=useUI();return <View style={[{backgroundColor:p.surface,borderRadius:24,padding:16,gap:14},style]}>{children}</View>;}

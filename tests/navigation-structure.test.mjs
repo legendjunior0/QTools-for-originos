@@ -51,7 +51,7 @@ console.log('PASS: supplied React Native landscape layout, live QTools graph dat
 console.log('PASS: compact session layout, separate diagnostics route and visual export integration (static checks)');
 
 const module=read('native/QToolsModule.kt'),local=read('native/LocalReports.kt');
-assert.ok(screens.includes('label="PROCESSOR"')&&screens.includes('subtitle="Total utilisation"'));
+assert.ok(screens.includes('label="CPU"')&&screens.includes('right={h.cpu==null?"—":hardwareValue(h.cpu,0)+"%"}'));
 assert.ok(screens.includes('label="BATTERY"')&&screens.includes('color={p.good}')&&!screens.includes('<Meter '));
 assert.ok(screens.includes('<RefreshControl'));
 assert.ok(screens.includes('enabled&&running&&quality.keepAwake'));
@@ -86,7 +86,7 @@ assert.ok(!report.includes('<Switch '));
 console.log('PASS: shared themed dialogs and switches, flat session actions, Reports and About cleanup');
 
 const manager=read('src/AppManager.tsx'),shellScreen=read('src/ShellScreen.tsx'),toolModule=read('native/QToolsUtilities.kt'),policy=read('native/PackagePolicy.kt'),packageService=read('native/PackageService.kt'),shellEngine=read('native/ShellEngine.kt'),toolStorage=read('native/ToolStorage.kt'),installer=read('native/ToolInstaller.kt');
-assert.ok(screens.includes("nav.navigate('AppManager')")&&screens.includes("nav.navigate('Shell')"));
+assert.ok((screens.includes("nav.navigate('AppManager')")||screens.includes('nav.navigate("AppManager")'))&&(screens.includes("nav.navigate('Shell')")||screens.includes('nav.navigate("Shell")')));
 assert.ok(packageService.includes('PackagePolicy.denied(action,risk,system'));
 assert.ok(policy.includes('risk=="Critical"||risk=="Unsafe"'));
 assert.ok(packageService.includes('Binder.getCallingUid()==context.applicationInfo.uid'));

@@ -96,27 +96,36 @@ assert.equal((about.match(/title="Source code"/g)??[]).length,1);
 assert.ok(about.includes('subtitle="Star us on GitHub to support QTools"')&&about.includes('onPress={()=>open(repositoryPage)}')&&!about.includes('title="Star the repository"'));
 console.log('PASS: adaptive equal-width animated selection dock, measured custom fonts and five independent contributor rows');
 
-// Opaque navigation rather than translucent panels, and dedicated tool glyphs.
-const dock=read('src/FloatingNav.tsx');
-assert.ok(dock.includes('backgroundColor:p.surface')&&dock.includes('backgroundColor:p.raised')&&!dock.includes('rgba('));
-for(const [name,icon] of [['Force Refresh Rate','hz'],['App Compiler','layers'],['Frame Interpolation & Super Resolution','frameGraph']]){
-  assert.ok(screens.includes("name:'"+name+"',icon:'"+icon+"'")&&design.includes(icon+":'"));
-}
-assert.ok(screens.includes("RefreshRate:{label:'Refresh Rate',icon:'hz'}")&&screens.includes("FrameEngine:{label:'Frame Interpolation & Super Resolution',icon:'phosphor:chart-line-up'}"));
-for(const group of ['processor','memory','battery','storage'])assert.ok(screens.includes("nav.navigate('Hardware',{group:'"+group+"'})"));
+// Stitch Home bento cards, tool groups, icon symbols and the supplied second/third navigation variants.
+const dock=read('src/FloatingNav.tsx'),toolIcons=read('src/ToolsIcons.tsx');
+assert.ok(dock.includes('Animated.spring')&&dock.includes('friction:5,tension:180')&&dock.includes('LayoutAnimation.configureNext'));
+assert.ok(dock.includes('backgroundColor:docked?COLORS.surfaceContainer:COLORS.surfaceContainerHigh')&&dock.includes('borderRadius:docked?0:9999'));
+for(const symbol of ['space_dashboard','widgets','monitoring','tune'])assert.ok(dock.includes(symbol),symbol);
+for(const symbol of ['memory','battery_charging_full','developer_board','speed','sports_esports','auto_awesome','apps','layers','terminal','cell_tower','folder','code','tune','verified_user','local_fire_department'])assert.ok(toolIcons.includes('glyph:"'+symbol+'"'),symbol);
+assert.ok(design.includes('stitchSymbolPaths')&&design.includes('sports_esports:paths.games')&&design.includes('auto_awesome:'));
+for(const group of ['processor','memory','battery','storage'])assert.ok(screens.includes('nav.navigate("Hardware",{group:"'+group+'"})'));
 const tile=screens.slice(screens.indexOf('function HardwareTile('),screens.indexOf('const hardwareValue'));
-assert.ok(tile.includes('borderRadius:16,backgroundColor:p.surface')&&tile.includes('aspectRatio:1')&&tile.includes('minHeight:156')&&tile.includes('paddingHorizontal:12,paddingVertical:10')&&!tile.includes('borderBottom'));
+assert.ok(tile.includes('borderRadius:12,backgroundColor:p.surface')&&tile.includes('minHeight:146')&&tile.includes('showBar?'));
 const hardware=screens.slice(screens.indexOf('function LiveHardware('),screens.indexOf('const shortcutInfo'));
-assert.ok(hardware.includes('color={p.good}')&&hardware.includes('size={12} color={tempColor}')&&hardware.includes("marginLeft:'auto'")&&hardware.includes("alignSelf:'flex-end'"));
-assert.ok(hardware.includes('homeHardware(device)')&&hardware.includes('homeHardwareColumns(width,fontScale)')&&!hardware.includes('setInterval'));
-const home=screens.slice(screens.indexOf('function Home({nav'),screens.indexOf('const LiveGraph='));
-assert.ok(home.includes('DEVICE OVERVIEW')&&home.includes('{friendly}')&&home.indexOf('<QuickAccess')<home.indexOf('<Section>Connectivity</Section>'));
+assert.ok(hardware.includes('homeHardware(device)')&&hardware.includes('right={h.cpu==null?"—":hardwareValue(h.cpu,0)+"%"}'));
+assert.ok(hardware.includes('hardwareValue(h.clockGHz,2)+" GHz"')&&hardware.includes('hardwareValue(h.memory.used,1)+" GiB"')&&hardware.includes('hardwareValue(h.storage.used,1)+" GiB"'));
+assert.ok(hardware.includes('color={p.good}')&&hardware.includes('h.temperature')&&hardware.includes('h.cycles'));
+const homeUI=screens.slice(screens.indexOf('function Home('),screens.indexOf('const LiveGraph='));
+assert.ok(homeUI.includes('DEVICE OVERVIEW')&&homeUI.includes('{friendly}')&&homeUI.includes('name="smartphone"'));
+assert.ok(homeUI.includes('<Row title="Access Domain"')&&homeUI.includes('Activate access')&&homeUI.includes('borderRadius:9999'));
+assert.ok(homeUI.indexOf('<QuickAccess')<homeUI.indexOf('<Section>Connectivity</Section>')&&homeUI.includes('privilege.status==="Unverified"'));
+for(const name of ['Hardware','Display','Network'])assert.ok(!homeUI.includes('title="'+name+'"'));
 const tools=screens.slice(screens.indexOf('function Tools({nav}'),screens.indexOf('export function GamesPage()'));
-assert.ok(tools.includes("names:['Ultra Monster Mode','CoreSync']")&&tools.indexOf('placeholder="Search tools…"')<tools.indexOf('groups.map'));
-assert.ok(tools.includes("tag:'iQOO Neo 10'")&&tools.includes("tag:'EXCLUSIVE'")&&tools.includes("subtitle:'Open Ultra Monster Mode'"));
-assert.ok(tools.includes("if(card.name==='Ultra Monster Mode')")&&tools.includes('backgroundColor:p.accent,borderRadius:22')&&tools.includes('color:p.onAccent'));
-assert.ok(tools.includes("require('./assets/qspoof_icon.webp')")&&tools.includes('accessibilityLabel="QSpoof icon"'));
-assert.ok((screens.match(/require\('\.\/assets\/qtools_icon\.webp'\)/g)||[]).length===2,'QTools logo must resolve to the root assets directory');
+assert.ok(tools.includes('names:["CoreSync"]')&&tools.includes('names:["Battery Monitor","RAM Monitor"]'));
+assert.ok(tools.includes('names:["Force Refresh Rate","Game Mode Editor","Frame Interpolation & Super Resolution"]'));
+assert.ok(tools.includes('names:["Ultra Monster Mode","App Manager","App Compiler"')&&tools.includes('iconKey:"qSpoof"'));
+assert.ok(tools.includes('layout:"featured"')&&tools.includes('layout:"row"')&&tools.includes('layout:"grid"'));
+assert.ok(tools.includes('nav.navigate("CoreSync")')&&tools.includes('nav.navigate("MonsterMode")')&&tools.includes('nav.navigate("AppManager")'));
+assert.ok(!tools.includes('placeholder="Search tools'));
+const settings=screens.slice(screens.indexOf('function Settings('),screens.indexOf('export function AppearancePage'));
+assert.ok(settings.indexOf('Theme')<settings.indexOf('Bottom navigation style')&&settings.indexOf('Bottom navigation style')<settings.indexOf('Accent colour'));
+assert.ok(settings.includes('classic-m3-pill')&&settings.includes('docked-m3-bar')&&!settings.includes('<Section>Navigation</Section>'));
+console.log('PASS: Stitch Home bento cards, Tools hierarchy, Material Symbols and both navigation styles');
 const qspoofAsset=readFileSync(new URL('../assets/qspoof_icon.webp',import.meta.url));
 assert.ok(qspoofAsset.length>1000,'Supplied QSpoof icon asset missing or truncated');
 const monsterScreen=read('src/MonsterModeScreen.tsx'),monsterModel=read('src/MonsterModel.ts');
@@ -125,7 +134,33 @@ assert.ok(monsterModel.includes('MONSTER_DURATION=20000')&&monsterModel.includes
 assert.ok(dock.includes('fill={active?color:"none"}'));
 console.log('PASS: opaque dock, three tool icons, access routes, battery green and bottom-right temperature');
 
-// Quick access and relocated device information: exact shortcut coverage and a shared accent-aware vector renderer.
+// Quick Access retains the original four actions and edit/reorder persistence while using Stitch symbols.
+const shortcutRegistry=screens.slice(screens.indexOf('const shortcutInfo'),screens.indexOf('function QuickAccess'));
+const shortcutUI=screens.slice(screens.indexOf('function QuickAccess'),screens.indexOf('function useHomePrivilege'));
+const shortcutEntries=[...shortcutRegistry.matchAll(/(\w+):\{label:"[^"]+",icon:"([^"]+)"\}/g)];
+assert.deepEqual(shortcutEntries.map(m=>m[1]).sort(),[...shortcutIds].sort());
+assert.equal(new Set(shortcutEntries.map(m=>m[2])).size,shortcutIds.length);
+for(const [,id,name] of shortcutEntries)assert.ok(design.includes(name+":"),id+" Stitch icon alias missing: "+name);
+assert.ok(shortcutUI.includes('color={p.accent} size={26}')&&shortcutUI.includes('borderRadius:8')&&shortcutUI.includes('minHeight:82'));
+assert.ok(shortcutUI.includes('quickShortcuts(prefs.quickAccess)')&&shortcutUI.includes('save({quickAccess:[...draft]})')&&shortcutUI.includes('Array.from({length:4}'));
+assert.ok(design.includes('tint=color??p.accent')&&design.includes('viewBox="0 0 256 256"')&&design.includes('opacity={0.2}'));
+assert.ok(read('assets/licenses/phosphor-icons-MIT.txt').includes('Copyright (c) 2023 Phosphor Icons'));
+const homeUI=screens.slice(screens.indexOf('function Home('),screens.indexOf('const LiveGraph='));
+assert.ok(homeUI.includes('<Row title="Access Domain"')&&homeUI.includes('Activate access')&&homeUI.includes('nav.navigate("PrivilegeProvider")'));
+assert.ok(homeUI.includes('privilege.status==="Checking"')&&homeUI.includes('privilege.status==="Unverified"')&&homeUI.includes('<Loading text="Reading device metrics…"/>'));
+const deviceSettings=screens.slice(screens.indexOf('function Settings('),screens.indexOf('export function AppearancePage'));
+const systemRows=deviceSettings.slice(deviceSettings.indexOf('<Section>System</Section>'));
+assert.deepEqual([...systemRows.matchAll(/<Row title="([^"]+)"/g)].map(m=>m[1]),['Hardware','Display','Network','Permissions','About QTools']);
+for(const group of ['processor','display','network'])assert.ok(systemRows.includes("nav.navigate('Hardware',{group:'"+group+"'})"));
+for(const [,name] of systemRows.matchAll(/icon="(phosphor:[^"]+)"/g))assert.ok(modernIcon(name));
+assert.ok(systemRows.includes("nav.navigate('Permissions')")&&systemRows.includes("nav.navigate('About')"));
+console.log('PASS: Stitch Quick Access symbols, preserved settings routes and Access Domain behavior');
+const homeOrder=screens.slice(screens.indexOf('function Home('),screens.indexOf('const LiveGraph='));
+assert.ok(homeOrder.indexOf('<Section>Live hardware</Section>')<homeOrder.indexOf('<QuickAccess nav={nav} openFps={openFps}/>'));
+assert.ok(homeOrder.indexOf('<ErrorText text={deviceError}/>')>homeOrder.indexOf('<QuickAccess nav={nav} openFps={openFps}/>'));
+assert.ok(homeOrder.includes('</PageScroll>;')&&homeOrder.indexOf('</PageScroll>;')>homeOrder.indexOf('<QuickAccess nav={nav} openFps={openFps}/>'));
+console.log('PASS: Quick Access remains below live hardware with Access Domain as the final Home card');
+
 const shortcutRegistry=screens.slice(screens.indexOf('const shortcutInfo'),screens.indexOf('function QuickAccess'));
 const shortcutUI=screens.slice(screens.indexOf('function QuickAccess'),screens.indexOf('function useHomePrivilege'));
 const shortcutEntries=[...shortcutRegistry.matchAll(/(\w+):\{label:'[^']+',icon:'([^']+)'\}/g)];
