@@ -7,15 +7,17 @@ import java.util.TreeMap
 /** One tracker per session; accessed only by the sampler thread. */
 internal class FrameTracker {
     private var previous: Long? = null
-    // SurfaceFlinger timestamps share a monotonic timeline across layers.
     private var watermark = 0L
     private val recent = ArrayDeque<Long>()
     private val counts = TreeMap<Long, Int>()
+    private var vsyncPeriodNs = 0L
     var idleSamples = 0L
         private set
     var frames = 0L
         private set
     var intervals = 0L
+        private set
+    var stutters = 0L
         private set
     private var totalNs = 0.0
     var fps: Double? = null
@@ -32,18 +34,25 @@ internal class FrameTracker {
         private set
     val observedMs: Double get() = totalNs / 1e6
     val average: Double? get() = if (intervals == 0L) null else intervals * 1e9 / totalNs
-    private var cachedAt=-1L
-    private var cachedLow:Double?=null
+    private var cachedAt = -1L
+    private var cachedLow: Double? = null
     val low: Double? get() {
-        if(cachedAt==intervals)return cachedLow
-        cachedAt=intervals
-        cachedLow=computeLow()
+        if (cachedAt == intervals) return cachedLow
+        cachedAt = intervals
+        cachedLow = computeLow()
         return cachedLow
     }
-    private var low5At=-1L
-    private var cachedLow5:Double?=null
-    val low5:Double? get(){if(low5At!=intervals){low5At=intervals;cachedLow5=computeLow(.05)};return cachedLow5}
-    private fun computeLow(fraction:Double=.01):Double? {
+    private var low5At = -1L
+    private var cachedLow5: Double? = null
+    val low5: Double? get() {
+        if (low5At != intervals) {
+            low5At = intervals
+            cachedLow5 = computeLow(.05)
+        }
+        return cachedLow5
+    }
+
+    private fun computeLow(fraction: Double = .01): Double? {
         if (recent.size < 100) return null
         val n = ceil(recent.size * fraction).toInt()
         var remaining = n
@@ -54,17 +63,19 @@ internal class FrameTracker {
             remaining -= used
             if (remaining == 0) break
         }
-        return n * 1e9 / sum
+        return if (sum > 0.0) n * 1e9 / sum else null
     }
-    private var graphAt=-1L
-    private var cachedGraph:List<Double> = emptyList()
+
+    private var graphAt = -1L
+    private var cachedGraph: List<Double> = emptyList()
     val graph: List<Double> get() {
-        if(graphAt==intervals)return cachedGraph
-        graphAt=intervals
-        cachedGraph=computeGraph()
+        if (graphAt == intervals) return cachedGraph
+        graphAt = intervals
+        cachedGraph = computeGraph()
         return cachedGraph
     }
-    private fun computeGraph():List<Double> {
+
+    private fun computeGraph(): List<Double> {
         val result = ArrayList<Double>(minOf(recent.size, 120))
         val iterator = recent.descendingIterator()
         while (iterator.hasNext() && result.size < 120) result.add(iterator.next() / 1e6)
@@ -73,22 +84,43 @@ internal class FrameTracker {
     }
 
     fun resetLayer() {
-        if (previous != null) { gaps++; layerChanges++ }
+        if (previous != null) {
+            gaps++
+            layerChanges++
+        }
         previous = null
         fps = null
+        vsyncPeriodNs = 0L
     }
 
     fun accept(raw: List<Long>, onInterval: ((Long, Long) -> Unit)? = null) {
-        // The service already supplies sorted distinct timestamps. Preserve the
-        // defensive fallback for injected tests and noncanonical providers.
-        var canonical=true
-        var lastRaw=0L
-        for(time in raw){if(time<=lastRaw||time==Long.MAX_VALUE){canonical=false;break};lastRaw=time}
-        val times=if(canonical)raw else raw.filter { it > 0 && it != Long.MAX_VALUE }.distinct().sorted()
-        if (times.isEmpty()) { fps = null; return }
+        if (raw is PresentationFrameList && raw.vsyncPeriodNs > 0L) {
+            vsyncPeriodNs = raw.vsyncPeriodNs
+        }
+
+        // Defensively normalize untrusted or test-injected timestamp sequences.
+        val invalidFloor = Long.MAX_VALUE - 1_000L
+        var canonical = true
+        var lastRaw = 0L
+        for (time in raw) {
+            if (time <= lastRaw || time >= invalidFloor) {
+                canonical = false
+                break
+            }
+            lastRaw = time
+        }
+        val times = if (canonical) raw else raw.asSequence()
+            .filter { it > 0L && it < invalidFloor }
+            .distinct()
+            .sorted()
+            .toList()
+
+        if (times.isEmpty()) {
+            fps = null
+            return
+        }
         val old = previous
         if (old == null) {
-            // Do not establish a new baseline behind an already measured timeline.
             if (times.last() >= watermark) {
                 previous = times.last()
                 watermark = times.last()
@@ -96,40 +128,69 @@ internal class FrameTracker {
             fps = null
             return
         }
-        val match=times.binarySearch(old)
-        val first=if(match>=0)match+1 else -match-1
-        if(first>=times.size){fps=0.0;idleSamples++;return}
-        val lostOverlap=match<0
+
+        val match = times.binarySearch(old)
+        val first = if (match >= 0) match + 1 else -match - 1
+        if (first >= times.size) {
+            fps = 0.0
+            idleSamples++
+            return
+        }
+
+        val lostOverlap = match < 0
         if (lostOverlap) {
-            // Recover only intervals wholly inside the new buffer, never bridge the unknown gap.
+            // Recover only intervals wholly inside the new buffer; never bridge the unknown gap.
             gaps++
             overlapLosses++
         }
-        var last=if(lostOverlap)times[first]else old
-        val begin=if(lostOverlap)first+1 else first
-        val count=times.size-begin
-        previous=times.last();watermark=times.last()
-        if(count==0){fps=null;return}
-        var duration=0.0
-        for(i in begin until times.size){
-            val time=times[i]
+        var last = if (lostOverlap) times[first] else old
+        val begin = if (lostOverlap) first + 1 else first
+        var validCount = 0L
+        var durationNs = 0.0
+        val idleThresholdNs = 250_000_000L
+
+        for (index in begin until times.size) {
+            val time = times[index]
             val delta = time - last
+            if (delta <= 0L) {
+                last = time
+                continue
+            }
+
+            // No buffer was presented during a long static/idle interval. Do not report it
+            // as a single enormous frame time or feed it into low-FPS/stutter statistics.
+            if (delta > idleThresholdNs) {
+                idleSamples++
+                last = time // Clean resume baseline.
+                continue
+            }
+
+            if (vsyncPeriodNs > 0L && delta.toDouble() > vsyncPeriodNs * 1.5) {
+                stutters++
+            }
             onInterval?.invoke(last, time)
-            duration += delta
+            durationNs += delta
+            validCount++
             if (recent.size == 6000) {
                 val removed = recent.removeFirst()
-                val count = counts.getValue(removed)
-                if (count == 1) counts.remove(removed) else counts[removed] = count - 1
+                val oldCount = counts.getValue(removed)
+                if (oldCount == 1) counts.remove(removed) else counts[removed] = oldCount - 1
             }
             recent.addLast(delta)
             counts[delta] = (counts[delta] ?: 0) + 1
             last = time
         }
-        frames += count
-        intervals += count
-        totalNs += duration
-        previous = last
-        record(count * 1e9 / duration)
+
+        previous = times.last()
+        watermark = times.last()
+        if (validCount == 0L || durationNs <= 0.0) {
+            fps = null
+            return
+        }
+        frames += validCount
+        intervals += validCount
+        totalNs += durationNs
+        record(validCount * 1e9 / durationNs)
     }
 
     private fun record(value: Double) {
