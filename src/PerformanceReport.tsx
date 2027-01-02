@@ -196,8 +196,8 @@ export function FullReportGraph({item,kind,onDrag,initialCursor,initialWindow,on
  const elapsedLabel=kind==='recent'?String(Math.max(1,item.frameTimes?.length??0))+' samples':Math.round(total/1000)+'s';
  const appLabel=item.customName||(item.packageName==='android'?'System UI':item.packageName);
  return <View style={{flex:1,gap:12,minHeight:0}}>
-  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:14,minHeight:54}}>
-   <View style={{flexDirection:'row',alignItems:'center',gap:14,flex:1,minWidth:0}}>
+  <View style={{flexDirection:'row',alignItems:'flex-start',gap:14,minHeight:54}}>
+   <View style={{flexDirection:'row',alignItems:'center',gap:14,flexShrink:1,width:'34%',minWidth:230}}>
     <Pressable accessibilityRole="button" accessibilityLabel="Exit fullscreen graph" onPress={()=>{tap();onExit();}} style={{width:48,height:48,borderRadius:24,backgroundColor:p.surface,alignItems:'center',justifyContent:'center'}}>
      <Glyph name="close" size={20} color={p.ink}/>
     </Pressable>
@@ -206,7 +206,7 @@ export function FullReportGraph({item,kind,onDrag,initialCursor,initialWindow,on
      <Copy muted style={{fontSize:12,fontVariant:['tabular-nums']}}>{appLabel} · 0s–{elapsedLabel}{average!==null?' · AVG '+fmt(average)+' '+unit:''}{peak!==null?' · PEAK '+fmt(peak)+' '+unit:''}</Copy>
     </View>
    </View>
-   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{alignItems:'center',gap:4,padding:4,backgroundColor:p.surface,borderRadius:999}}>
+   <ScrollView horizontal style={{flex:1,minWidth:0}} showsHorizontalScrollIndicator={false} contentContainerStyle={{alignItems:'center',gap:4,padding:4,backgroundColor:p.surface,borderRadius:999}}>
     {fullscreenMetrics.map(metric=>{const active=metric.kind===kind;return <Pressable key={metric.kind} accessibilityRole="button" accessibilityState={{selected:active}} onPress={()=>{tap();if(!active)onKindChange(metric.kind);}} style={{paddingHorizontal:13,paddingVertical:9,borderRadius:999,backgroundColor:active?p.accent:'transparent'}}>
      <Copy style={{fontSize:12,fontWeight:'600',color:active?p.onAccent:p.muted}}>{metric.label}</Copy>
     </Pressable>;})}
