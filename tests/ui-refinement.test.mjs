@@ -131,10 +131,11 @@ assert.ok(qspoofAsset.length>1000,'Supplied QSpoof icon asset missing or truncat
 const monsterScreen=read('src/MonsterModeScreen.tsx'),monsterModel=read('src/MonsterModel.ts');
 assert.ok(monsterScreen.includes('export function MonsterModePage()')&&monsterScreen.includes('monsterProgress(performance.now()-started)')&&monsterScreen.includes('Linking.openURL(MONSTER_URL)'));
 assert.ok(monsterModel.includes('MONSTER_DURATION=20000')&&monsterModel.includes("MONSTER_URL='https://youtu.be/QDia3e12czc'"));
-assert.ok(dock.includes('fill={active?color:"none"}'));
+assert.ok(dock.includes('Animated.spring')&&dock.includes('active?COLORS.primary:COLORS.onSurfaceVariant'));
 console.log('PASS: opaque dock, three tool icons, access routes, battery green and bottom-right temperature');
 
 // Quick Access retains the original four actions and edit/reorder persistence while using Stitch symbols.
+// Quick Access retains its editable order and existing actions while using the supplied Stitch glyphs.
 const shortcutRegistry=screens.slice(screens.indexOf('const shortcutInfo'),screens.indexOf('function QuickAccess'));
 const shortcutUI=screens.slice(screens.indexOf('function QuickAccess'),screens.indexOf('function useHomePrivilege'));
 const shortcutEntries=[...shortcutRegistry.matchAll(/(\w+):\{label:"[^"]+",icon:"([^"]+)"\}/g)];
@@ -159,33 +160,3 @@ assert.ok(homeOrder.indexOf('<Section>Live hardware</Section>')<homeOrder.indexO
 assert.ok(homeOrder.indexOf('<ErrorText text={deviceError}/>')>homeOrder.indexOf('<QuickAccess nav={nav} openFps={openFps}/>'));
 assert.ok(homeOrder.includes('</PageScroll>;')&&homeOrder.indexOf('</PageScroll>;')>homeOrder.indexOf('<QuickAccess nav={nav} openFps={openFps}/>'));
 console.log('PASS: Quick Access remains below live hardware with Access Domain as the final Home card');
-
-const shortcutRegistry=screens.slice(screens.indexOf('const shortcutInfo'),screens.indexOf('function QuickAccess'));
-const shortcutUI=screens.slice(screens.indexOf('function QuickAccess'),screens.indexOf('function useHomePrivilege'));
-const shortcutEntries=[...shortcutRegistry.matchAll(/(\w+):\{label:'[^']+',icon:'([^']+)'\}/g)];
-assert.deepEqual(shortcutEntries.map(m=>m[1]).sort(),[...shortcutIds].sort());
-assert.equal(new Set(shortcutEntries.map(m=>m[2])).size,shortcutIds.length);
-for(const [,id,name] of shortcutEntries)if(name!=='hz')assert.equal(modernIcon(name)?.length,2,id);
-for(const [name,paths] of Object.entries(modernIconPaths))assert.ok(paths.every(p=>p.startsWith('M')&&/^[\w.,+\-\s]+$/.test(p)),name);
-assert.equal(modernIcon('phosphor:__proto__'),undefined);
-assert.equal(modernIcon('hz'),undefined);
-assert.ok(shortcutUI.includes('color={p.accent} size={28}')&&shortcutUI.includes('color={p.accent} size={24}'));
-assert.ok(shortcutUI.includes('quickShortcuts(prefs.quickAccess)')&&shortcutUI.includes('save({quickAccess:[...draft]})')&&shortcutUI.includes('Array.from({length:4}'));
-assert.ok(design.includes('tint=color??p.accent')&&design.includes('viewBox="0 0 256 256"')&&design.includes('opacity={0.2}'));
-assert.ok(read('assets/licenses/phosphor-icons-MIT.txt').includes('Copyright (c) 2023 Phosphor Icons'));
-const homeUI=screens.slice(screens.indexOf('function Home('),screens.indexOf('const LiveGraph='));
-assert.ok(homeUI.includes('<Row title="Access Domain"')&&homeUI.includes('Connect Access Domain')&&homeUI.includes("nav.navigate('PrivilegeProvider')"));
-assert.ok(homeUI.includes("privilege.status==='Checking'")&&homeUI.includes("privilege.status==='Unverified'")&&homeUI.includes('<Loading text="Reading device metrics…"/>'));
-for(const name of ['Hardware','Display','Network'])assert.ok(!homeUI.includes('title="'+name+'"'));
-const deviceSettings=screens.slice(screens.indexOf('function Settings('),screens.indexOf('export function AppearancePage'));
-const systemRows=deviceSettings.slice(deviceSettings.indexOf('<Section>System</Section>'));
-assert.deepEqual([...systemRows.matchAll(/<Row title="([^"]+)"/g)].map(m=>m[1]),['Hardware','Display','Network','Permissions','About QTools']);
-for(const group of ['processor','display','network'])assert.ok(systemRows.includes("nav.navigate('Hardware',{group:'"+group+"'})"));
-for(const [,name] of systemRows.matchAll(/icon="(phosphor:[^"]+)"/g))assert.ok(modernIcon(name));
-assert.ok(systemRows.includes("nav.navigate('Permissions')")&&systemRows.includes("nav.navigate('About')"));
-console.log('PASS: modern shortcut icons, preserved Hz symbol, accent, Connectivity and settings navigation');
-const homeOrder=screens.slice(screens.indexOf('function Home('),screens.indexOf('const LiveGraph='));
-assert.ok(homeOrder.indexOf('<Section>Live hardware</Section>')<homeOrder.indexOf('<QuickAccess nav={nav} openFps={openFps}/>'));
-assert.ok(homeOrder.indexOf('<ErrorText text={deviceError}/>')>homeOrder.indexOf('<QuickAccess nav={nav} openFps={openFps}/>'));
-assert.ok(homeOrder.includes('</PageScroll>;')&&homeOrder.indexOf('</PageScroll>;')>homeOrder.indexOf('<QuickAccess nav={nav} openFps={openFps}/>'));
-console.log('PASS: Quick Tools remains the final Home section below Live Hardware');
