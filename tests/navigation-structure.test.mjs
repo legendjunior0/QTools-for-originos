@@ -197,7 +197,7 @@ assert.ok(module.includes('DashboardCpuPolicy.valid(processorSample')&&controlle
 assert.ok(gameMode.includes('GameModePolicy::validHelp')&&gameMode.includes('GameModePolicy.customMatches'));
 console.log('PASS: About tab, tool tags, prank cleanup, dashboard CPU cache and Game Mode help/readback wiring');
 
-const fpsPage=screens.slice(screens.indexOf('function FPS('),screens.indexOf('function Settings('));
+const fpsPage=screens.slice(screens.indexOf('function FPS('),screens.indexOf('export function GamesPage'));
 assert.ok(fpsPage.includes('Tap the FPS overlay to record or stop recording.'));
 assert.ok(!fpsPage.includes('q.record(')&&!fpsPage.includes('<Modal')&&fpsPage.includes('Stop monitoring'));
 assert.ok(overlayView.includes('sendRecording(listOf(5,10,15,20)[option])')&&overlayView.includes('sendRecording(-1)'));
