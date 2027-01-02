@@ -9,7 +9,7 @@ import {SafeAreaView,useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useUI,Copy,Surface,Section,Row,Action,Divider,Loading,ErrorText,Glyph,ThemedSwitch,ScreenContext} from './Design';
 import {Text as NativeText,TextInput,useAppFont} from './Fonts';
 import {useQ,type HudStyle} from './Controller';
-import {duration,numberText,homeHardware,gibToGb,hardwareWarning,homeTemperatureColor,homeHardwareColumns,LivePoint,modes,accents,accentLabel,accentColor,palette,communityLinks,ROOT_HEADER_FADE_HEIGHT} from './UIModel';
+import {duration,numberText,homeHardware,LivePoint,modes,accents,accentLabel,accentColor,palette,communityLinks,ROOT_HEADER_FADE_HEIGHT} from './UIModel';
 import type {Routes} from './Routes';
 export {HardwareDetails as HardwarePage} from './HardwareDetails';
 import {GameIcon} from './GameIcon';
@@ -74,7 +74,7 @@ function LiveHardware({device,nav}:{device:Record<string,unknown>|null;nav:Nav})
   </View>
  </>;
 }
-const shortcutInfo:Record<ShortcutId,{label:string;icon:string}>={SystemTweaks:{label:'System Tweaks',icon:'phosphor:sliders-horizontal'},Games:{label:'Games',icon:'phosphor:game-controller'},BatteryMonitor:{label:'Battery',icon:'phosphor:battery-charging'},RamMonitor:{label:'RAM',icon:'phosphor:memory'},RamBoost:{label:'RAM Boost',icon:'phosphor:lightning'},Shell:{label:'Shell',icon:'phosphor:terminal-window'},MonsterMode:{label:'Monster Mode',icon:'phosphor:fire'},NetworkLock:{label:'Network Lock',icon:'phosphor:cell-signal-full'},FileManager:{label:'File Manager',icon:'phosphor:folder-open'},AppManager:{label:'App Manager',icon:'phosphor:package'},RefreshRate:{label:'Refresh Rate',icon:'hz'},GameMode:{label:'Game Mode',icon:'phosphor:gauge'},FrameEngine:{label:'Frame Interpolation & Super Resolution',icon:'phosphor:chart-line-up'},ApkEditor:{label:'APK Editor',icon:'phosphor:file-code'},FPS:{label:'FPS Monitor',icon:'phosphor:pulse'}};
+const shortcutInfo:Record<ShortcutId,{label:string;icon:string}>={SystemTweaks:{label:"System Tweaks",icon:"tune"},Games:{label:"Games",icon:"sports_esports"},BatteryMonitor:{label:"Battery",icon:"battery_saver"},RamMonitor:{label:"RAM",icon:"memory_alt"},RamBoost:{label:"RAM Boost",icon:"bolt"},Shell:{label:"Shell",icon:"terminal"},MonsterMode:{label:"Monster Mode",icon:"local_fire_department"},NetworkLock:{label:"Network Lock",icon:"cell_tower"},FileManager:{label:"File Manager",icon:"folder"},AppManager:{label:"App Manager",icon:"apps"},RefreshRate:{label:"Refresh Rate",icon:"speed"},GameMode:{label:"Game Mode",icon:"sports_esports"},FrameEngine:{label:"Frame Interpolation & Super Resolution",icon:"auto_awesome"},ApkEditor:{label:"APK Editor",icon:"code"},FPS:{label:"FPS Monitor",icon:"monitoring"}};
 function QuickAccess({nav,openFps}:{nav:Nav;openFps:()=>void}){
  const {p,prefs,save,tap,error}=useUI(),inset=useSafeAreaInsets();
  const selected=quickShortcuts(prefs.quickAccess);
@@ -83,7 +83,7 @@ function QuickAccess({nav,openFps}:{nav:Nav;openFps:()=>void}){
  function open(id:ShortcutId){switch(id){case 'FPS':openFps();break;case 'Games':nav.navigate('Games');break;case 'BatteryMonitor':nav.navigate('BatteryMonitor');break;case 'RamMonitor':nav.navigate('RamMonitor');break;case 'RamBoost':nav.navigate('RamMonitor',{boost:true});break;case 'Shell':nav.navigate('Shell');break;case 'MonsterMode':nav.navigate('MonsterMode');break;case 'SystemTweaks':nav.navigate('SystemTweaks');break;case 'NetworkLock':nav.navigate('NetworkLock');break;case 'FileManager':nav.navigate('FileManager');break;case 'AppManager':nav.navigate('AppManager');break;case 'RefreshRate':nav.navigate('RefreshRate');break;case 'GameMode':nav.navigate('GameMode');break;case 'FrameEngine':nav.navigate('FrameEngine');break;case 'ApkEditor':nav.navigate('ApkEditor');break;}}
  function move(i:number,d:number){setDraft(old=>{const next=[...old],j=i+d;if(j<0||j>=next.length)return old;[next[i],next[j]]=[next[j],next[i]];return next;});}
  return <><View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Section>Quick access</Section><Pressable accessibilityRole="button" accessibilityLabel="Edit quick access" onPress={()=>{tap();edit();}} style={{minHeight:48,minWidth:48,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4}}><Glyph name="phosphor:pencil-simple" color={p.muted} size={18}/><Copy style={{color:p.muted,fontSize:13}}>Edit</Copy></Pressable></View>
- <View style={{flexDirection:'row',gap:8}}>{Array.from({length:4},(_,i)=>selected[i]).map((id,i)=><Pressable key={i} accessibilityRole="button" accessibilityLabel={id?shortcutInfo[id].label:'Add shortcut'} onPress={()=>{tap();id?open(id):edit();}} style={({pressed})=>({flex:1,minWidth:0,minHeight:76,padding:6,borderRadius:12,backgroundColor:p.surface,alignItems:'center',justifyContent:'center',gap:6,opacity:pressed ? .7 : 1})}><Glyph name={id?shortcutInfo[id].icon:'phosphor:plus'} color={p.accent} size={28}/><Copy style={{fontSize:11,textAlign:'center'}}>{id==='FrameEngine'?'FI & SR':id?shortcutInfo[id].label:'Empty'}</Copy></Pressable>)}</View>
+ <View style={{flexDirection:"row",gap:8,alignItems:"stretch"}}>{Array.from({length:4},(_,i)=>selected[i]).map((id,i)=><Pressable key={i} accessibilityRole="button" accessibilityLabel={id?shortcutInfo[id].label:"Add shortcut"} onPress={()=>{tap();id?open(id):edit();}} style={({pressed})=>({flex:1,minWidth:0,minHeight:82,paddingVertical:12,paddingHorizontal:3,borderRadius:8,backgroundColor:p.surface,alignItems:"center",justifyContent:"center",gap:8,opacity:pressed ? .72 : 1})}><Glyph name={id?shortcutInfo[id].icon:"add"} color={p.accent} size={26}/><Copy style={{fontSize:11,fontWeight:"600",textAlign:"center"}}>{id==="FrameEngine"?"FI & SR":id?shortcutInfo[id].label:"Empty"}</Copy></Pressable>)}</View>
  <ErrorText text={error}/>
  <Modal visible={editing} transparent animationType="none" onRequestClose={()=>setEditing(false)}><View style={{flex:1,backgroundColor:'#00000080',justifyContent:'flex-end'}}><Pressable accessibilityLabel="Cancel shortcut editing" style={{flex:1}} onPress={()=>setEditing(false)}/><View style={{backgroundColor:p.surface,borderTopLeftRadius:24,borderTopRightRadius:24,padding:16,paddingBottom:16+inset.bottom,maxHeight:'85%',gap:12}} accessibilityViewIsModal>
   <Copy style={{fontSize:20,fontWeight:'600'}}>Customize shortcuts</Copy><Copy muted>Select up to four tools · {draft.length}/4 selected</Copy>
@@ -100,43 +100,40 @@ function useHomePrivilege(){
  const status=ready?'Connected':providerStatusError?'Unverified':providerStatus&&providerStatus.provider===selectedProvider?'Disconnected':'Checking';
  return {ready,status};
 }
-function Home({nav,openFps}:{nav:Nav;openFps:()=>void}){
+function Home({nav,openFps}:{nav:Nav;openFps:()=>void}) {
  const {device,deviceError,refreshDevice,deviceRefreshing}=useQ(),{p}=useUI();
  const privilege=useHomePrivilege();
- const friendly=device?.device?.toLowerCase()==='vivo i2405'?'iQOO Neo 10':device?.device??'Your device';
+ const friendly=device?.device?.toLowerCase()==="vivo i2405"?"iQOO Neo 10":device?.device??"Your device";
  return <PageScroll docked refreshControl={<RefreshControl refreshing={deviceRefreshing} onRefresh={()=>void refreshDevice(true)} tintColor={p.accent} colors={[p.accent]} progressBackgroundColor={p.surface}/>}>
-  <Surface style={{padding:18,gap:12}}>
-   <View style={{flexDirection:'row',alignItems:'flex-start',justifyContent:'space-between',gap:12}}>
-    <View style={{flex:1,minWidth:0,gap:5}}>
-     <Copy muted style={{fontSize:11,fontWeight:'600',letterSpacing:1.1}}>DEVICE OVERVIEW</Copy>
-     <Copy style={{fontSize:25,lineHeight:32,fontWeight:'700'}}>{friendly}</Copy>
-     <Copy muted style={{fontSize:12}}>{device?.soc??'Hardware information'} · {device?.os??'Android'}</Copy>
-    </View>
-    <View style={{width:40,height:40,borderRadius:20,backgroundColor:p.raised,alignItems:'center',justifyContent:'center'}}>
-     <Glyph name="shield" color={p.accent} size={21}/>
-    </View>
+  <Pressable accessibilityRole="button" accessibilityLabel={"Device overview, "+friendly+", open Access Domain"} onPress={()=>nav.navigate("PrivilegeProvider")} style={({pressed})=>({flexDirection:"row",alignItems:"center",gap:12,padding:16,borderRadius:12,backgroundColor:p.surface,opacity:pressed ? .76 : 1})}>
+   <View style={{width:44,height:44,borderRadius:8,backgroundColor:p.raised,alignItems:"center",justifyContent:"center",flexShrink:0}}>
+    <Glyph name="smartphone" color={p.accent} size={24}/>
    </View>
-  </Surface>
-  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
+   <View style={{flex:1,minWidth:0,gap:4}}>
+    <Copy muted style={{fontSize:11,fontWeight:"700",letterSpacing:1}}>DEVICE OVERVIEW</Copy>
+    <Copy style={{fontSize:23,lineHeight:29,fontWeight:"700"}}>{friendly}</Copy>
+    <Copy muted style={{fontSize:12}}>{device?.soc??"Hardware information"} · {device?.os??"Android"}</Copy>
+   </View>
+   <View style={{flexDirection:"row",alignItems:"center",gap:3,flexShrink:0}}>
+    <Copy style={{fontSize:12,fontWeight:"600",color:p.accent}}>Domain</Copy>
+    <Glyph name="chevron_right" size={18} color={p.accent}/>
+   </View>
+  </Pressable>
+  <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}>
    <Section>Live hardware</Section>
-   <Copy muted style={{fontSize:11}}>LIVE</Copy>
+   <Copy muted style={{fontSize:11}}>REAL-TIME</Copy>
   </View>
   {!device&&!deviceError?<Loading text="Reading device metrics…"/>:null}
   <LiveHardware device={device} nav={nav}/>
   <QuickAccess nav={nav} openFps={openFps}/>
   <Section>Connectivity</Section>
-  <Surface style={{padding:18,gap:12}}>
-   <Row title="Access Domain" icon="shield"
-    iconColor={privilege.ready?accentColor('Mint',p.light):p.accent}
-    accessibilityLabel={'Access Domain, '+privilege.status}
-    tail={<Copy style={{fontSize:10,fontWeight:'700',letterSpacing:0.5,color:privilege.ready?accentColor('Mint',p.light):privilege.status==='Checking'?p.muted:privilege.status==='Unverified'?p.warning:p.danger}}>{privilege.status.toUpperCase()}</Copy>}/>
-   <Copy muted style={{fontSize:12,lineHeight:18}}>{privilege.ready?'Connected · hardware controls available':privilege.status==='Checking'?'Checking the selected access provider…':privilege.status==='Unverified'?'The access provider could not be verified. Check its connection.':'Not connected · Connect Shizuku or rootless ADB to enable supported controls.'}</Copy>
-   <Action primary title={privilege.ready?'Manage Access Domain':'Connect Access Domain'} icon="zap" onPress={()=>nav.navigate('PrivilegeProvider')}/>
+  <Surface style={{padding:18,gap:12,borderRadius:9999}}>
+   <Row title="Access Domain" icon="verified_user" iconColor={p.accent} accessibilityLabel={"Access Domain, "+privilege.status} tail={<Copy style={{fontSize:11,fontWeight:"700",color:privilege.ready?p.good:privilege.status==="Checking"?p.muted:p.danger}}>{privilege.ready?"ACTIVE":privilege.status.toUpperCase()}</Copy>}/>
+   <Action primary title={privilege.ready?"Manage access":"Activate access"} onPress={()=>nav.navigate("PrivilegeProvider")}/>
   </Surface>
   <ErrorText text={deviceError}/>{deviceError?<Action title="Retry device readings" onPress={()=>void refreshDevice()}/>:null}
  </PageScroll>;
-}
-const LiveGraph=React.memo(function LiveGraph({points}:{points:LivePoint[]}){
+}const LiveGraph=React.memo(function LiveGraph({points}:{points:LivePoint[]}){
  const {p}=useUI();const end=points[points.length-1]?.at??0,start=end-30000;
  const valid=points.filter(x=>x.fps!=null);
  const peak=Math.max(60,Math.ceil(Math.max(0,...valid.map(x=>x.fps!))/30)*30);
