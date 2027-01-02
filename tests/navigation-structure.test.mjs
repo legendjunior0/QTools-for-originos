@@ -43,7 +43,7 @@ assert.ok(history.includes("import {SessionGraphLandscapeScreen} from './Session
 assert.ok(landscape.includes("kind:'cpuUsage',label:'CPU %'")&&landscape.includes("kind:'cpuFrequency',label:'CPU MHz'")&&landscape.includes("kind:'interval',label:'Frame time'"));
 assert.ok(landscape.includes('compactSeries(item,kind)')&&landscape.includes('<ReportChart')&&!landscape.includes('DEFAULT_SERIES_MAP'),'Landscape graph must use real QTools report series, not sample data');
 assert.ok(landscape.includes('onKindChange(metric.kind)')&&landscape.includes('accessibilityState={{selected:active}}'));
-assert.ok(landscape.includes('Exit fullscreen graph')&&landscape.includes('0s–'+ 'elapsedLabel'));
+assert.ok(landscape.includes('Exit fullscreen graph')&&landscape.includes('elapsedLabel')&&landscape.includes('appLabel'));
 assert.ok(charts.includes('fullscreen?10:7')&&charts.includes('Pinch or drag to inspect samples'));
 assert.ok(charts.includes('stroke={s.color}')&&charts.includes('fill={s.color}'),'Landscape presentation must retain the existing graph renderer and upstream series colours');
 assert.ok(charts.includes('fullscreen?18:tall?6:16')&&charts.includes('fullscreen?{backgroundColor:p.bg,borderRadius:20'));
