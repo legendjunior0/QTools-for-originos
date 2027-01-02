@@ -100,7 +100,49 @@ const paths:Record<string,string>={
  play:'M7 4 L20 12 L7 20 Z',stop:'M6 6 H18 V18 H6 Z',
  check:'M5 12 L10 17 L20 7',plus:'M12 5 V19 M5 12 H19',
 };
-export function Glyph({name,size=20,color}:{name:string;size?:number;color?:string}){const {p}=useUI(),modern=modernIcon(name);if(modern){const tint=color??p.accent;return <Svg width={size} height={size} viewBox="0 0 256 256"><Path d={modern[0]} fill={tint} opacity={0.2}/><Path d={modern[1]} fill={tint}/></Svg>;}return <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={paths[name]??paths.info} fill="none" stroke={color??p.muted} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/></Svg>;}
+const materialAliases:Record<string,string>={
+ Home:'home',Tools:'grid_view',FPS:'show_chart',Settings:'tune',cpu:'memory',battery:'battery_charging_full',
+ games:'sports_esports','terminal-window':'terminal',terminal:'terminal',package:'apps',network:'cell_tower',
+ 'folder-open':'folder',sliders:'tune',shield:'verified_user',storage:'hard_drive',next:'chevron_right',
+ edit:'edit',search:'search',memory:'memory',code:'code',layers:'layers',flame:'flame',plus:'add'
+};
+const materialPaths:Record<string,string>={
+ smartphone:'M17 1H7C5.9 1 5 1.9 5 3v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm-1 18H8V5h8v14zm-2.5 2h-3v-1h3v1z',
+ chevron_right:'M9.29 6.71 13.88 11.3a1 1 0 0 1 0 1.4l-4.59 4.59L7.88 15.9 11.17 12 7.88 8.1z',
+ memory:'M19 7h-1V4h-2v3h-2V4h-2v3H9V4H7v3H6c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h1v3h2v-3h2v3h2v-3h2v3h2v-3h1c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zm0 10H6V9h13v8z',
+ developer_board:'M20 8h-2V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v2H4v2h2v4H4v2h2v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2h2v-2h-2v-4h2V8zm-4 10H8V6h8v12zm-6-9h4v6h-4z',
+ battery_charging_full:'M16 4h-1V2H9v2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H8V6h8v14zm-4.2-1.2 1.1-4.3H10l2.2-5.3-.9 4h2.8l-2.3 5.6z',
+ hard_drive:'M4 6c0-1.1.9-2 2-2h12c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2V6zm2 0v9h12V6H6zm0 11v1h12v-1H6zm2-2h2v-2H8v2zm6 0h2v-2h-2v2z',
+ edit:'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.04a1 1 0 0 0 0-1.41l-2.51-2.51a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 2-1.66z',
+ sports_esports:'M21 6H3a2 2 0 0 0-2 2v8.5a2.5 2.5 0 0 0 4.27 1.77L8.5 15h7l3.23 3.27A2.5 2.5 0 0 0 23 16.5V8a2 2 0 0 0-2-2zM7 13H5v-2H3v-2h2V7h2v2h2v2H7v2zm9-2a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm3 2a1 1 0 1 1 0-2 1 1 0 0 1 0 2z',
+ apps:'M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z',
+ terminal:'M3 4h18v16H3V4zm2 2v12h14V6H5zm2.4 2.1 4 3.9-4 3.9-1.4-1.4 2.6-2.5-2.6-2.5 1.4-1.4zm5.6 6.9h4v2h-4v-2z',
+ home:'M10 20v-6h4v6h5v-9h3L12 3 2 11h3v9h5z',
+ grid_view:'M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z',
+ show_chart:'M3 17.5 8.5 12l4 4L21 7.5V11h2V4h-7v2h3.6l-7.1 7.1-4-4L2 16.1z',
+ settings:'M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58-2-3.46-2.39.96a7.3 7.3 0 0 0-1.63-.95L14.78 3h-4l-.36 3.03c-.59.22-1.14.54-1.63.95L6.4 6.02l-2 3.46 2.03 1.58a6.5 6.5 0 0 0 0 1.88L4.4 14.52l2 3.46 2.39-.96c.49.4 1.04.73 1.63.95L10.78 21h4l.36-3.03c.59-.22 1.14-.54 1.63-.95l2.39.96 2-3.46-2.02-1.58zM12.78 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z',
+ tune:'M3 17h6v-2H3v2zm0-10v2h10V7H3zm14 12v-2h4v-2h-4v-2h-2v6h2zm-4-8h2V5h-2v2H3v2h10v2zm8-4V5h-6v2h6z',
+ search:'M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.71.71l.27.28v.78l5 5L20.49 19l-4.99-5zm-5 0A4.5 4.5 0 1 1 10.5 5a4.5 4.5 0 0 1 0 9z',
+ speed:'M12 4a9 9 0 0 0-9 9c0 2.1.72 4.03 1.93 5.56.38.48.97.75 1.58.75h11c.61 0 1.2-.27 1.58-.75A8.95 8.95 0 0 0 21 13a9 9 0 0 0-9-9zm0 2a7 7 0 0 1 6.92 6H5.08A7 7 0 0 1 12 6zm0 11a1.5 1.5 0 1 1 .01-3.01A1.5 1.5 0 0 1 12 17zm1-3 4.5-4.5-3.1 5.4a1.8 1.8 0 0 1-1.4-.9z',
+ auto_awesome:'M19 9.5 20.5 13 24 14.5 20.5 16 19 19.5 17.5 16 14 14.5 17.5 13 19 9.5zM9 2l2.2 5.3L16.5 9.5l-5.3 2.2L9 17l-2.2-5.3-5.3-2.2 5.3-2.2L9 2zm8 14 1.3 3.2L21.5 20.5l-3.2 1.3L17 25l-1.3-3.2-3.2-1.3 3.2-1.3L17 16z',
+ layers:'M12 2 1 8l11 6 9-4.91V16h2V8L12 2zm0 9.72L5.04 8 12 4.2 18.96 8 12 11.72zM3 12l9 5 9-5v2l-9 5-9-5v-2zm0 5 9 5 9-5v2l-9 5-9-5v-2z',
+ cell_tower:'M12 2 9 5h2v5.17a5.99 5.99 0 0 0-3.46 2.2l1.42 1.42A4 4 0 0 1 12 12a4 4 0 0 1 3.04 1.4l1.42-1.42A5.99 5.99 0 0 0 13 10.17V5h2l-3-3zm-7.07 8.07-1.41 1.41a12 12 0 0 0 0 16.97l1.41-1.41a10 10 0 0 1 0-14.14zm14.14 0a10 10 0 0 1 0 14.14l1.41 1.41a12 12 0 0 0 0-16.97l-1.41 1.42zM8 16l-1.41 1.41a8 8 0 0 0 0 11.31L8 27.3a6 6 0 0 1 0-8.49zm8 0v2.83a6 6 0 0 1 0 8.49l1.41 1.41a8 8 0 0 0 0-11.31L16 16zm-5-1h2v7h-2z',
+ folder:'M10 4H2v16h20V6H12l-2-2zm10 14H4V6h5.17l2 2H20v10z',
+ code:'m9.4 16.6-4.2-4.6 4.2-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0 4.2-4.6-4.2-4.6L16 6l6 6-6 6-1.4-1.4z',
+ verified_user:'M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 19.9c-4-1.3-7-5.7-7-9.9V6.3l7-3.1 7 3.1V11c0 4.2-3 8.6-7 9.9zM10.6 14.6 7.8 11.8l-1.4 1.4 4.2 4.2 7.5-7.5-1.4-1.4z',
+ flame:'M12 23c4.97 0 8-3.58 8-8.22 0-3.1-1.55-5.92-4.5-8.78-.24 2.2-1.08 3.92-2.5 5.12C12.8 7.3 10.9 4.55 8 2 8.2 6.7 5 9.5 5 14.55 5 19.3 8.12 23 12 23zm0-2c-2.1 0-4-2-4-4.65 0-1.7.8-3.4 2.35-5.1.1 2.2.9 3.45 2.15 4.35.95-.83 1.6-1.95 1.9-3.3 1.1 1.5 1.6 3.05 1.6 4.55 0 2.55-1.7 4.15-4 4.15z',
+ bolt:'M13 2 3 14h7l-1 8 10-12h-7l1-8z',
+ add:'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
+};
+export function Glyph({name,size=20,color}:{name:string;size?:number;color?:string}){
+ const {p}=useUI();
+ const key=materialAliases[name]??(name.startsWith('material:')?name.slice(9):undefined);
+ const material=key?materialPaths[key]:undefined;
+ if(material){const tint=color??p.accent;return <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={material} fill={tint} fillRule="evenodd"/></Svg>;}
+ const modern=modernIcon(name);
+ if(modern){const tint=color??p.accent;return <Svg width={size} height={size} viewBox="0 0 256 256"><Path d={modern[0]} fill={tint} opacity={0.2}/><Path d={modern[1]} fill={tint}/></Svg>;}
+ return <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={paths[name]??paths.info} fill="none" stroke={color??p.muted} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/></Svg>;
+}
 export function Copy({children,muted=false,style}:{children:React.ReactNode;muted?:boolean;style?:StyleProp<TextStyle>}){const {p}=useUI();return <Text style={[{fontSize:15,color:muted?p.muted:p.ink},style]}>{children}</Text>;}
 export function Section({children}:{children:React.ReactNode}){return <Copy style={{fontSize:16,fontWeight:'600',letterSpacing:-0.2,marginTop:8}}>{children}</Copy>;}
 export function Surface({children,style}:{children:React.ReactNode;style?:StyleProp<ViewStyle>}){const {p}=useUI();return <View style={[{backgroundColor:p.surface,borderRadius:24,padding:16,gap:14},style]}>{children}</View>;}

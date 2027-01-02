@@ -22,7 +22,7 @@ export function FontProvider({children}:{children:React.ReactNode}){
 function defaultFace(style:TextStyle|undefined){
  const weight=style?.fontWeight==='bold'?700:Number(style?.fontWeight??400),size=Number(style?.fontSize??15);
  if(style?.fontVariant?.includes('tabular-nums'))return weight>=600?MONO_BOLD:MONO;
- if(size>=18&&weight>=600)return HEADING;
+ if(size>=16&&weight>=600)return HEADING;
  return BODY;
 }
 export const Text=React.forwardRef<React.ElementRef<typeof NativeText>,TextProps>(function AppText({style,...props},ref){

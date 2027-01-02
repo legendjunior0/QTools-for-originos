@@ -8,10 +8,13 @@ export const ROOT_HEADER_FADE_HEIGHT=24;
 export const communityLinks={support:'https://t.me/+nTutbLVD6fo3NTZl',channel:'https://t.me/+kvlRCoPVxHVlOTA1',donate:'https://t.me/c/2112511839/1235'} as const;
 export const shortcutIds=['Games','BatteryMonitor','RamMonitor','Shell','MonsterMode','NetworkLock','FileManager','AppManager','RefreshRate','GameMode','FrameEngine','ApkEditor','FPS','SystemTweaks','RamBoost'] as const;
 export type ShortcutId=typeof shortcutIds[number];
-export const defaultShortcuts:ShortcutId[]=['Games','BatteryMonitor','RamMonitor','Shell'];
+export const defaultShortcuts:ShortcutId[]=['Shell','Games','AppManager','SystemTweaks'];
 export function quickShortcuts(raw:unknown):ShortcutId[]{
  if(!Array.isArray(raw))return [...defaultShortcuts];
- return [...new Set(raw.filter((x):x is ShortcutId=>shortcutIds.includes(x as ShortcutId)))].slice(0,4);
+ const clean=[...new Set(raw.filter((x):x is ShortcutId=>shortcutIds.includes(x as ShortcutId)))].slice(0,4);
+ const previousDefault:ShortcutId[]=['Games','BatteryMonitor','RamMonitor','Shell'];
+ if(clean.length===previousDefault.length&&previousDefault.every((id,index)=>clean[index]===id))return [...defaultShortcuts];
+ return clean;
 }
 export type Preferences={mode:Mode;accent:Accent;haptics:boolean;quickAccess?:ShortcutId[]};
 export const defaults:Preferences={mode:'AMOLED',accent:'Ice',haptics:true,quickAccess:[...defaultShortcuts]};

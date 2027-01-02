@@ -50,7 +50,7 @@ export function FloatingDock<T extends string>({items,selected,onSelect,position
  return <View pointerEvents="box-none" onLayout={onTopChange?e=>onTopChange(e.nativeEvent.layout.y):undefined} style={{position:'absolute',left:16,right:16,bottom,zIndex:10}}>
   <View onLayout={onHeightChange?e=>onHeightChange(e.nativeEvent.layout.height):undefined} style={{backgroundColor:p.surface,borderRadius:999,padding:5}}>
    <View onLayout={e=>{const next=e.nativeEvent.layout.width;if(next!==width){if(dragging.current){dragging.current=false;latest.current.gesture.finish(0,0,true);}setWidth(next);}}} style={{flexDirection:'row',alignItems:'stretch'}} {...pan.panHandlers}>
-    {cell>0?<Animated.View pointerEvents="none" style={{position:'absolute',top:0,bottom:0,left:0,width:cell,transform:[{translateX:x}],backgroundColor:p.raised,borderRadius:999}}/>:null}
+    {cell>0?<Animated.View pointerEvents="none" style={{position:'absolute',top:0,bottom:0,left:0,width:cell,transform:[{translateX:x}],backgroundColor:p.accent+'24',borderRadius:999}}/>:null}
     {items.map((tab,i)=><Pressable key={tab} accessibilityRole="tab" accessibilityState={{selected:selected===tab}} onPress={()=>{if(!dragging.current)onSelect(tab);}} style={{flex:1,minHeight:58,minWidth:0,alignItems:'center',justifyContent:'center',gap:3,paddingVertical:6}}><NavIcon name={icons?.[i]??tab} size={items.length>4?22:24} color={selected===tab?p.accent:p.muted} active={selected===tab} animate={!icons&&items.length===4&&items[0]==='Home'}/><Copy style={{fontSize:items.length>4?10:12,lineHeight:16,fontWeight:selected===tab?'600':'500',color:selected===tab?p.accent:p.muted}}>{tab}</Copy></Pressable>)}
    </View>
   </View>
