@@ -373,7 +373,7 @@ assert.ok(!redesignedTools.includes("nav.navigate('Games')")&&screens.includes("
 assert.ok(redesignedTools.includes('<PageScroll padding={18} docked>')&&!redesignedTools.includes('placeholder="Search tools…"')&&redesignedTools.includes('placeholder="Search tools, ADB, CoreSync..."')&&redesignedTools.includes('groups.map'));
 assert.ok(!redesignedTools.includes("position:'absolute'")&&!screens.includes('toolsSearchBottom')&&!screens.includes('searchBottom={searchBottom}'));
 assert.ok(screens.includes('<FloatingNav selected={tab} onSelect={choose} position={pager.position} gesture={pager.dock}/>'));
-assert.ok(redesignedTools.includes('backgroundColor:p.surface')&&redesignedTools.includes('const feature=')&&redesignedTools.includes('backgroundColor:p.accent,borderRadius:22')&&app.includes("status==='BETA'?p.danger:p.warning"));
+assert.ok(redesignedTools.includes('backgroundColor:p.surface')&&redesignedTools.includes('const feature=')&&redesignedTools.includes('borderRadius:22,backgroundColor:p.accent')&&app.includes("status==='BETA'?p.danger:p.warning"));
 assert.ok(redesignedTools.includes('toolRows(items,columns)')&&redesignedTools.includes("alignItems:'stretch',gap:12")&&redesignedTools.includes('minHeight:137'));
 assert.ok(redesignedTools.includes('toolColumnCount(')&&redesignedTools.includes('fontScale')&&redesignedTools.includes('minWidth:0'));
 assert.ok(redesignedTools.includes("side:'iQOO Neo 10'")&&redesignedTools.includes("tag:'EXCLUSIVE'")&&redesignedTools.includes("subtitle:'Open Ultra Monster Mode'")&&redesignedTools.includes('CPU & memory performance profiles'));
