@@ -134,8 +134,9 @@ internal class FrameTracker {
         val match = times.binarySearch(old)
         val first = if (match >= 0) match + 1 else -match - 1
         if (first >= times.size) {
+            // The overlapping buffer contains no new presentations. This is a
+            // stale/unchanged sample, not evidence of an idle gap.
             fps = 0.0
-            idleSamples++
             return
         }
 

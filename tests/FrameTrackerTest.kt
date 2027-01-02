@@ -91,7 +91,9 @@ class FrameTrackerTest {
         val next = PresentationFrameList(period, listOf(base, base + period, base + period * 5))
         t.accept(next)
         assertEquals(1L, t.stutters)
-        assertEquals(2L, t.frames)
+        // First presentation batch establishes the session baseline.
+        // Only the newly observed interval in the overlapping batch is counted.
+        assertEquals(1L, t.frames)
         val resumed = PresentationFrameList(period, listOf(base + period * 5, base + period * 6,
             base + 600_000_000L, base + 600_000_000L + period * 4))
         t.accept(resumed)
