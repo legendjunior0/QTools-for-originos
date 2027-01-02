@@ -2,7 +2,8 @@ import React,{useMemo,useState} from 'react';
 import {Pressable,ScrollView,View,useWindowDimensions} from 'react-native';
 import {Copy,Glyph,useUI} from './Design';
 import {ReportChart} from './ReportCharts';
-import {ReportSession,ReportKind,Window,chartTitles,compactSeries,clusterReportKind,elapsed,fmt,finite,normalizeWindow} from './ReportModel';
+import {chartTitles,compactSeries,clusterReportKind,elapsed,fmt,finite,normalizeWindow} from './ReportModel';
+import type {ReportSession,ReportKind,Window} from './ReportModel';
 
 type MetricOption={kind:ReportKind;label:string;title:string};
 const METRICS:MetricOption[]=[
