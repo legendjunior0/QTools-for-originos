@@ -38,7 +38,7 @@ function HardwareBar({amount,color}:{amount:number|null;color:string}){
 }
 function HardwareTile({label,value,topValue,topColor,amount,color,footer,kind,onPress}:{label:string;value:string;topValue:string;topColor?:string;amount:number|null;color:string;footer?:string;kind:'cpu'|'standard';onPress:()=>void}){
  const {p,tap}=useUI();
- return <Pressable accessibilityRole="button" onPress={()=>{tap();onPress();}} style={({pressed})=>({flex:1,minWidth:0,minHeight:138,paddingHorizontal:18,paddingVertical:17,borderRadius:22,backgroundColor:p.surface,gap:8,opacity:pressed?.72:1})}>
+ return <Pressable accessibilityRole="button" onPress={()=>{tap();onPress();}} style={({pressed})=>({flex:1,minWidth:0,minHeight:138,paddingHorizontal:18,paddingVertical:17,borderRadius:22,backgroundColor:p.surface,gap:8,opacity:pressed ? .72 : 1})}>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6}}>
    <Copy muted style={{fontSize:13,fontWeight:'700',letterSpacing:.55}}>{label}</Copy>
    <Copy style={{fontSize:13,fontWeight:'600',fontVariant:['tabular-nums'],color:topColor??p.accent}}>{topValue}</Copy>
@@ -94,7 +94,7 @@ function QuickAccess({nav,openFps,openTools}:{nav:Nav;openFps:()=>void;openTools
    <Pressable accessibilityRole="button" onPress={openTools} style={{minHeight:38,justifyContent:'center',paddingLeft:10}}><Copy style={{fontSize:14,fontWeight:'600',color:p.accent}}>All tools</Copy></Pressable>
   </View>
   <View style={{flexDirection:'row',gap:10}}>
-   {Array.from({length:4},(_,i)=>selected[i]).map((id,i)=><Pressable key={i} accessibilityRole="button" accessibilityLabel={id?shortcutInfo[id].label:'Add shortcut'} onPress={()=>{tap();id?open(id):edit();}} style={({pressed})=>({flex:1,minWidth:0,minHeight:72,paddingHorizontal:4,paddingVertical:9,borderRadius:25,backgroundColor:p.surface,alignItems:'center',justifyContent:'center',gap:6,opacity:pressed?.7:1})}>
+   {Array.from({length:4},(_,i)=>selected[i]).map((id,i)=><Pressable key={i} accessibilityRole="button" accessibilityLabel={id?shortcutInfo[id].label:'Add shortcut'} onPress={()=>{tap();id?open(id):edit();}} style={({pressed})=>({flex:1,minWidth:0,minHeight:72,paddingHorizontal:4,paddingVertical:9,borderRadius:25,backgroundColor:p.surface,alignItems:'center',justifyContent:'center',gap:6,opacity:pressed ? .7 : 1})}>
     <Glyph name={id?shortcutInfo[id].icon:'plus'} color={id==='SystemTweaks'?'#F39DB7':id==='AppManager'?'#C6AEFF':id==='Games'?'#67E4B1':p.accent} size={26}/>
     <Copy style={{fontSize:13,fontWeight:'600',textAlign:'center'}}>{quickLabel(id)}</Copy>
    </Pressable>)}
@@ -103,8 +103,8 @@ function QuickAccess({nav,openFps,openTools}:{nav:Nav;openFps:()=>void;openTools
   <Modal visible={editing} transparent animationType="none" onRequestClose={()=>setEditing(false)}><View style={{flex:1,backgroundColor:'#00000080',justifyContent:'flex-end'}}><Pressable accessibilityLabel="Cancel shortcut editing" style={{flex:1}} onPress={()=>setEditing(false)}/><View style={{backgroundColor:p.surface,borderTopLeftRadius:24,borderTopRightRadius:24,padding:16,paddingBottom:16+inset.bottom,maxHeight:'85%',gap:12}} accessibilityViewIsModal>
    <Copy style={{fontSize:20,fontWeight:'600'}}>Customize shortcuts</Copy><Copy muted>Select up to four tools · {draft.length}/4 selected</Copy>
    <ScrollView keyboardShouldPersistTaps="handled" style={{flexGrow:0}} contentContainerStyle={{gap:4}}>
-    {(Object.keys(shortcutInfo) as ShortcutId[]).map(id=>{const checked=draft.includes(id),disabled=!checked&&draft.length>=4;return <Pressable key={id} accessibilityRole="checkbox" accessibilityState={{checked,disabled}} disabled={disabled} onPress={()=>{tap();setDraft(old=>old.includes(id)?old.filter(x=>x!==id):old.length<4?[...old,id]:old);}} style={{flexDirection:'row',alignItems:'center',gap:12,minHeight:48,opacity:disabled?.45:1}}><Glyph name={shortcutInfo[id].icon} color={p.accent} size={24}/><Copy style={{flex:1}}>{shortcutInfo[id].label}</Copy><View style={{width:22,height:22,borderWidth:1,borderColor:checked?p.accent:p.muted,borderRadius:5,backgroundColor:checked?p.accent:'transparent',alignItems:'center',justifyContent:'center'}}>{checked?<Glyph name="check" color={p.onAccent} size={16}/>:null}</View></Pressable>;})}
-    {draft.length>1?<><Divider/><Copy muted>Shortcut order</Copy>{draft.map((id,i)=><View key={id} style={{flexDirection:'row',alignItems:'center',minHeight:48,gap:8}}><Copy style={{flex:1}}>{i+1}. {shortcutInfo[id].label}</Copy>{[-1,1].map(d=><Pressable key={d} accessibilityRole="button" accessibilityLabel={'Move '+shortcutInfo[id].label+(d<0?' up':' down')} accessibilityState={{disabled:i+d<0||i+d>=draft.length}} disabled={i+d<0||i+d>=draft.length} onPress={()=>move(i,d)} style={{width:48,height:48,alignItems:'center',justifyContent:'center',opacity:i+d<0||i+d>=draft.length?.3:1}}><Glyph name={d<0?'up':'down'}/></Pressable>)}</View>)}</>:null}
+    {(Object.keys(shortcutInfo) as ShortcutId[]).map(id=>{const checked=draft.includes(id),disabled=!checked&&draft.length>=4;return <Pressable key={id} accessibilityRole="checkbox" accessibilityState={{checked,disabled}} disabled={disabled} onPress={()=>{tap();setDraft(old=>old.includes(id)?old.filter(x=>x!==id):old.length<4?[...old,id]:old);}} style={{flexDirection:'row',alignItems:'center',gap:12,minHeight:48,opacity:disabled ? .45 : 1}}><Glyph name={shortcutInfo[id].icon} color={p.accent} size={24}/><Copy style={{flex:1}}>{shortcutInfo[id].label}</Copy><View style={{width:22,height:22,borderWidth:1,borderColor:checked?p.accent:p.muted,borderRadius:5,backgroundColor:checked?p.accent:'transparent',alignItems:'center',justifyContent:'center'}}>{checked?<Glyph name="check" color={p.onAccent} size={16}/>:null}</View></Pressable>;})}
+    {draft.length>1?<><Divider/><Copy muted>Shortcut order</Copy>{draft.map((id,i)=><View key={id} style={{flexDirection:'row',alignItems:'center',minHeight:48,gap:8}}><Copy style={{flex:1}}>{i+1}. {shortcutInfo[id].label}</Copy>{[-1,1].map(d=><Pressable key={d} accessibilityRole="button" accessibilityLabel={'Move '+shortcutInfo[id].label+(d<0?' up':' down')} accessibilityState={{disabled:i+d<0||i+d>=draft.length}} disabled={i+d<0||i+d>=draft.length} onPress={()=>move(i,d)} style={{width:48,height:48,alignItems:'center',justifyContent:'center',opacity:i+d<0||i+d>=draft.length ? .3 : 1}}><Glyph name={d<0?'up':'down'}/></Pressable>)}</View>)}</>:null}
    </ScrollView><View style={{flexDirection:'row',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}><Action title="Reset" onPress={()=>setDraft([...defaultShortcuts])}/><Action title="Cancel" onPress={()=>setEditing(false)}/><Action title="Save" primary onPress={()=>{save({quickAccess:[...draft]});setEditing(false);}}/></View>
   </View></View></Modal>
  </>;
@@ -120,10 +120,10 @@ function DeviceHero({device,onPress}:{device:Record<string,unknown>|null;onPress
  const {p,prefs}=useUI();
  const deviceId=String(device?.device??'').toLowerCase();
  const friendly=deviceId==='vivo i2405'?'iQOO Neo 10':String(device?.device??'iQOO Neo 10');
- const soc=String(device?.soc??'SM8735').replace(/^QTI\\s+/i,'');
+ const soc=String(device?.soc??'SM8735').replace(/^QTI\s+/i,'');
  const os=String(device?.os??'Android 17');
  const heroBg=p.light?'#E4F1F4':({Ice:'#172F35',Mint:'#17342D',Violet:'#29213B',Amber:'#352C1C',Rose:'#35212A',Monochrome:'#242424'} as Record<string,string>)[prefs.accent];
- return <Pressable accessibilityRole="button" accessibilityLabel="Device overview and QTools Domain" onPress={onPress} style={({pressed})=>({minHeight:130,paddingHorizontal:23,paddingVertical:19,borderRadius:28,backgroundColor:heroBg,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,opacity:pressed?.88:1})}>
+ return <Pressable accessibilityRole="button" accessibilityLabel="Device overview and QTools Domain" onPress={onPress} style={({pressed})=>({minHeight:130,paddingHorizontal:23,paddingVertical:19,borderRadius:28,backgroundColor:heroBg,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,opacity:pressed ? .88 : 1})}>
   <View style={{flex:1,minWidth:0,gap:5}}>
    <Copy style={{fontSize:13,fontWeight:'700',letterSpacing:.85,color:p.accent}}>ORIGINOS · ROOTLESS</Copy>
    <Copy style={{fontSize:31,lineHeight:37,fontWeight:'700',letterSpacing:-.6,flexShrink:1}}>{friendly}</Copy>
@@ -141,7 +141,7 @@ function AccessDomainCard({ready,status,onPress}:{ready:boolean;status:string;on
  const {p,tap}=useUI();
  const state=ready?'Active':status==='Checking'?'Checking':status==='Unverified'?'Unverified':'Inactive';
  const dot=ready?p.good:status==='Checking'?p.muted:p.danger;
- return <Pressable accessibilityRole="button" accessibilityLabel={'QTools Domain, '+state+'. Manage access'} onPress={()=>{tap();onPress();}} style={({pressed})=>({minHeight:82,paddingHorizontal:18,paddingVertical:13,borderRadius:38,backgroundColor:p.surface,flexDirection:'row',alignItems:'center',gap:13,opacity:pressed?.75:1})}>
+ return <Pressable accessibilityRole="button" accessibilityLabel={'QTools Domain, '+state+'. Manage access'} onPress={()=>{tap();onPress();}} style={({pressed})=>({minHeight:82,paddingHorizontal:18,paddingVertical:13,borderRadius:38,backgroundColor:p.surface,flexDirection:'row',alignItems:'center',gap:13,opacity:pressed ? .75 : 1})}>
   <View style={{width:48,height:48,borderRadius:24,backgroundColor:p.accent+'20',alignItems:'center',justifyContent:'center',flexShrink:0}}><Glyph name="verified_user" color={p.accent} size={23}/></View>
   <View style={{flex:1,minWidth:0,gap:3}}>
    <Copy style={{fontSize:18,fontWeight:'600'}}>QTools Domain</Copy>
@@ -212,12 +212,12 @@ function Tools({nav}:{nav:Nav}){
  const icon=(card:ToolCard,small=false)=><View style={{width:small?38:42,height:small?38:42,borderRadius:999,backgroundColor:card.tint+'18',alignItems:'center',justifyContent:'center',flexShrink:0}}><Glyph name={card.icon} color={card.tint} size={small?20:22}/></View>;
  const description=(card:ToolCard,grid=false)=><View style={{gap:4,minWidth:0}}><Copy style={{fontWeight:'600',fontSize:16,lineHeight:20,...(grid?{minHeight:20*titleLines}:{} )}}>{card.name}</Copy><Copy muted style={{fontSize:13,lineHeight:17,...(grid?{minHeight:17*(columns===2?2:1)}:{})}}>{card.subtitle}</Copy></View>;
  const filteredGroup=(group:{names:string[]})=>group.names.flatMap(name=>filtered.filter(card=>card.name===name));
- const feature=(card:ToolCard)=><Pressable key={card.name} accessibilityRole="button" accessibilityLabel={card.name+', exclusive'} onPress={()=>open(card)} style={({pressed})=>({minHeight:98,borderRadius:22,backgroundColor:p.accent,paddingHorizontal:17,paddingVertical:14,flexDirection:'row',alignItems:'center',gap:13,opacity:pressed?.78:1})}>
+ const feature=(card:ToolCard)=><Pressable key={card.name} accessibilityRole="button" accessibilityLabel={card.name+', exclusive'} onPress={()=>open(card)} style={({pressed})=>({minHeight:98,borderRadius:22,backgroundColor:p.accent,paddingHorizontal:17,paddingVertical:14,flexDirection:'row',alignItems:'center',gap:13,opacity:pressed ? .78 : 1})}>
   <View style={{width:48,height:48,borderRadius:24,backgroundColor:p.onAccent+'16',alignItems:'center',justifyContent:'center'}}><Glyph name={card.icon} color={p.onAccent} size={26}/></View>
   <View style={{flex:1,minWidth:0,gap:3}}><Copy style={{fontSize:11,fontWeight:'700',letterSpacing:.65,color:p.onAccent}}>{card.tag}</Copy><Copy style={{fontSize:17,fontWeight:'700',color:p.onAccent}}>{card.name}</Copy><Copy style={{fontSize:13,color:p.onAccent}}>{card.subtitle}</Copy></View>
   <Glyph name="chevron_right" color={p.onAccent} size={22}/>
  </Pressable>;
- const single=(card:ToolCard)=><Pressable key={card.name} accessibilityRole="button" accessibilityLabel={card.name} onPress={()=>open(card)} style={({pressed})=>({minHeight:70,borderRadius:20,backgroundColor:p.surface,paddingHorizontal:13,paddingVertical:11,flexDirection:'row',alignItems:'center',gap:12,opacity:pressed?.72:1})}>
+ const single=(card:ToolCard)=><Pressable key={card.name} accessibilityRole="button" accessibilityLabel={card.name} onPress={()=>open(card)} style={({pressed})=>({minHeight:70,borderRadius:20,backgroundColor:p.surface,paddingHorizontal:13,paddingVertical:11,flexDirection:'row',alignItems:'center',gap:12,opacity:pressed ? .72 : 1})}>
   {icon(card)}<View style={{flex:1,minWidth:0}}>{description(card)}</View>
   <Glyph name="chevron_right" color={p.muted} size={20}/>
  </Pressable>;
@@ -244,7 +244,7 @@ function Tools({nav}:{nav:Nav}){
     if(group.layout==='monitor')return <View key={group.name} style={{gap:11}}>
      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Copy muted style={{fontSize:12,fontWeight:'700',letterSpacing:1.1}}>MONITORING</Copy><Copy muted style={{fontSize:12}}>Live</Copy></View>
      <View style={{flexDirection:columns===2?'row':'column',gap:12}}>
-      {items.map(card=><Pressable key={card.name} accessibilityRole="button" accessibilityLabel={card.name} onPress={()=>open(card)} style={({pressed})=>({flex:1,minWidth:0,minHeight:126,borderRadius:20,backgroundColor:p.surface,padding:14,gap:10,opacity:pressed?.72:1})}>
+      {items.map(card=><Pressable key={card.name} accessibilityRole="button" accessibilityLabel={card.name} onPress={()=>open(card)} style={({pressed})=>({flex:1,minWidth:0,minHeight:126,borderRadius:20,backgroundColor:p.surface,padding:14,gap:10,opacity:pressed ? .72 : 1})}>
        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6}}>{icon(card,true)}<Copy style={{fontSize:12,fontVariant:['tabular-nums'],color:card.tint}}>{card.name==='Battery Monitor'?(hardware.temperature==null?'-':hardwareValue(hardware.temperature,1)+'°C'):(hardware.memory.percent==null?'-':hardwareValue(hardware.memory.percent,0)+'%')}</Copy></View>
        {description(card)}
       </Pressable>)}
@@ -252,7 +252,7 @@ function Tools({nav}:{nav:Nav}){
     </View>;
     if(group.layout==='list')return <View key={group.name} style={{gap:10}}>
      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Copy muted style={{fontSize:12,fontWeight:'700',letterSpacing:1.1}}>GAMING &amp; PERFORMANCE</Copy><Copy muted style={{fontSize:12}}>{group.side}</Copy></View>
-     <View style={{gap:8}}>{items.map(card=><Pressable key={card.name} accessibilityRole="button" accessibilityLabel={card.name} onPress={()=>open(card)} style={({pressed})=>({minHeight:61,borderRadius:20,backgroundColor:p.surface,paddingHorizontal:12,paddingVertical:9,flexDirection:'row',alignItems:'center',gap:12,opacity:pressed?.72:1})}>
+     <View style={{gap:8}}>{items.map(card=><Pressable key={card.name} accessibilityRole="button" accessibilityLabel={card.name} onPress={()=>open(card)} style={({pressed})=>({minHeight:61,borderRadius:20,backgroundColor:p.surface,paddingHorizontal:12,paddingVertical:9,flexDirection:'row',alignItems:'center',gap:12,opacity:pressed ? .72 : 1})}>
       {icon(card,true)}<View style={{flex:1,minWidth:0}}>{description(card)}</View><Glyph name="chevron_right" color={p.muted} size={19}/>
      </Pressable>)}</View>
     </View>;
@@ -260,7 +260,7 @@ function Tools({nav}:{nav:Nav}){
      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Copy muted style={{fontSize:12,fontWeight:'700',letterSpacing:1.1}}>SYSTEM UTILITIES</Copy><Copy muted style={{fontSize:12,fontVariant:['tabular-nums']}}>{group.side}</Copy></View>
      <View style={{gap:12}}>
       {toolRows(items,columns).map(row=><View key={row[0].name} style={{flexDirection:'row',alignItems:'stretch',gap:12}}>
-       {row.map(card=><View key={card.name} style={gridColumn}><Pressable accessibilityRole="button" accessibilityLabel={card.name} onPress={()=>open(card)} style={({pressed})=>({minHeight:137,minWidth:0,backgroundColor:p.surface,borderRadius:22,padding:16,gap:11,opacity:pressed?.72:1})}>
+       {row.map(card=><View key={card.name} style={gridColumn}><Pressable accessibilityRole="button" accessibilityLabel={card.name} onPress={()=>open(card)} style={({pressed})=>({minHeight:137,minWidth:0,backgroundColor:p.surface,borderRadius:22,padding:16,gap:11,opacity:pressed ? .72 : 1})}>
         {icon(card)}
         {description(card,true)}
        </Pressable></View>)}

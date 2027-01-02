@@ -104,7 +104,7 @@ const materialAliases:Record<string,string>={
  Home:'home',Tools:'grid_view',FPS:'show_chart',Settings:'tune',cpu:'memory',battery:'battery_charging_full',
  games:'sports_esports','terminal-window':'terminal',terminal:'terminal',package:'apps',network:'cell_tower',
  'folder-open':'folder',sliders:'tune',shield:'verified_user',storage:'hard_drive',next:'chevron_right',
- edit:'edit',search:'search',memory:'memory',code:'code',layers:'layers',flame:'flame',plus:'add'
+ edit:'edit',search:'search',memory:'memory',code:'code',layers:'layers',flame:'flame',plus:'add',bolt:'bolt'
 };
 const materialPaths:Record<string,string>={
  smartphone:'M17 1H7C5.9 1 5 1.9 5 3v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm-1 18H8V5h8v14zm-2.5 2h-3v-1h3v1z',
