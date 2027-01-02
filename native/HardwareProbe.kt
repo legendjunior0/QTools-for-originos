@@ -9,20 +9,35 @@ internal interface HardwareFiles {
     fun names(path:String):List<String>
     fun canonical(path:String):String
 }
-internal object SystemHardwareFiles:HardwareFiles {
-    override fun read(path:String,maxChars:Int):String? = File(path).bufferedReader().use { reader ->
-        val buf=CharArray(1024);val result=StringBuilder()
-        while(true){
-            val n=reader.read(buf)
-            if(n<0)break
-            if(n==0)break
-            if(result.length+n>maxChars)return@use null
-            result.append(buf,0,n)
+internal object SystemHardwareFiles:HardwareFiles,AutoCloseable {
+    private val handles=object:LinkedHashMap<String,java.io.RandomAccessFile>(128,0.75f,true){
+        override fun removeEldestEntry(eldest:MutableMap.MutableEntry<String,java.io.RandomAccessFile>?):Boolean{
+            val remove=size>512
+            if(remove)runCatching{eldest?.value?.close()}
+            return remove
         }
-        result.toString().trim().takeIf { it.isNotEmpty() }
+    }
+    @Synchronized override fun read(path:String,maxChars:Int):String? {
+        val file=try{handles[path]?:java.io.RandomAccessFile(path,"r").also{handles[path]=it}}
+            catch(e:Exception){handles.remove(path)?.let{runCatching{it.close()}};throw e}
+        return try{
+            file.seek(0L)
+            val result=StringBuilder()
+            while(true){
+                val line=file.readLine()?:break
+                if(result.length+line.length+1>maxChars)return null
+                if(result.isNotEmpty())result.append('\\n')
+                result.append(line)
+            }
+            result.toString().trim().takeIf{it.isNotEmpty()}
+        }catch(e:Exception){
+            handles.remove(path)?.let{runCatching{it.close()}}
+            throw e
+        }
     }
     override fun names(path:String)=File(path).list()?.sorted()?.take(256).orEmpty()
     override fun canonical(path:String)=File(path).canonicalPath
+    @Synchronized override fun close(){handles.values.forEach{runCatching{it.close()}};handles.clear()}
 }
 
 /** Read-only, bounded discovery. A missing or denied file never becomes a numeric zero. */
@@ -41,6 +56,7 @@ internal class HardwareProbe(private val clock: () -> Long, private val source: 
     private val cpuRoot = "/sys/devices/system/cpu"
     private val kgsl = "/sys/class/kgsl/kgsl-3d0"
     private val whitespace = Regex("\\s+")
+    fun close(){ if(files is AutoCloseable) runCatching{files.close()} }
     private fun read(path: String, maxChars: Int = 65536): String? {
         val now = clock()
         if ((deniedUntil[path] ?: -1L) > now || (missingUntil[path] ?: -1L) > now) return null
@@ -307,7 +323,13 @@ internal class HardwareProbe(private val clock: () -> Long, private val source: 
         r.put("batterySupply",supply.substringAfterLast('/'))
         r.put("batteryMaxVoltage",n("$supply/voltage_max_design",1e6,1.0,20.0,true),listOf("$supply/voltage_max_design"))
         // Dynamic fallback only from the system battery supply, not an unrelated cell.
-        val batteryVoltage=n("$base/voltage_now",1e6,1.0,20.0)
+        val rawBatteryVoltage=n("$base/voltage_now",1e6,1.0,20.0)
+        val designVoltage=n("$base/voltage_max_design",1e6,1.0,20.0,true)
+            ?: n("$supply/voltage_max_design",1e6,1.0,20.0,true)
+        // Some dual-cell PMICs expose one-cell voltage while reporting pack design voltage.
+        // Correct only that identifiable mismatch; do not double a pack-level voltage.
+        val batteryVoltage=if(rawBatteryVoltage!=null&&designVoltage!=null&&designVoltage>7.0&&rawBatteryVoltage<7.0)
+            rawBatteryVoltage*2.0 else rawBatteryVoltage
         val batteryCurrent=n("$base/current_now",1000.0,-30000.0,30000.0)
         r.put("batteryC",HardwareMath.temp(read("$base/temp"),10.0),listOf("$base/temp"))
         r.put("batteryPercent",n("$base/capacity",1.0,0.0,100.0),listOf("$base/capacity"))
