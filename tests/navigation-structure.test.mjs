@@ -150,7 +150,7 @@ assert.ok(pager.includes('useNativeDriver:true')&&floating.includes('onPanRespon
 assert.ok(screens.includes('<FloatingNav selected={tab}')&&screens.includes('<QuickAccess nav={nav}')&&screens.includes('quickShortcuts(prefs.quickAccess)'));
 assert.ok(screens.includes('position={pager.position} gesture={pager.dock}')&&floating.includes('Animated.multiply(position,cell)')&&pager.includes('position.interpolate(pageTranslation(index,width,presentation))'));
 assert.equal((pager.match(/Animated\.timing\(/g)||[]).length,1);
-assert.ok(floating.includes('Animated.timing(progress,')&&floating.includes('useNativeDriver:true')&&!floating.includes('Animated.timing(position,')&&pager.includes('duration:TAB_SLIDE_MS,easing:Easing.out(Easing.cubic)')&&swipe.includes('TAB_SLIDE_MS=280'));
+assert.ok(floating.includes('Animated.spring(progress,')&&floating.includes('useNativeDriver:true')&&!floating.includes('Animated.timing(position,')&&pager.includes('duration:TAB_SLIDE_MS,easing:Easing.out(Easing.cubic)')&&swipe.includes('TAB_SLIDE_MS=280'));
 assert.ok(pager.includes("phase.current.kind==='idle'")&&pager.includes("drag.source!==source")&&pager.includes('serial.current!==id')&&pager.includes('if(finished)complete(target);else reset()'));
 assert.ok(pager.includes('if(!focused)reset()')&&pager.includes("if(s!=='active')reset()")&&pager.includes("widthRef.current>0&&phase.current.kind!=='idle'"));
 assert.ok(pager.includes('swipeInside(touch.current.x,latest.current.windowWidth)')&&pager.includes("intent==='vertical'")&&pager.includes('g.numberActiveTouches!==1')&&pager.includes("finish('page',0,0,true)")&&pager.includes("dragTab(committed.current,g.dx,widthRef.current,count,'page')!==committed.current"));
