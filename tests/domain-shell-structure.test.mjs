@@ -42,6 +42,6 @@ const hardware=read('src/HardwareDetails.tsx');
 const tile=settings.slice(settings.indexOf('function HardwareTile'),settings.indexOf('const shortcutInfo'));
 assert.ok(!hardware.includes('Unavailable readings')&&!hardware.includes('Shizuku permissions')&&!hardware.includes('Hardware polling pauses outside this page.'));
 assert.ok(hardware.includes('Thermal sensors')&&hardware.includes('graphAvailable')&&hardware.includes('available.map'));
-const liveHardware=settings.slice(settings.indexOf('function LiveHardware'),settings.indexOf('const shortcutInfo'));\nassert.ok(!tile.includes('borderBottom')&&!tile.includes('Sampling…')&&tile.includes('HardwareBar amount={amount}')&&liveHardware.includes('right={h.cpu==null?"—":hardwareValue(h.cpu,0)+"%"}'));
+assert.ok(!tile.includes('borderBottom')&&!tile.includes('Sampling…')&&tile.includes('HardwareBar amount={amount}')&&settings.slice(settings.indexOf('function LiveHardware'),settings.indexOf('const shortcutInfo')).includes('right={h.cpu==null?"—":hardwareValue(h.cpu,0)+"%"}'));
 assert.ok(!screen.includes('Review shell command')&&!screen.includes('Clear terminal?')&&screen.includes("showDialog('Android shell access'"));
 console.log('PASS: clean hardware detail and home tiles, instant shell commands and clear, one-time acknowledgement');
