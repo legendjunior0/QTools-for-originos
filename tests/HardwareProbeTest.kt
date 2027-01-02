@@ -30,9 +30,9 @@ class HardwareProbeTest {
     @Test fun persistentHardwareFileReaderRewindsBetweenSamples() {
         val path=java.nio.file.Files.createTempFile("qtools-probe",".txt")
         try {
-            java.nio.file.Files.writeString(path,"first-value\n")
+            java.nio.file.Files.write(path,"first-value\n".toByteArray(Charsets.UTF_8))
             assertEquals("first-value",SystemHardwareFiles.read(path.toString(),128))
-            java.nio.file.Files.writeString(path,"second\n")
+            java.nio.file.Files.write(path,"second\n".toByteArray(Charsets.UTF_8))
             assertEquals("second",SystemHardwareFiles.read(path.toString(),128))
         } finally {
             SystemHardwareFiles.close()

@@ -51,7 +51,7 @@ console.log('PASS: supplied React Native landscape layout, live QTools graph dat
 console.log('PASS: compact session layout, separate diagnostics route and visual export integration (static checks)');
 
 const module=read('native/QToolsModule.kt'),local=read('native/LocalReports.kt');
-assert.ok(screens.includes('label="PROCESSOR"')&&screens.includes('subtitle="Total utilisation"'));
+assert.ok(screens.includes('label="CPU"')&&screens.includes('right={h.cpu==null?"—":hardwareValue(h.cpu,0)+"%"}'));
 assert.ok(screens.includes('label="BATTERY"')&&screens.includes('color={p.good}')&&!screens.includes('<Meter '));
 assert.ok(screens.includes('<RefreshControl'));
 assert.ok(screens.includes('enabled&&running&&quality.keepAwake'));
@@ -86,7 +86,7 @@ assert.ok(!report.includes('<Switch '));
 console.log('PASS: shared themed dialogs and switches, flat session actions, Reports and About cleanup');
 
 const manager=read('src/AppManager.tsx'),shellScreen=read('src/ShellScreen.tsx'),toolModule=read('native/QToolsUtilities.kt'),policy=read('native/PackagePolicy.kt'),packageService=read('native/PackageService.kt'),shellEngine=read('native/ShellEngine.kt'),toolStorage=read('native/ToolStorage.kt'),installer=read('native/ToolInstaller.kt');
-assert.ok(screens.includes("nav.navigate('AppManager')")&&screens.includes("nav.navigate('Shell')"));
+assert.ok((screens.includes("nav.navigate('AppManager')")||screens.includes('nav.navigate("AppManager")'))&&(screens.includes("nav.navigate('Shell')")||screens.includes('nav.navigate("Shell")')));
 assert.ok(packageService.includes('PackagePolicy.denied(action,risk,system'));
 assert.ok(policy.includes('risk=="Critical"||risk=="Unsafe"'));
 assert.ok(packageService.includes('Binder.getCallingUid()==context.applicationInfo.uid'));
@@ -150,7 +150,7 @@ assert.ok(pager.includes('useNativeDriver:true')&&floating.includes('onPanRespon
 assert.ok(screens.includes('<FloatingNav selected={tab}')&&screens.includes('<QuickAccess nav={nav}')&&screens.includes('quickShortcuts(prefs.quickAccess)'));
 assert.ok(screens.includes('position={pager.position} gesture={pager.dock}')&&floating.includes('Animated.multiply(position,cell)')&&pager.includes('position.interpolate(pageTranslation(index,width,presentation))'));
 assert.equal((pager.match(/Animated\.timing\(/g)||[]).length,1);
-assert.ok(floating.includes('Animated.timing(progress,')&&floating.includes('useNativeDriver:true')&&!floating.includes('Animated.timing(position,')&&pager.includes('duration:TAB_SLIDE_MS,easing:Easing.out(Easing.cubic)')&&swipe.includes('TAB_SLIDE_MS=280'));
+assert.ok(floating.includes('Animated.spring(progress,')&&floating.includes('useNativeDriver:true')&&!floating.includes('Animated.timing(position,')&&pager.includes('duration:TAB_SLIDE_MS,easing:Easing.out(Easing.cubic)')&&swipe.includes('TAB_SLIDE_MS=280'));
 assert.ok(pager.includes("phase.current.kind==='idle'")&&pager.includes("drag.source!==source")&&pager.includes('serial.current!==id')&&pager.includes('if(finished)complete(target);else reset()'));
 assert.ok(pager.includes('if(!focused)reset()')&&pager.includes("if(s!=='active')reset()")&&pager.includes("widthRef.current>0&&phase.current.kind!=='idle'"));
 assert.ok(pager.includes('swipeInside(touch.current.x,latest.current.windowWidth)')&&pager.includes("intent==='vertical'")&&pager.includes('g.numberActiveTouches!==1')&&pager.includes("finish('page',0,0,true)")&&pager.includes("dragTab(committed.current,g.dx,widthRef.current,count,'page')!==committed.current"));
@@ -182,7 +182,7 @@ assert.equal((rootHeader.match(/refreshProviderStatus\(\)/g)||[]).length,1);
 console.log('PASS: touch-transparent theme header fade, docked scroll indicator removal, shared access status and synchronized page transitions');
 
 
-assert.ok(screens.includes("tag:'BETA'")&&screens.includes("tag:'EXCLUSIVE'")&&!monster.includes('Open video again'));
+assert.ok(screens.includes('tag:"BETA"')&&screens.includes('tag:"EXCLUSIVE"')&&!monster.includes('Open video again'));
 assert.ok(screens.includes("['Mahesh','Aditya','##UNKNOWN','Atom','Soum']"),'All five distinct contributors and requested name order must be preserved');
 const communityModel=read('src/UIModel.ts'),communityReadme=read('README.md'),communityWelcome=read('src/WelcomePopup.tsx');
 assert.ok(communityModel.includes("support:'https://t.me/+nTutbLVD6fo3NTZl'")&&communityModel.includes("channel:'https://t.me/+kvlRCoPVxHVlOTA1'")&&communityModel.includes("donate:'https://t.me/c/2112511839/1235'"));
@@ -269,11 +269,11 @@ assert.ok(networkScreen.includes('title="NR Lock"')&&networkScreen.includes('tit
 assert.ok(networkModule.includes('NetworkLockTargets.recoveryAllowed(temporary)')&&daemonMain.includes('NetworkLockTargets.launchAllowed(target)'));
 const homeDashboard=screens.slice(screens.indexOf('function Home('),screens.indexOf('const LiveGraph='));
 const rootDashboard=screens.slice(screens.indexOf('export function RootPage'));
-assert.ok(homeDashboard.includes("privilege.ready?accentColor('Mint',p.light)"));
+assert.ok(homeDashboard.includes("privilege.ready?p.good"));
 assert.ok(homeDashboard.includes('title="Access Domain"')&&homeDashboard.includes('<Section>Connectivity</Section>'));
 for(const title of ['Hardware','Display','Network'])assert.ok(!homeDashboard.includes('title="'+title+'"'));
-assert.ok(homeDashboard.includes('<LiveHardware device={device}')&&!homeDashboard.includes('subtitle={privilege.')&&homeDashboard.includes("accessibilityLabel={'Access Domain, '+privilege.status}"));
-assert.ok(homeDashboard.includes("onPress={()=>nav.navigate('PrivilegeProvider')}")&&!homeDashboard.includes('Privilege provider ·'));
+assert.ok(homeDashboard.includes('<LiveHardware device={device}')&&!homeDashboard.includes('subtitle={privilege.')&&homeDashboard.includes('accessibilityLabel={"Access Domain, "+privilege.status}'));
+assert.ok(homeDashboard.includes('nav.navigate("PrivilegeProvider")')&&!homeDashboard.includes('Privilege provider ·'));
 assert.ok(rootDashboard.includes("providerReady?'Active':providerStatus==='Checking'?'Checking':providerStatus==='Unverified'?'Unverified':'Inactive'")&&!rootDashboard.includes('Providers ›')&&!rootDashboard.includes('manage privilege providers'));
 assert.ok(screens.includes('function useHomePrivilege()')&&screens.includes('providerStatus?.connected===true&&providerStatus?.authorized===true'));
 assert.ok(overlayView.includes('p.alpha = 1f')&&overlayView.includes('OverlayPolicy.backgroundAlpha(style.opacity)')&&overlayView.includes('paint.alpha = 255')&&!overlayView.includes('config.opacity == 0'));
@@ -363,25 +363,25 @@ assert.ok(!/\bFiles\.(?:readString|writeString)\s*\(/.test(read('tests/DaemonFil
 assert.ok(providerUI.includes('title="Recover Domain"')&&providerUI.includes('title="Reset Domain"')&&providerUI.includes('bridge.resetWirelessDomain(true)'));
 assert.ok(!providerUI.includes('subpage')&&!providerUI.includes('title="Authentication"')&&!networkScreen.includes('title="Secure settings"'));
 const redesignedTools=screens.slice(screens.indexOf('function Tools('),screens.indexOf('export function GamesPage'));
-assert.ok(redesignedTools.includes("layout:'featured',names:['Ultra Monster Mode','CoreSync']")&&redesignedTools.includes("name:'Monitoring',layout:'grid'")&&redesignedTools.includes("name:'Gaming & performance',layout:'list'")&&redesignedTools.includes("name:'System utilities',layout:'grid'"));
+assert.ok(redesignedTools.includes('names:["CoreSync"]')&&redesignedTools.includes('name:"Monitoring",layout:"grid"')&&redesignedTools.includes('name:"Gaming & performance",layout:"list"')&&redesignedTools.includes('name:"System utilities",layout:"grid"')&&redesignedTools.includes('names:["Ultra Monster Mode","App Manager"'));
 assert.ok(!redesignedTools.includes('matches=cards.filter(c=>toolMatches(c,query))')&&!redesignedTools.includes("name:'File Manager',icon:'folder',tag:'BETA'"));
-assert.ok(!redesignedTools.includes("nav.navigate('Games')")&&screens.includes("Games:{label:'Games',icon:'phosphor:game-controller'}")&&app.includes('<Stack.Screen name="Games"'));
+assert.ok(!redesignedTools.includes("nav.navigate('Games')")&&screens.includes('Games:{label:"Games",icon:"sports_esports"}')&&app.includes('<Stack.Screen name="Games"'));
 assert.ok(redesignedTools.includes('<PageScroll padding={16} docked>')&&!redesignedTools.includes('placeholder="Search tools…"')&&redesignedTools.includes('groups.map')&&history.includes('paddingBottom:inset.bottom+(docked?DOCK_CONTENT_PADDING:28)'));
 assert.ok(!redesignedTools.includes("position:'absolute'")&&!screens.includes('toolsSearchBottom')&&!screens.includes('searchBottom={searchBottom}'));
 assert.ok(screens.includes('<FloatingNav selected={tab} onSelect={choose} position={pager.position} gesture={pager.dock} variant={prefs.bottomNavStyle}/>'));
-assert.ok(redesignedTools.includes('backgroundColor:p.surface')&&redesignedTools.includes("if(card.name==='Ultra Monster Mode')")&&redesignedTools.includes('backgroundColor:p.accent,borderRadius:22')&&app.includes("status==='BETA'?p.danger:p.warning"));
-assert.ok(redesignedTools.includes('toolRows(items,columns)')&&redesignedTools.includes("alignItems:'stretch',gap:12")&&redesignedTools.includes('padding:16,gap:14'));
+assert.ok(redesignedTools.includes('backgroundColor:p.surface')&&redesignedTools.includes('borderRadius:12')&&app.includes("status==='BETA'?p.danger:p.warning"));
+assert.ok(redesignedTools.includes('toolRows(items,columns)')&&redesignedTools.includes('alignItems:"stretch",gap:12')&&redesignedTools.includes('padding:16,gap:12'));
 assert.ok(redesignedTools.includes('toolColumnCount(')&&redesignedTools.includes('fontScale')&&redesignedTools.includes('minWidth:0'));
-assert.ok(redesignedTools.includes("tag:'iQOO Neo 10'")&&redesignedTools.includes("tag:'EXCLUSIVE'")&&redesignedTools.includes("subtitle:'Open Ultra Monster Mode'")&&redesignedTools.includes('CPU & memory performance profiles'));
-assert.ok(redesignedTools.includes("require('./assets/qspoof_icon.webp')"));
+assert.ok(redesignedTools.includes('tag:"iQOO Neo 10"')&&redesignedTools.includes('tag:"EXCLUSIVE"')&&redesignedTools.includes('subtitle:"Open Ultra Monster Mode"')&&redesignedTools.includes('CPU & memory performance profiles'));
+assert.ok(redesignedTools.includes('iconKey:"qSpoof"'));
 const monsterScreen=read('src/MonsterModeScreen.tsx'),monsterModel=read('src/MonsterModel.ts');
 assert.ok(monsterScreen.includes("useToolVisible('MonsterMode')")&&monsterScreen.includes('ToolAppPicker')&&monsterScreen.includes('Linking.openURL(MONSTER_URL)'));
 assert.ok(monsterModel.includes('MONSTER_DURATION=20000')&&monsterModel.includes("MONSTER_URL='https://youtu.be/QDia3e12czc'"));
 assert.ok(redesignedTools.includes('const gridColumn={flexGrow:1,flexBasis:0,minWidth:0}')&&redesignedTools.includes('<View key={card.name} style={gridColumn}><Pressable')&&redesignedTools.includes('<View pointerEvents="none" style={gridColumn}/>'));
-const toolDescription=redesignedTools.slice(redesignedTools.indexOf(' const description='),redesignedTools.indexOf(' const listBody='));
+const toolDescription=redesignedTools.slice(redesignedTools.indexOf(' const description='),redesignedTools.indexOf(' const featured='));
 assert.ok(toolDescription.includes('gridTitleLines')&&toolDescription.includes('columns===2?2:1'));
 assert.ok(!redesignedTools.includes('tag(card)')&&!redesignedTools.includes('stackListBadge')&&!redesignedTools.includes('const tag=')&&redesignedTools.includes('{description(card,true)}'));
-assert.equal((redesignedTools.match(/\{card\.tag\}/g)||[]).length,2,'Monster Mode and CoreSync retain their distinct original featured labels');
+assert.ok(redesignedTools.includes('{card.tag?<View')&&redesignedTools.includes('card.tag}'));
 for(const [route,status] of [['GameMode','BETA'],['ApkEditor','BETA'],['FrameEngine','EXPERIMENTAL']]){
  const entry=app.split('\n').find(line=>line.includes('<Stack.Screen name="'+route+'"'));
  assert.ok(entry?.includes('headerRight:()=> <ToolHeaderBadge status="'+status+'"/>'),route+' status must move to header');

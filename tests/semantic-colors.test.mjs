@@ -12,9 +12,9 @@ for(const value of ['#ABE0F6','#28627A','#91E5C3','#00694F','#C6AEFF','#6743A7',
 }
 assert.ok(design.includes('const red=p.danger;'));
 assert.ok(!design.includes('const red=p.light?'));
-assert.ok(home.includes('amount={h.cpu} color={hardwareWarning(h.cpu)?p.danger:p.accent}'));
-assert.ok(home.includes('amount={h.memory.percent} color={hardwareWarning(h.memory.percent)?p.danger:p.accent}'));
-assert.ok(home.includes('color={hardwareWarning(h.storage.installed!=null&&h.storage.available!=null?100*(1-gibToGb(h.storage.available)/h.storage.installed):h.storage.percent,h.storage.available==null?null:gibToGb(h.storage.available))?p.danger:p.accent}'));
+assert.ok(home.includes('right={h.cpu==null?"—":hardwareValue(h.cpu,0)+"%"}')&&home.includes('showBar={false}'));
+assert.ok(home.includes('amount={h.memory.percent} color={p.accent}')&&home.includes('amount={h.storage.percent} color={p.accent}'));
+assert.ok(home.includes('amount={h.battery} color={p.good}'),'Battery retains the positive semantic accent.');
 assert.ok(hardware.includes('hardwareWarning(shownPct,isStorage?available:null)?p.danger:p.accent'));
 assert.ok(compare.includes('reportColor(reportColors.compareA,p.light,p.ink)'));
 assert.ok(compare.includes('reportColor(reportColors.compareB,p.light,p.ink)'));
