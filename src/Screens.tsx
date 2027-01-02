@@ -195,10 +195,10 @@ function Tools({nav}:{nav:Nav}) {
   {name:"QSpoof",iconKey:"qSpoof",subtitle:"Community link",open:()=>{void Linking.openURL("https://t.me/iqoo_neo10_channel/700").catch(()=>ToastAndroid.show("Could not open QSpoof.",ToastAndroid.LONG));}}
  ];
  const groups=[
-  {name:"Featured",layout:"featured",names:["CoreSync"]},
+  {name:"Featured",layout:"featured",names:["Ultra Monster Mode","CoreSync"]},
   {name:"Monitoring",layout:"grid",names:["Battery Monitor","RAM Monitor"]},
   {name:"Gaming & performance",layout:"list",names:["Force Refresh Rate","Game Mode Editor","Frame Interpolation & Super Resolution"]},
-  {name:"System utilities",layout:"grid",names:["Ultra Monster Mode","App Manager","App Compiler","ADB Shell","Network Lock","File Manager","APK Editor","System Tweaks","QSpoof"]}
+  {name:"System utilities",layout:"grid",names:["App Manager","App Compiler","ADB Shell","Network Lock","File Manager","APK Editor","System Tweaks","QSpoof"]}
  ];
  type ToolCard=typeof cards[number];
  const open=(card:ToolCard)=>{tap();card.open();};
