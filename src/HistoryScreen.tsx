@@ -10,7 +10,8 @@ import {DOCK_CONTENT_PADDING} from './FloatingNav';
 import {useQ} from './Controller';
 import {GameIcon} from './GameIcon';
 import {sessionLabel} from './QualityModel';
-import {PerformanceReport,FullReportGraph,CompareReport,AdvancedReport} from './PerformanceReport';
+import {PerformanceReport,CompareReport,AdvancedReport} from './PerformanceReport';
+import {SessionGraphLandscapeScreen} from './SessionGraphLandscapeScreen';
 import type {ReportSession,ReportKind,Window} from './ReportModel';
 import {retainedLoader} from './SessionDetailCache';
 
@@ -141,7 +142,7 @@ export function GraphPage({route,navigation}:NativeStackScreenProps<Routes,'Grap
  const h=useSession(route.params.id);
  const changeKind=useCallback((kind:ReportKind)=>navigation.setParams({kind,cursor:null,window:undefined}),[navigation]);
  return <View style={{flex:1,backgroundColor:p.bg,paddingLeft:Math.max(12,inset.left),paddingRight:Math.max(12,inset.right),paddingTop:Math.max(8,inset.top),paddingBottom:Math.max(8,inset.bottom)}}>
-  {h.busy?<Loading/>:h.item?<FullReportGraph key={h.item.id+':'+route.params.kind} item={h.item} kind={route.params.kind} onDrag={ignoreGraphDrag} initialCursor={route.params.cursor} initialWindow={route.params.window} onKindChange={changeKind} onExit={()=>navigation.goBack()}/>:<><ErrorText text={h.error}/><Action title="Retry" onPress={h.retry}/></>}
+  {h.busy?<Loading/>:h.item?<SessionGraphLandscapeScreen key={h.item.id+':'+route.params.kind} item={h.item} kind={route.params.kind} onDrag={ignoreGraphDrag} initialCursor={route.params.cursor} initialWindow={route.params.window} onKindChange={changeKind} onExit={()=>navigation.goBack()}/>:<><ErrorText text={h.error}/><Action title="Retry" onPress={h.retry}/></>}
  </View>;
 }
 export function ComparePage({route}:NativeStackScreenProps<Routes,'Compare'>){

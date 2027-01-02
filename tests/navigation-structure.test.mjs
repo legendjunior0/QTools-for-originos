@@ -17,6 +17,7 @@ console.log('PASS: native route registration, independent session/graph/compare 
 
 const report=read('src/PerformanceReport.tsx'), charts=read('src/ReportCharts.tsx'), main=report.slice(report.indexOf('export function PerformanceReport'),report.indexOf('export function AdvancedReport'));
 const summary=read('src/SessionSummary.tsx'),model=read('src/ReportModel.ts'),visual=read('native/VisualReport.kt');
+const landscape=read('src/SessionGraphLandscapeScreen.tsx');
 assert.ok(report.includes("import {SessionSummary} from './SessionSummary'"));
 assert.ok(main.includes('<SessionSummary item={item}'));
 assert.ok(summary.includes('sessionSummary(item)')&&model.includes('export function sessionSummary'));
@@ -38,14 +39,15 @@ assert.ok(charts.includes('onMoveShouldSetResponder'));
 assert.ok(history.includes("navigation.navigate('ReportDetails'"));
 assert.ok(read('native/ReportExport.kt').includes('VisualReport.pdf(context,file,item)'));
 assert.ok(read('native/ReportExport.kt').includes('VisualReport.png(context,file,item)'));
-assert.ok(history.includes('onKindChange={changeKind}')&&history.includes('onExit={()=>navigation.goBack()}'));
-assert.ok(report.includes("fullscreenMetrics:{kind:ReportKind;label:string}[]")&&report.includes("label:'CPU %'")&&report.includes("label:'CPU MHz'")&&report.includes("label:'Frame time'"));
-assert.ok(report.includes("AVG '+fmt(average)")&&report.includes("PEAK '+fmt(peak)")&&report.includes('<ReportChart title={compactTitles[kind]??chartTitles[kind]} tall fullscreen'));
+assert.ok(history.includes("import {SessionGraphLandscapeScreen} from './SessionGraphLandscapeScreen'")&&history.includes('<SessionGraphLandscapeScreen key='));
+assert.ok(landscape.includes("kind:'cpuUsage',label:'CPU %'")&&landscape.includes("kind:'cpuFrequency',label:'CPU MHz'")&&landscape.includes("kind:'interval',label:'Frame time'"));
+assert.ok(landscape.includes('compactSeries(item,kind)')&&landscape.includes('<ReportChart')&&!landscape.includes('DEFAULT_SERIES_MAP'),'Landscape graph must use real QTools report series, not sample data');
+assert.ok(landscape.includes('onKindChange(metric.kind)')&&landscape.includes('accessibilityState={{selected:active}}'));
+assert.ok(landscape.includes('Exit fullscreen graph')&&landscape.includes('0s–'+ 'elapsedLabel'));
+assert.ok(charts.includes('fullscreen?10:7')&&charts.includes('Pinch or drag to inspect samples'));
+assert.ok(charts.includes('stroke={s.color}')&&charts.includes('fill={s.color}'),'Landscape presentation must retain the existing graph renderer and upstream series colours');
 assert.ok(charts.includes('fullscreen?18:tall?6:16')&&charts.includes('fullscreen?{backgroundColor:p.bg,borderRadius:20'));
-assert.ok(charts.includes('stroke={s.color}')&&charts.includes('fill={s.color}'),'Fullscreen presentation must retain the existing graph renderer and series colours');
-assert.ok(report.includes("accessibilityLabel=\"Exit fullscreen graph\"")&&report.includes("accessibilityRole=\"button\""));
-assert.ok(report.includes("accessibilityState={{selected:active}}")&&report.includes("onKindChange(metric.kind)"));
-console.log('PASS: Stitch fullscreen graph header, metric switcher, session stats and unchanged plot renderer');
+console.log('PASS: supplied React Native landscape layout, live QTools graph data, metric pills and preserved plot renderer');
 console.log('PASS: compact session layout, separate diagnostics route and visual export integration (static checks)');
 
 const module=read('native/QToolsModule.kt'),local=read('native/LocalReports.kt');
