@@ -182,7 +182,7 @@ assert.equal((rootHeader.match(/refreshProviderStatus\(\)/g)||[]).length,1);
 console.log('PASS: touch-transparent theme header fade, docked scroll indicator removal, shared access status and synchronized page transitions');
 
 
-assert.ok(screens.includes("tag:'BETA'")&&screens.includes("tag:'EXCLUSIVE'")&&!monster.includes('Open video again'));
+assert.ok(screens.includes('tag:"BETA"')&&screens.includes('tag:"EXCLUSIVE"')&&!monster.includes('Open video again'));
 assert.ok(screens.includes("['Mahesh','Aditya','##UNKNOWN','Atom','Soum']"),'All five distinct contributors and requested name order must be preserved');
 const communityModel=read('src/UIModel.ts'),communityReadme=read('README.md'),communityWelcome=read('src/WelcomePopup.tsx');
 assert.ok(communityModel.includes("support:'https://t.me/+nTutbLVD6fo3NTZl'")&&communityModel.includes("channel:'https://t.me/+kvlRCoPVxHVlOTA1'")&&communityModel.includes("donate:'https://t.me/c/2112511839/1235'"));
