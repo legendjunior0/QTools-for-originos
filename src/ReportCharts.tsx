@@ -92,7 +92,7 @@ export const ReportChart=React.memo(function ReportChart({series,total,cursor,se
     </Svg></View>:null}
   </View>:<Copy muted style={{fontSize:12}}> {series.some(s=>s.points.length)?'All series hidden':'No recorded samples'}</Copy>}
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:12}}>
-   <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'flex-start',gap:fullscreen?16:8}}>{series.filter(s=>s.points.length).map(s=>{
+   <View style={{flexDirection:'row',flexWrap:'nowrap',justifyContent:'flex-start',gap:fullscreen?16:8}}>{series.filter(s=>s.points.length).map(s=>{
     const v=!hidden.includes(s.id),color=reportColor(s.color,p.light,p.ink);
     return <Pressable key={s.id} accessibilityRole="checkbox" accessibilityState={{checked:v}} onPress={()=>{tap();toggle(s.id);}} style={{flexDirection:'row',alignItems:'center',gap:6,minHeight:tall?28:44,paddingHorizontal:4,opacity:v?1:.5}}>
      <View style={{width:fullscreen?10:7,height:fullscreen?10:7,borderRadius:fullscreen?9999:1,backgroundColor:color}}/>
@@ -102,8 +102,8 @@ export const ReportChart=React.memo(function ReportChart({series,total,cursor,se
    {fullscreen&&!selected?<Copy muted style={{fontSize:12}}>Pinch or drag to inspect samples</Copy>:null}
   </View>
   {footer&&!tall?<Copy muted style={{fontSize:12,textAlign:'center'}}>{footer}</Copy>:null}
-  {selected&&cursor!==null?<View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}><Copy muted style={{fontSize:12}}>{tickLabel(cursor)}</Copy>{active.map(s=>{const v=readings.get(s.id);return <Copy key={s.id} style={{fontSize:12,color:s.color}}>{s.label}: {v?fmt(spikes||peakLine?v.point.max:v.point.avg)+' '+s.unit:'- (missing)'}</Copy>;})}</View>:null}
-  {tall?<Pressable accessibilityRole="button" onPress={()=>{setWindow({start:0,end:total});setCursor(null);}}><Copy muted style={{fontSize:12}}>Reset zoom</Copy></Pressable>:null}
+  {selected&&cursor!==null?<View style={{flexDirection:'row',flexWrap:'nowrap',alignItems:'center',gap:8, minWidth:0}}><Copy muted style={{fontSize:11}}>{tickLabel(cursor)}</Copy>{active.map(s=>{const v=readings.get(s.id);return <Copy key={s.id} style={{fontSize:11,color:s.color}}>{s.label}: {v?fmt(spikes||peakLine?v.point.max:v.point.avg)+' '+s.unit:'- (missing)'}</Copy>;})}</View>:null}
+  {tall&&!fullscreen?<Pressable accessibilityRole="button" onPress={()=>{setWindow({start:0,end:total});setCursor(null);}}><Copy muted style={{fontSize:12}}>Reset zoom</Copy></Pressable>:null}
   {units.length>2?<Copy muted style={{fontSize:12}}>Other scales: {units.slice(2).map(u=>u+' '+scales[u][0]+'–'+scales[u][scales[u].length-1]).join(' · ')}</Copy>:null}
 
  </Surface>;
