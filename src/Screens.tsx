@@ -15,6 +15,7 @@ export {HardwareDetails as HardwarePage} from './HardwareDetails';
 import {GameIcon} from './GameIcon';
 import {efficiencyModes} from './QualityModel';
 import {FloatingNav,tabs} from './FloatingNav';
+import {ToolsIcon,type ToolIconKey} from './ToolsIcons';
 import {TabSwipeGuard,TabSwipeGuardContext,useRootTabPager} from './TabPager';
 import {quickShortcuts,defaultShortcuts,type ShortcutId} from './UIModel';
 import {RangeSlider} from './RangeSlider';
@@ -73,7 +74,7 @@ function LiveHardware({device,nav}:{device:Record<string,unknown>|null;nav:Nav})
   </View>
  </>;
 }
-const shortcutInfo:Record<ShortcutId,{label:string;icon:string}>={SystemTweaks:{label:'System Tweaks',icon:'phosphor:sliders-horizontal'},Games:{label:'Games',icon:'phosphor:game-controller'},BatteryMonitor:{label:'Battery',icon:'phosphor:battery-charging'},RamMonitor:{label:'RAM',icon:'phosphor:memory'},RamBoost:{label:'RAM Boost',icon:'phosphor:lightning'},Shell:{label:'Shell',icon:'phosphor:terminal-window'},MonsterMode:{label:'Monster Mode',icon:'phosphor:fire'},NetworkLock:{label:'Network Lock',icon:'phosphor:cell-signal-full'},FileManager:{label:'File Manager',icon:'phosphor:folder-open'},AppManager:{label:'App Manager',icon:'phosphor:package'},RefreshRate:{label:'Refresh Rate',icon:'hz'},GameMode:{label:'Game Mode',icon:'phosphor:gauge'},FrameEngine:{label:'Frame Interpolation & Super Resolution',icon:'phosphor:chart-line-up'},ApkEditor:{label:'APK Editor',icon:'phosphor:file-code'},FPS:{label:'FPS Monitor',icon:'phosphor:pulse'}};
+const shortcutInfo:Record<ShortcutId,{label:string;icon:string}>={SystemTweaks:{label:'System Tweaks',icon:'phosphor:sliders-horizontal'},Games:{label:'Games',icon:'phosphor:game-controller'},BatteryMonitor:{label:'Battery',icon:'phosphor:battery-charging'},RamMonitor:{label:'RAM',icon:'phosphor:memory'},RamBoost:{label:'RAM Boost',icon:'phosphor:lightning'},Shell:{label:'Shell',icon:'phosphor:terminal-window'},MonsterMode:{label:'Monster Mode',icon:'phosphor:fire'},NetworkLock:{label:'Network Lock',icon:'phosphor:cell-signal-full'},FileManager:{label:'File Manager',icon:'phosphor:folder-open'},AppManager:{label:'App Manager',icon:'phosphor:package'},RefreshRate:{label:'Refresh Rate',icon:'hz',iconKey:'forceRefreshRate'},GameMode:{label:'Game Mode',icon:'phosphor:gauge'},FrameEngine:{label:'Frame Interpolation & Super Resolution',icon:'phosphor:chart-line-up'},ApkEditor:{label:'APK Editor',icon:'phosphor:file-code'},FPS:{label:'FPS Monitor',icon:'phosphor:pulse'}};
 function QuickAccess({nav,openFps}:{nav:Nav;openFps:()=>void}){
  const {p,prefs,save,tap,error}=useUI(),inset=useSafeAreaInsets();
  const selected=quickShortcuts(prefs.quickAccess);
@@ -190,21 +191,21 @@ function Tools({nav}:{nav:Nav}){
  const gridTitleLines=toolGridTitleLines(toolsWidth,fontScale,columns);
  const gridColumn={flexGrow:1,flexBasis:0,minWidth:0} as const;
  const cards=[
-  {name:'Ultra Monster Mode',icon:'flame',tag:'EXCLUSIVE',subtitle:'Open Ultra Monster Mode',open:()=>nav.navigate('MonsterMode')},
-  {name:'CoreSync',icon:'memory',tag:'iQOO Neo 10',subtitle:'CPU & memory performance profiles',open:()=>nav.navigate('CoreSync')},
-  {name:'Battery Monitor',icon:'battery',subtitle:'Live drain & thermal',open:()=>nav.navigate('BatteryMonitor')},
-  {name:'RAM Monitor',icon:'memory',subtitle:'Diagnostics & boost',open:()=>nav.navigate('RamMonitor')},
-  {name:'Force Refresh Rate',icon:'hz',subtitle:'Vivo RMS · no Shizuku',open:()=>nav.navigate('RefreshRate')},
-  {name:'Game Mode Editor',icon:'games',tag:'BETA',subtitle:'Per-game interventions & FPS caps',open:()=>nav.navigate('GameMode')},
-  {name:'Frame Interpolation & Super Resolution',icon:'frameGraph',tag:'EXPERIMENTAL',subtitle:'Native graphics enhancements',open:()=>nav.navigate('FrameEngine')},
-  {name:'App Manager',icon:'package',subtitle:'Packages & backups',open:()=>nav.navigate('AppManager')},
-  {name:'App Compiler',icon:'layers',subtitle:'ART compile modes',open:()=>nav.navigate('AppCompiler')},
-  {name:'ADB Shell',icon:'terminal',subtitle:'Streamed commands',open:()=>nav.navigate('Shell')},
-  {name:'Network Lock',icon:'network',subtitle:'NR & band lock',open:()=>nav.navigate('NetworkLock')},
-  {name:'File Manager',icon:'folder',subtitle:'Files & archives',open:()=>nav.navigate('FileManager')},
-  {name:'APK Editor',icon:'code',tag:'BETA',subtitle:'Resources & sign',open:()=>nav.navigate('ApkEditor')},
-  {name:'System Tweaks',icon:'sliders',subtitle:'Display & animation',open:()=>nav.navigate('SystemTweaks')},
-  {name:'QSpoof',icon:'shield',subtitle:'Community link',open:()=>{void Linking.openURL('https://t.me/iqoo_neo10_channel/700').catch(()=>ToastAndroid.show('Could not open QSpoof.',ToastAndroid.LONG));}}
+  {name:'Ultra Monster Mode',icon:'flame',iconKey:'ultraMonsterMode',tag:'EXCLUSIVE',subtitle:'Open Ultra Monster Mode',open:()=>nav.navigate('MonsterMode')},
+  {name:'CoreSync',icon:'memory',iconKey:'coreSync',tag:'iQOO Neo 10',subtitle:'CPU & memory performance profiles',open:()=>nav.navigate('CoreSync')},
+  {name:'Battery Monitor',icon:'battery',iconKey:'batteryMonitor',subtitle:'Live drain & thermal',open:()=>nav.navigate('BatteryMonitor')},
+  {name:'RAM Monitor',icon:'memory',iconKey:'coreSync',subtitle:'Diagnostics & boost',open:()=>nav.navigate('RamMonitor')},
+  {name:'Force Refresh Rate',icon:'hz',iconKey:'forceRefreshRate',subtitle:'Vivo RMS · no Shizuku',open:()=>nav.navigate('RefreshRate')},
+  {name:'Game Mode Editor',icon:'games',iconKey:'gameModeEditor',tag:'BETA',subtitle:'Per-game interventions & FPS caps',open:()=>nav.navigate('GameMode')},
+  {name:'Frame Interpolation & Super Resolution',icon:'frameGraph',iconKey:'frameInterpolation',tag:'EXPERIMENTAL',subtitle:'Native graphics enhancements',open:()=>nav.navigate('FrameEngine')},
+  {name:'App Manager',icon:'package',iconKey:'appManager',subtitle:'Packages & backups',open:()=>nav.navigate('AppManager')},
+  {name:'App Compiler',icon:'layers',iconKey:'appCompiler',subtitle:'ART compile modes',open:()=>nav.navigate('AppCompiler')},
+  {name:'ADB Shell',icon:'terminal',iconKey:'adbShell',subtitle:'Streamed commands',open:()=>nav.navigate('Shell')},
+  {name:'Network Lock',icon:'network',iconKey:'networkLock',subtitle:'NR & band lock',open:()=>nav.navigate('NetworkLock')},
+  {name:'File Manager',icon:'folder',iconKey:'fileManager',subtitle:'Files & archives',open:()=>nav.navigate('FileManager')},
+  {name:'APK Editor',icon:'code',iconKey:'apkEditor',tag:'BETA',subtitle:'Resources & sign',open:()=>nav.navigate('ApkEditor')},
+  {name:'System Tweaks',icon:'sliders',iconKey:'systemTweaks',subtitle:'Display & animation',open:()=>nav.navigate('SystemTweaks')},
+  {name:'QSpoof',icon:'shield',iconKey:'qSpoof',subtitle:'Community link',open:()=>{void Linking.openURL('https://t.me/iqoo_neo10_channel/700').catch(()=>ToastAndroid.show('Could not open QSpoof.',ToastAndroid.LONG));}}
  ];
  const groups=[
   {name:'Featured',layout:'featured',names:['Ultra Monster Mode','CoreSync']},
@@ -215,12 +216,12 @@ function Tools({nav}:{nav:Nav}){
  type ToolCard=typeof cards[number];
  const open=(card:ToolCard)=>{tap();card.open();};
  const accessibility=(card:ToolCard)=>card.name+(card.tag==='EXCLUSIVE'?', EXCLUSIVE':'');
- const icon=(card:ToolCard)=><View style={{width:44,height:44,borderRadius:14,backgroundColor:p.raised,alignItems:'center',justifyContent:'center',flexShrink:0}}>{card.name==='QSpoof'?<Image source={require('./assets/qspoof_icon.webp')} accessibilityLabel="QSpoof icon" resizeMode="contain" style={{width:34,height:34,borderRadius:7}}/>:<Glyph name={card.icon} color={p.accent} size={24}/>}</View>;
+ const icon=(card:ToolCard)=><>{card.name==='QSpoof'?<View style={{width:40,height:40,borderRadius:999,backgroundColor:'#1C1C1C',alignItems:'center',justifyContent:'center'}}><Image source={require('./assets/qspoof_icon.webp')} accessibilityLabel="QSpoof icon" resizeMode="contain" style={{width:30,height:30,borderRadius:7}}/></View>:<ToolsIcon name={card.iconKey as ToolIconKey}/>}</>;
  const description=(card:ToolCard,grid=false)=><View style={{gap:4,minWidth:0}}><Copy style={{fontWeight:'600',fontSize:16,...(grid?{lineHeight:20,includeFontPadding:false,minHeight:20*fontScale*gridTitleLines}:{})}}>{card.name}</Copy><Copy muted style={{fontSize:13,...(grid?{lineHeight:18,includeFontPadding:false,minHeight:18*fontScale*(columns===2?2:1)}:{})}}>{card.subtitle}</Copy></View>;
  const listBody=(card:ToolCard)=><><View style={{flexShrink:0}}>{icon(card)}</View><View style={{flex:1,minWidth:0}}>{description(card)}</View></>;
  const featured=(card:ToolCard)=>{
   if(card.name==='Ultra Monster Mode')return <Pressable key={card.name} accessibilityRole="button" accessibilityLabel={accessibility(card)} onPress={()=>open(card)} style={({pressed})=>({flexDirection:'row',alignItems:'center',gap:16,padding:20,backgroundColor:p.accent,borderRadius:22,opacity:pressed ? .78 : 1})}>
-   <View style={{width:32,alignItems:'center',flexShrink:0}}><Glyph name={card.icon} size={30} color={p.onAccent}/></View>
+   <ToolsIcon name={card.iconKey as ToolIconKey} featured/>
    <View style={{flex:1,minWidth:0,gap:4}}><Copy style={{fontSize:11,fontWeight:'600',letterSpacing:1.2,color:p.onAccent}}>{card.tag}</Copy><Copy style={{fontSize:19,fontWeight:'600',color:p.onAccent}}>{card.name}</Copy><Copy style={{fontSize:13,color:p.onAccent}}>{card.subtitle}</Copy></View>
    <Glyph name="next" size={20} color={p.onAccent}/>
   </Pressable>;
