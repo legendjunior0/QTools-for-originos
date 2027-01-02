@@ -19,7 +19,8 @@ class FrameTrackerTest {
         t.accept(frames(0, 61).mapIndexed { i, v -> if (i == 61) v + 500_000_000 else v })
         assertNull(t.fps)
         assertEquals(30L, t.intervals)
-        assertEquals(1L, t.idleSamples)
+        // One unchanged-buffer poll and one long presentation gap.
+        assertEquals(2L, t.idleSamples)
     }
     @Test fun missingOverlapAndLayerChange() {
         val t = FrameTracker()
