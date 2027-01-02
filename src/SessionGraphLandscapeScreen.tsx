@@ -55,17 +55,12 @@ export function SessionGraphLandscapeScreen({item,kind,onDrag,initialCursor,init
   const digits=summaryUnit==='W'||summaryUnit==='V'||summaryUnit==='mA'?2:1;
   return fmt(value,digits)+(summaryUnit?' '+summaryUnit:'');
  };
- const subtitle=[
-  appLabel,
-  '0s–'+elapsedLabel,
-  average!==null?'AVG '+displayValue(average):null,
-  peak!==null?'PEAK '+displayValue(peak):null
- ].filter(Boolean).join(' · ');
+ const subtitle=[appLabel,'0s–'+elapsedLabel,average!==null?'AVG '+displayValue(average):null,peak!==null?'PEAK '+displayValue(peak):null].filter(Boolean).join(' · ');
  const metricTabs=<ScrollView
    horizontal
    showsHorizontalScrollIndicator={false}
    style={landscape?{flex:1,minWidth:0}:{width:'100%'}}
-   contentContainerStyle={{alignItems:'center',gap:4,padding:4,backgroundColor:p.surface,borderRadius:9999}}
+   contentContainerStyle={{alignItems:'center',justifyContent:'flex-end',gap:4,padding:4,backgroundColor:p.surface,borderRadius:9999}}
   >
    {METRICS.map(metric=>{
     const active=metric.kind===kind;
@@ -86,8 +81,8 @@ export function SessionGraphLandscapeScreen({item,kind,onDrag,initialCursor,init
      <Glyph name="close" size={20} color={p.ink}/>
     </Pressable>
     <View style={{flex:1,minWidth:0,gap:2}}>
-     <Copy style={{fontSize:24,lineHeight:29,fontWeight:'600',letterSpacing:-.5}}>{title}</Copy>
-     <Copy muted style={{fontSize:12,lineHeight:16,fontVariant:['tabular-nums']}}>{subtitle}</Copy>
+     <Copy style={{fontSize:18,lineHeight:22,fontWeight:'600',letterSpacing:-.35}} numberOfLines={1}>{title}</Copy>
+     <Copy muted style={{fontSize:10,lineHeight:13,fontVariant:['tabular-nums']}} numberOfLines={1}>{subtitle}</Copy>
     </View>
    </View>
    {metricTabs}
