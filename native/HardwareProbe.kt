@@ -56,7 +56,7 @@ internal class HardwareProbe(private val clock: () -> Long, private val source: 
     private val cpuRoot = "/sys/devices/system/cpu"
     private val kgsl = "/sys/class/kgsl/kgsl-3d0"
     private val whitespace = Regex("\\s+")
-    fun close(){ if(files is AutoCloseable) runCatching{files.close()} }
+    fun close(){ (files as? AutoCloseable)?.let { reader -> runCatching { reader.close() } } }
     private fun read(path: String, maxChars: Int = 65536): String? {
         val now = clock()
         if ((deniedUntil[path] ?: -1L) > now || (missingUntil[path] ?: -1L) > now) return null
