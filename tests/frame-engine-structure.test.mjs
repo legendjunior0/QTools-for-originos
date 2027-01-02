@@ -23,7 +23,7 @@ const grouped=Array.from(groupBlock.matchAll(/names:\[([^\]]+)\]/g),m=>m[1]).fla
 assert.ok(names.includes('Frame Interpolation & Super Resolution'),'FI & SR card missing');
 assert.equal(names.length,15,'Unexpected number of Tools entries');
 assert.equal(names.filter(name=>name==='CoreSync').length,1,'CoreSync must be a single tool');
-assert.ok(groupBlock.includes('names:["CoreSync"]')&&groupBlock.includes('names:["Ultra Monster Mode","App Manager"'),'CoreSync stays featured and Ultra Monster Mode remains visible in System utilities');
+assert.ok(groupBlock.includes('names:["Ultra Monster Mode","CoreSync"]')&&groupBlock.includes('names:["App Manager","App Compiler","ADB Shell"'),'CoreSync and Ultra Monster Mode stay featured; the System utilities grid remains intact');
 assert.equal(names.filter(name=>name==='App Compiler').length,1,'App Compiler must be a single tool');
 assert.equal(names.filter(name=>name==='System Tweaks').length,1,'System Tweaks must be a single tool');
 assert.deepEqual(grouped.slice(-2),['System Tweaks','QSpoof'],'QSpoof must be the final tool beside System Tweaks');
