@@ -1,5 +1,5 @@
 import React,{useMemo,useRef,useState,useEffect} from 'react';
-import {Animated,Easing,PanResponder,Pressable,View} from 'react-native';
+import {Animated,Easing,LayoutAnimation,PanResponder,Pressable,View} from 'react-native';
 import {Copy,Glyph,useUI} from './Design';
 import Svg,{Rect} from 'react-native-svg';
 import {swipeIntent} from './TabSwipeModel';
@@ -16,8 +16,8 @@ function NavIcon({name,active,color,size,animate}:{name:string;active:boolean;co
  useEffect(()=>{
   progress.stopAnimation();progress.setValue(1);
   if(!active||!animate||reduce)return;
-  progress.setValue(0);
-  const motion=Animated.timing(progress,{toValue:1,duration:300,easing:Easing.out(Easing.cubic),useNativeDriver:true});
+  progress.setValue(.82);
+  const motion=Animated.spring(progress,{toValue:1,friction:5,tension:180,useNativeDriver:true});
   motion.start();return()=>motion.stop();
  },[active,animate,reduce,progress]);
  if(name==='Tools'&&animate)return <View style={{width:size,height:size,position:'relative'}}>{[0,1,2,3].map(i=>{
@@ -34,7 +34,7 @@ export function FloatingNav(props:DockControl<Tab>&{variant?:BottomNavStyle;onHe
  return <View style={{position:'absolute',left:docked?0:16,right:docked?0:16,bottom:docked?0:DOCK_BOTTOM_GAP,zIndex:10,backgroundColor:docked?'#121212':'#1C1C1C',borderColor:'#262626',borderWidth:docked?0:1,borderTopWidth:1,borderRadius:docked?0:9999,padding:docked?8:4,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
   {tabs.map(tab=>{
    const active=props.selected===tab,color=active?'#ABEBFF':'#A1A1AA';
-   return <Pressable key={tab} accessibilityRole="tab" accessibilityState={{selected:active}} onPress={()=>{tap();props.onSelect(tab);}} style={{flex:1,minWidth:0,minHeight:docked?60:54,alignItems:'center',justifyContent:'center',gap:docked?4:0,paddingVertical:docked?2:0}}>
+   return <Pressable key={tab} accessibilityRole="tab" accessibilityState={{selected:active}} onPress={()=>{tap();LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);props.onSelect(tab);}} style={{flex:1,minWidth:0,minHeight:docked?60:54,alignItems:'center',justifyContent:'center',gap:docked?4:0,paddingVertical:docked?2:0}}>
     {docked?<><View style={{width:56,height:28,borderRadius:9999,backgroundColor:active?'#1B2A30':'transparent',alignItems:'center',justifyContent:'center'}}><NavIcon name={tab} size={20} color={color} active={active} animate={!reduce}/></View><Copy style={{fontSize:12,fontWeight:'600',color}}>{tab}</Copy></>:<View style={{flex:1,width:'100%',minHeight:46,borderRadius:9999,backgroundColor:active?'#1B2A30':'transparent',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,paddingHorizontal:4}}><NavIcon name={tab} size={20} color={color} active={active} animate={!reduce}/><Copy style={{fontSize:12,fontWeight:'600',color}}>{tab}</Copy></View>}
    </Pressable>;
   })}
