@@ -17,8 +17,9 @@ class FrameTrackerTest {
         assertEquals(0.0, t.fps!!, 0.0)
         assertEquals(30L, t.frames)
         t.accept(frames(0, 61).mapIndexed { i, v -> if (i == 61) v + 500_000_000 else v })
-        assertTrue(t.fps!! < 2)
-        assertEquals(31L, t.intervals)
+        assertNull(t.fps)
+        assertEquals(30L, t.intervals)
+        assertEquals(1L, t.idleSamples)
     }
     @Test fun missingOverlapAndLayerChange() {
         val t = FrameTracker()
@@ -80,6 +81,23 @@ class FrameTrackerTest {
         assertEquals(144.0,t.average!!,0.001)
         assertEquals(144.0,t.low!!,0.001)
         assertEquals(120,t.graph.size)
+    }
+    @Test fun idleGapIsExcludedAndVsyncMissesAreCounted() {
+        val t = FrameTracker()
+        val period = 8_333_333L
+        val base = 1_000_000_000L
+        val first = PresentationFrameList(period, listOf(base, base + period))
+        t.accept(first)
+        val next = PresentationFrameList(period, listOf(base, base + period, base + period * 5))
+        t.accept(next)
+        assertEquals(1L, t.stutters)
+        assertEquals(2L, t.frames)
+        val resumed = PresentationFrameList(period, listOf(base + period * 5, base + period * 6, base + 600_000_000L))
+        t.accept(resumed)
+        assertEquals(1L, t.idleSamples)
+        assertEquals(2L, t.frames)
+        assertEquals(2L, t.stutters)
+        assertNull(t.fps)
     }
     @Test fun lowAndAverage() {
         val t = FrameTracker()
