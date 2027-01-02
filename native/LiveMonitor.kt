@@ -34,7 +34,8 @@ internal data class MonitorSnapshot(
     val idleSamples: Long = 0,
     val slowReads: Long = 0,
     val focusedPackage: String? = foregroundPackage,
-    val low5:Double?=null
+    val low5:Double?=null,
+    val stutters:Long=0L
 )
 
 /** Samples in the privileged process, not the React Native event loop. */
@@ -364,7 +365,7 @@ internal class LiveMonitor(
             tracker.frames, tracker.gaps, tracker.graph, error,
             tracker.overlapLosses, tracker.layerChanges, bufferFrames, maxReadMs,
             (System.nanoTime() - startedNs) / 1_000_000, tracker.observedMs, automatic, foreground, gameSwitches, lastRenderingLayer, System.nanoTime(),
-            readCount, meanReadMs, bufferSpanMs, nextDelayMs, tracker.idleSamples, slowReads, focused, tracker.low5
+            readCount, meanReadMs, bufferSpanMs, nextDelayMs, tracker.idleSamples, slowReads, focused, tracker.low5, tracker.stutters
         )
     }
 }
