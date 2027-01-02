@@ -72,6 +72,7 @@ class SamplingOptimizationTest {
         val tracker = FrameTracker()
         val random = Random(42)
         val history = ArrayList<Long>()
+        val historyTimes = ArrayList<Long>()
         var now = 1_000_000_000L
         tracker.accept(listOf(now))
         repeat(500) {
@@ -80,16 +81,17 @@ class SamplingOptimizationTest {
                 val delta = if (random.nextInt(100) == 0) 100_000_000L else 6_900_000L + random.nextInt(100_000)
                 history.add(delta)
                 now += delta
+                historyTimes.add(now)
                 batch.add(now)
             }
             tracker.accept(batch)
-            val recent = history.takeLast(6000)
+            val recent = history.zip(historyTimes).filter { now - it.second <= 3_000_000_000L }.map { it.first }
             if (recent.size >= 100) {
                 val count = ceil(recent.size * .01).toInt()
                 val expected = 1e9 / recent.sortedDescending().take(count).average()
                 assertEquals(expected, tracker.low!!, 1e-9)
             }
-            assertEquals(recent.takeLast(120).map { it / 1e6 }, tracker.graph)
+            assertEquals(history.takeLast(120).map { it / 1e6 }, tracker.graph)
         }
         assertEquals(15000L, tracker.frames)
         val min = tracker.minimum
