@@ -13,11 +13,12 @@ export function quickShortcuts(raw:unknown):ShortcutId[]{
  if(!Array.isArray(raw))return [...defaultShortcuts];
  return [...new Set(raw.filter((x):x is ShortcutId=>shortcutIds.includes(x as ShortcutId)))].slice(0,4);
 }
-export type Preferences={mode:Mode;accent:Accent;haptics:boolean;quickAccess?:ShortcutId[]};
-export const defaults:Preferences={mode:'AMOLED',accent:'Ice',haptics:true,quickAccess:[...defaultShortcuts]};
+export type BottomNavStyle='classic-m3-pill'|'docked-m3-bar';
+export type Preferences={mode:Mode;accent:Accent;haptics:boolean;quickAccess?:ShortcutId[];bottomNavStyle:BottomNavStyle};
+export const defaults:Preferences={mode:'AMOLED',accent:'Ice',haptics:true,quickAccess:[...defaultShortcuts],bottomNavStyle:'classic-m3-pill'};
 export function preferences(raw:unknown):Preferences {
   const v=(raw && typeof raw==='object'?raw:{}) as Partial<Preferences>;
-  return {mode:modes.includes(v.mode as Mode)?v.mode!:defaults.mode,accent:accents.includes(v.accent as Accent)?v.accent!:defaults.accent,haptics:typeof v.haptics==='boolean'?v.haptics:defaults.haptics,quickAccess:quickShortcuts(v.quickAccess)};
+  return {mode:modes.includes(v.mode as Mode)?v.mode!:defaults.mode,accent:accents.includes(v.accent as Accent)?v.accent!:defaults.accent,haptics:typeof v.haptics==='boolean'?v.haptics:defaults.haptics,quickAccess:quickShortcuts(v.quickAccess),bottomNavStyle:v.bottomNavStyle==='docked-m3-bar'?'docked-m3-bar':'classic-m3-pill'};
 }
 export function accentColor(accent:Accent,light:boolean):string{
   const colors={Monochrome:light?'#171717':'#F5F5F5',Ice:light?'#28627A':'#ABE0F6',Mint:light?'#00694F':'#91E5C3',Violet:light?'#6743A7':'#C6AEFF',Amber:light?'#885000':'#FFD28A',Rose:light?'#A32B54':'#FF9CB7'};
