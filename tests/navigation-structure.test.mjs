@@ -381,11 +381,11 @@ assert.ok(redesignedTools.includes("{name:'QSpoof',icon:'speed'")&&!redesignedTo
 const monsterScreen=read('src/MonsterModeScreen.tsx'),monsterModel=read('src/MonsterModel.ts');
 assert.ok(monsterScreen.includes("useToolVisible('MonsterMode')")&&monsterScreen.includes('ToolAppPicker')&&monsterScreen.includes('Linking.openURL(MONSTER_URL)'));
 assert.ok(monsterModel.includes('MONSTER_DURATION=20000')&&monsterModel.includes("MONSTER_URL='https://youtu.be/QDia3e12czc'"));
-assert.ok(redesignedTools.includes('const gridColumn={flexGrow:1,flexBasis:0,minWidth:0}')&&redesignedTools.includes('<View key={card.name} style={gridColumn}><Pressable')&&redesignedTools.includes('<View pointerEvents="none" style={gridColumn}/>'));
-const toolDescription=redesignedTools.slice(redesignedTools.indexOf(' const description='),redesignedTools.indexOf(' const listBody='));
-assert.ok(toolDescription.includes('gridTitleLines')&&toolDescription.includes('columns===2?2:1'));
+assert.ok(redesignedTools.includes('const gridColumn={flex:1,minWidth:0} as const')&&redesignedTools.includes('row.map(card=><View key={card.name} style={gridColumn}><Pressable')&&redesignedTools.includes('<View pointerEvents="none" style={gridColumn}/>'));
+const toolDescription=redesignedTools.slice(redesignedTools.indexOf(' const description='),redesignedTools.indexOf(' const filteredGroup='));
+assert.ok(toolDescription.includes('titleLines')&&toolDescription.includes('columns===2?2:1'));
 assert.ok(!redesignedTools.includes('tag(card)')&&!redesignedTools.includes('stackListBadge')&&!redesignedTools.includes('const tag=')&&redesignedTools.includes('{description(card,true)}'));
-assert.equal((redesignedTools.match(/\{card\.tag\}/g)||[]).length,2,'Monster Mode and CoreSync retain their distinct original featured labels');
+assert.equal((redesignedTools.match(/\{card\.tag\}/g)||[]).length,1,'Exclusive label remains on the Ultra Monster Mode feature banner');
 for(const [route,status] of [['GameMode','BETA'],['ApkEditor','BETA'],['FrameEngine','EXPERIMENTAL']]){
  const entry=app.split('\n').find(line=>line.includes('<Stack.Screen name="'+route+'"'));
  assert.ok(entry?.includes('headerRight:()=> <ToolHeaderBadge status="'+status+'"/>'),route+' status must move to header');
