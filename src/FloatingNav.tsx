@@ -27,7 +27,19 @@ function NavIcon({name,active,color,size,animate}:{name:string;active:boolean;co
  const transform=name==='Settings'?[{rotate:progress.interpolate({inputRange:[0,1],outputRange:['-90deg','0deg']})}]:name==='FPS'?[{scaleY:progress.interpolate({inputRange:[0,.6,1],outputRange:[.55,1.2,1]})}]:[{translateY:progress.interpolate({inputRange:[0,.5,1],outputRange:[0,-3,0]})},{scale:progress.interpolate({inputRange:[0,.5,1],outputRange:[.95,1.1,1]})}];
  return <Animated.View style={{transform}}><Glyph name={name} size={size} color={color}/></Animated.View>;
 }
-export function FloatingNav(props:DockControl<Tab>&{onHeightChange?:(height:number)=>void;onTopChange?:(top:number)=>void}){return <FloatingDock items={tabs} {...props}/>;}
+export type BottomNavStyle='classic-m3-pill'|'docked-m3-bar';
+export function FloatingNav(props:DockControl<Tab>&{variant?:BottomNavStyle;onHeightChange?:(height:number)=>void;onTopChange?:(top:number)=>void}) {
+ const {p,tap,reduce}=useUI();
+ const docked=props.variant==='docked-m3-bar';
+ return <View style={{position:'absolute',left:docked?0:16,right:docked?0:16,bottom:docked?0:DOCK_BOTTOM_GAP,zIndex:10,backgroundColor:docked?'#121212':'#1C1C1C',borderColor:'#262626',borderWidth:docked?0:1,borderTopWidth:docked?1:1,borderRadius:docked?0:9999,padding:docked?8:4,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
+  {tabs.map(tab=>{const active=props.selected===tab;return <Pressable key={tab} accessibilityRole="tab" accessibilityState={{selected:active}} onPress={()=>{tap();props.onSelect(tab);}} style={{flex:1,minWidth:0,minHeight:48,alignItems:'center',justifyContent:'center',gap:4,paddingVertical:8}}>
+   <View style={{width:docked?56:undefined,height:docked?28:undefined,borderRadius:9999,backgroundColor:docked&&active?'#1B2A30':!docked&&active?'#1B2A30':'transparent',alignItems:'center',justifyContent:'center',paddingHorizontal:docked?0:12,flexDirection:'row',gap:4}}>
+    <NavIcon name={tab} size={20} color={active?'#ABEBFF':'#A1A1AA'} active={active} animate={!reduce}/>
+   </View>
+   <Copy style={{fontSize:12,fontWeight:'600',color:active?'#ABEBFF':'#A1A1AA'}}>{tab}</Copy>
+  </Pressable>;})}
+ </View>;
+}
 export function FloatingDock<T extends string>({items,selected,onSelect,position,gesture,icons,bottom=DOCK_BOTTOM_GAP,onHeightChange,onTopChange}:DockControl<T>&{items:readonly T[];icons?:readonly string[];bottom?:number;onHeightChange?:(height:number)=>void;onTopChange?:(top:number)=>void}){
  const {p}=useUI();
  const [width,setWidth]=useState(0),cell=width/items.length;
