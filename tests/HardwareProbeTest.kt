@@ -17,6 +17,28 @@ class HardwareProbeTest {
         override fun names(path:String)=dirs[path].orEmpty()
         override fun canonical(path:String)=aliases[path]?:path
     }
+    @Test fun dualCellPackVoltageCorrectsSingleCellTelemetryOnly() {
+        val f=Fake()
+        val base="/sys/class/power_supply/battery"
+        f.data["$base/voltage_max_design"]="8000000"
+        f.data["$base/voltage_now"]="3900000"
+        f.data["$base/current_now"]="-500000"
+        val values=HardwareProbe({1000L},"Fixture",f).collect("battery").getJSONObject("values")
+        assertEquals(7.8,values.getDouble("batteryVoltage"),0.001)
+        assertEquals(-3.9,values.getDouble("batteryPowerW"),0.001)
+    }
+    @Test fun persistentHardwareFileReaderRewindsBetweenSamples() {
+        val path=java.nio.file.Files.createTempFile("qtools-probe",".txt")
+        try {
+            java.nio.file.Files.writeString(path,"first-value\n")
+            assertEquals("first-value",SystemHardwareFiles.read(path.toString(),128))
+            java.nio.file.Files.writeString(path,"second\n")
+            assertEquals("second",SystemHardwareFiles.read(path.toString(),128))
+        } finally {
+            SystemHardwareFiles.close()
+            java.nio.file.Files.deleteIfExists(path)
+        }
+    }
     @Test fun emptyGpuWindowRetainsOnlyRecentSameCounterSample(){
         var now=1000L
         val f=Fake()
