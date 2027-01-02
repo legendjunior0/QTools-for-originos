@@ -67,7 +67,7 @@ class HardwareService @JvmOverloads constructor(private val source:String="Shizu
         }
         return out.toString()
     }
-    internal fun closeForDaemon(){closed=true;worker.shutdownNow();runner.close()}
+    internal fun closeForDaemon(){closed=true;worker.shutdownNow();runner.close();probe.close()}
     override fun destroy() {
         closeForDaemon()
         kotlin.system.exitProcess(0)
