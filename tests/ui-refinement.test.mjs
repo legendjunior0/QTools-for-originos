@@ -123,7 +123,7 @@ assert.ok(tools.includes('placeholder="Search tools, ADB, CoreSync..."')&&tools.
 assert.ok(tools.includes("names:['Ultra Monster Mode']")&&tools.includes("names:['CoreSync']")&&tools.includes("names:['Battery Monitor','RAM Monitor']"));
 assert.ok(tools.includes("names:['Force Refresh Rate','Game Mode Editor','Frame Interpolation & SR']")&&tools.includes("names:['App Manager','App Compiler','ADB Shell','Network Lock','File Manager','APK Editor','System Tweaks','QSpoof']"));
 assert.ok(tools.includes('CoreSync')&&tools.includes('GAMING &amp; PERFORMANCE')&&tools.includes('SYSTEM UTILITIES'));
-assert.ok(tools.includes("require('./assets/qspoof_icon.webp')")===false&&tools.includes("icon:'speed'"));
+assert.ok(tools.includes("{name:'QSpoof',icon:'speed'")&&!tools.includes("qspoof_icon.webp"));
 assert.ok(screens.includes("open:()=>{void Linking.openURL('https://t.me/iqoo_neo10_channel/700')"));
 assert.equal((screens.match(/require\('\.\/assets\/qtools_icon\.webp'\)/g)||[]).length,2);
 const monsterScreen=read('src/MonsterModeScreen.tsx'),monsterModel=read('src/MonsterModel.ts');
