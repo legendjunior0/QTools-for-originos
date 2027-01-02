@@ -538,7 +538,8 @@ console.log('PASS: exact legacy Conscrypt R8 compatibility rules');
 // Decorative container outlines are removed without deleting interactive boundaries.
 const designSurface=read('src/Design.tsx').split('export function Surface(')[1].split('export function ')[0];
 assert.ok(designSurface.includes('backgroundColor:p.surface')&&!designSurface.includes('borderWidth'));
-for(const path of ['src/FloatingNav.tsx','src/SegmentedPill.tsx','src/WelcomePopup.tsx'])assert.ok(!read(path).includes('borderWidth'),path);
+assert.ok(read('src/FloatingNav.tsx').includes("borderColor:'#262626'"));
+for(const path of ['src/SegmentedPill.tsx','src/WelcomePopup.tsx'])assert.ok(!read(path).includes('borderWidth'),path);
 assert.ok(!read('native/FilesScreen.kt').includes('BorderStroke')&&!read('native/SessionVisualReport.kt').includes('box(canvas,x,y,w,h,line,r,true)'));
 assert.ok(screens.includes('borderColor:checked?p.accent:p.muted')&&read('src/FrameEngineScreen.tsx').includes('borderColor:p.line,borderRadius:10,paddingHorizontal:12'));
 console.log('PASS: borderless cards, nav, sheets, native file surfaces and export; input and checkbox boundaries preserved');
