@@ -65,3 +65,6 @@ assert.ok(welcome.includes("backgroundColor:primary?p.accent:plain?'transparent'
 assert.ok(welcome.includes('title="Join support group" icon="send" variant="primary"')&&welcome.includes('title="Donate" icon="heart"')&&welcomeStage.includes('title="Close" variant="text" disabled={checking} onPress={()=>void advanceWelcome()}'));
 assert.ok(!welcome.includes('Helloo')&&!welcome.includes('Maybe later')&&welcome.includes('Thanks for using QTools. Your support keeps it free and getting better.'));
 console.log('PASS: reference-inspired theme-adaptive welcome, version pill, centered icon-label groups, plain Close and scrollable safe-area layout');
+const design=read('src/Design.tsx');
+assert.ok(design.includes('numberOfLines?:number')&&design.includes('<Text numberOfLines={numberOfLines} ellipsizeMode="tail"'), 'Shared Copy must support bounded single-line labels');
+console.log('PASS: shared Copy component single-line label contract');
