@@ -74,7 +74,8 @@ class LiveMonitorTest {
             { pkg -> listOf("SurfaceView-$pkg") },
             { layer ->
                 val n = counters.computeIfAbsent(layer) { AtomicInteger() }.incrementAndGet()
-                (0..n).map { 1_000_000_000L + it * 16_666_667L }
+                val base = System.nanoTime()
+                (0..n).map { base + it * 16_666_667L }
             },
             0, 10, { focus.get() }, 10
         )
