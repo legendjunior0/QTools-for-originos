@@ -104,7 +104,7 @@ export function PerformanceReport({item,labels,onFull,onMore,onCompare,onDelete,
     <Copy muted style={{fontSize:11,fontWeight:'700',letterSpacing:1}}>FPS DISTRIBUTION</Copy>
     <Surface style={{padding:14,gap:12}}>
      {distribution.map(band=>{
-      const color=reportColor(band.color,p.light,p.ink),width=(band.percent+'%') as `${number}%`;
+      const color=[p.good,p.warning,p.danger][distribution.indexOf(band)]??p.accent,width=(band.percent+'%') as `${number}%`;
       return <View key={band.label} style={{gap:6}}>
        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12}}>
         <Copy style={{fontSize:12,fontWeight:'500',fontVariant:['tabular-nums']}}>{band.label}</Copy>
